@@ -1,68 +1,33 @@
 package kr.spring.main.controller;
 
+import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+/**
+ * 메인/공통 화면 컨트롤러
+ * (마이페이지·로그인은 기존 member 도메인에서 처리하는 것을 권장 — 여기서는 뷰/로그아웃만 연결)
+ */
 @Controller
 public class MainController {
 
-    @GetMapping("/")
-    public String index() {
-        return "thviews/main/index";
-    }
+    @GetMapping({"/", "/index.html"})
+    public String index() { return "thviews/main/index"; }
 
-    @GetMapping("/seller")
-    public String seller() {
-        return "thviews/main/seller";
-    }
+    @GetMapping("/event.html")
+    public String event() { return "thviews/main/event"; }
 
-    @GetMapping("/board/list")
-    public String boardList() {
-        return "thviews/main/board-list";
-    }
+    @GetMapping("/mypage.html")
+    public String mypage() { return "thviews/member/mypage"; }
 
-    @GetMapping("/board/detail")
-    public String boardDetail() {
-        return "thviews/main/board-detail";
-    }
-
-    @GetMapping("/mypage")
-    public String mypage() {
-        return "thviews/main/mypage";
-    }
-
-    @GetMapping("/chat")
-    public String chat() {
-        return "thviews/main/chat";
-    }
-
-    @GetMapping("/event")
-    public String event() {
-        return "thviews/main/event";
-    }
-
-    @GetMapping("/item/list")
-    public String itemList() {
-        return "thviews/main/item-list";
-    }
-
-    @GetMapping("/item/detail")
-    public String itemDetail() {
-        return "thviews/main/item-detail";
-    }
-
-    @GetMapping("/item/write")
-    public String itemWrite() {
-        return "thviews/main/item-write";
-    }
-
-    @GetMapping("/item/update")
-    public String itemUpdate() {
-        return "thviews/main/item-update";
-    }
-
-    @GetMapping("/wish/list")
-    public String wishList() {
-        return "thviews/main/wish-list";
+    /**
+     * 로그아웃 — 세션 무효화 후 메인으로 리다이렉트.
+     * ※ Spring Security 를 쓰는 경우엔 이 매핑 대신 시큐리티의 logout 설정을 사용하세요
+     *    (SecurityConfig 에서 .logout(l -> l.logoutUrl("/logout").logoutSuccessUrl("/")) ).
+     */
+    @GetMapping("/logout")
+    public String logout(HttpSession session) {
+        session.invalidate();          // 로그인 세션 제거
+        return "redirect:/index.html"; // 메인으로 이동
     }
 }

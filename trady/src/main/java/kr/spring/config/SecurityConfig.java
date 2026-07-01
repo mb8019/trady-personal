@@ -36,14 +36,14 @@ public class SecurityConfig{
 	private String rememberme_key;
 	
 	//DB연동을 위한 DataSource 지정
-	@Autowired
-	@Qualifier("dataSource")
-	private DataSource dataSource;
+//	@Autowired
+//	@Qualifier("dataSource")
+//	private DataSource dataSource;
 
 	//로그인 시 사용자 정보를 조회하고, 이를 기반으로 인증(Authentication)을 수행하는 데 사용
 	//로그인 시 DB에서 회원 정보를 가져올 때 사용
-	@Autowired
-	private UserSecurityService userSecurityService;
+//	@Autowired
+//	private UserSecurityService userSecurityService;
 	
 	//인증(로그인)에 성공한 후, 리다이렉트할 URL을 지정하거나 처리 로직을 직접 작성할 때 사용
 	@Autowired
@@ -52,7 +52,7 @@ public class SecurityConfig{
 	@Autowired
 	private AuthenticationFailureHandler authenticationFailureHandler;
 	// 권한이 없을 때 처리하는 클래스
-	@Autowired
+	@Autowired 
 	private CustomAccessDeniedHandler customAccessDeniedHandler;
 
 	@Bean
@@ -112,24 +112,19 @@ public class SecurityConfig{
 					    .accessDeniedHandler(customAccessDeniedHandler)
 					)
 				// 자동 로그인(Remember-Me) 설정
-				.rememberMe(me -> me
-						.key(rememberme_key) //쿠키에 사용되는 값을 암호화하기 위한 키(key)값
-						.tokenRepository(persistentTokenRepository()) //토큰은 데이터베이스에 저장
-						 // 자동 로그인 유지 시간
-                        // 60초 * 60분 * 24시간 * 7일
-                        // = 7일
-						.tokenValiditySeconds(60*60*24*7)
-						 // 사용자 정보 조회 서비스
-						.userDetailsService(userSecurityService))
+//				.rememberMe(me -> me
+//						.key(rememberme_key) //쿠키에 사용되는 값을 암호화하기 위한 키(key)값
+//						.tokenRepository(persistentTokenRepository()) //토큰은 데이터베이스에 저장
+//						 // 자동 로그인 유지 시간
+//                        // 60초 * 60분 * 24시간 * 7일
+//                        // = 7일
+//						.tokenValiditySeconds(60*60*24*7)
+//						 // 사용자 정보 조회 서비스
+//						.userDetailsService(userSecurityService))
 				.build();	
 	}
 	
-	// 비밀번호 암호화 객체 생성
-	@Bean
-	public PasswordEncoder passwordEncoder() {
-		 // BCrypt 방식 암호화 사용
-		return new BCryptPasswordEncoder();
-	}
+	
 	
 	/*
 	 * 자동로그인 사용시 자동으로 생성되는 persistent_logins 테이블 컬럼 설명
@@ -141,15 +136,15 @@ public class SecurityConfig{
 	 *        토큰이 일치하지 않으면 Remember-Me 세션이 무효화
 	 * last_used: 토큰이 마지막으로 사용된 시각. 토큰의 유효 기간을 관리하는 데 사용
 	 */
-	@Bean
-	public PersistentTokenRepository persistentTokenRepository() {
-		// JDBC 기반 토큰 저장 객체 생성
-		JdbcTokenRepositoryImpl repo = new JdbcTokenRepositoryImpl();
-		// DB 연결 설정
-		repo.setDataSource(dataSource);
-		return repo;
+//	@Bean
+//	public PersistentTokenRepository persistentTokenRepository() {
+//		// JDBC 기반 토큰 저장 객체 생성
+//		JdbcTokenRepositoryImpl repo = new JdbcTokenRepositoryImpl();
+//		// DB 연결 설정
+//		repo.setDataSource(dataSource);
+//		return repo;
 	}
-}
+
 
 
 

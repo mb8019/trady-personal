@@ -1,32 +1,40 @@
 package kr.spring.member.service;
 
-import java.util.Map;
-
+import kr.spring.member.dao.MemberMapper;
+import kr.spring.member.vo.MemberVO;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.annotation.Resource;
-import kr.spring.member.dao.MemberMapper;
-import kr.spring.member.vo.MemberVO;
-
 @Service
-@Transactional
-public class MemberServiceImpl implements MemberService{
+@RequiredArgsConstructor
+public class MemberServiceImpl implements MemberService {
 
-	@Resource
-	private MemberMapper memberMapper;
-	
+    private final MemberMapper memberMapper;
+    private final PasswordEncoder passwordEncoder;
+
+    @Override
+    public MemberVO selectMemberByUserId(String userId) {
+        return memberMapper.selectMemberByUserId(userId);
+    }
+
+    @Override
+    public boolean existsUserId(String userId) {
+        return memberMapper.countByUserId(userId) > 0;
+    }
+
+    @Override
+    @Transactional
+    public void registerMember(MemberVO memberVO) {
+        memberVO.setPassword(passwordEncoder.encode(memberVO.getPassword()));
+        memberVO.setRole("ROLE_USER");
+        memberVO.setStatus(1);
+        memberMapper.insertMember(memberVO);
+    }
+
 	@Override
-	public MemberVO selectCheckMember(String id) {
-		return memberMapper.selectCheckMember(id);
+	public boolean existsNickname(String nickname) {
+		return memberMapper.countByNickname(nickname) > 0;
 	}
-
-	@Override
-	public MemberVO selectMember(Long mem_num) {
-		return memberMapper.selectMember(mem_num);
-	}	
 }
-
-
-
-

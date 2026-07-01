@@ -1,40 +1,48 @@
-<?xml version="1.0" encoding="UTF-8" ?>  
-<!DOCTYPE mapper   
-    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"   
-    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">  
-<mapper namespace="kr.spring.member.dao.MemberMapper"> 
-	 <!-- 로그인 처리 -->
-	<select id="selectCheckMember" parameterType="string"
-	                                resultType="memberVO">
-	 	SELECT
-	 	   mem_num,
-	 	   id,
-	 	   authority,
-	 	   nick_name,
-	 	   passwd,
-	 	   email
-	 	FROM spmember JOIN spmember_detail
-	 	USING (mem_num)    
-	 	WHERE id = #{id}    
-	 	ORDER BY board_num DESC
-	 	OFFSET #{skip} ROWS FETCH NEXT #{limit} ROWS ON                       
-	 </select>
-	 <update id="updateBoard" parameterType="boardVO">
-	 	UPDATE spboard SET
-		 	<if test="filename != null">
-		 		filename=#{filename},
-		 	</if>
-		 	title=#{title},
-		 	content=#{content},
-		 	ip=#{ip},
-		 	modify_date=SYSDATE
-	 	WHERE board_num=#{board_num}
-	 </update>
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.spring.member.dao.MemberMapper">
+
+    <resultMap id="memberMap" type="kr.spring.member.vo.MemberVO">
+        <id property="userNum" column="USER_NUM"/>
+        <result property="userId" column="USER_ID"/>
+        <result property="password" column="PASSWORD"/>
+        <result property="userName" column="USER_NAME"/>
+        <result property="nickname" column="NICKNAME"/>
+        <result property="email" column="EMAIL"/>
+        <result property="phone" column="PHONE"/>
+        <result property="role" column="ROLE"/>
+        <result property="status" column="STATUS"/>
+        <result property="createdAt" column="CREATED_AT"/>
+    </resultMap>
+
+    <select id="selectMemberByUserId" parameterType="string" resultMap="memberMap">
+        SELECT USER_NUM, USER_ID, PASSWORD, USER_NAME, NICKNAME, EMAIL, PHONE, ROLE, STATUS, CREATED_AT
+        FROM USERS
+        WHERE USER_ID = #{userId}
+    </select>
+
+    <select id="countByUserId" parameterType="string" resultType="int">
+        SELECT COUNT(*)
+        FROM USERS
+        WHERE USER_ID = #{userId}
+    </select>
+
+    <insert id="insertMember" parameterType="kr.spring.member.vo.MemberVO">
+        INSERT INTO USERS (
+            USER_NUM, USER_ID, PASSWORD, USER_NAME, NICKNAME, EMAIL, PHONE, ROLE, STATUS, CREATED_AT
+        ) VALUES (
+            USERS_SEQ.NEXTVAL, #{userId}, #{password}, #{userName}, #{nickname}, #{email}, #{phone},
+            #{role}, #{status}, SYSDATE
+        )
+    </insert>
+    
+     <select id="countByNickname" parameterType="string" resultType="int">
+        SELECT COUNT(*)
+        FROM USERS
+        WHERE NICKNAME = #{nickname}
+    </select>
+
 </mapper>
-
-
-
-
-
-
-

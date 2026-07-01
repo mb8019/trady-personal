@@ -23,7 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 @Component
 //인증(로그인)에 성공한 후, 리다이렉트할 URL을 지정하거나 처리 로직을 직접 작성할 때 사용
 public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler{
-	
+	 
 	@Override
     public void onAuthenticationSuccess(HttpServletRequest request, 
     		HttpServletResponse response, Authentication authentication) throws IOException, ServletException {

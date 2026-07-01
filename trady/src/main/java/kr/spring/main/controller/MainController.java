@@ -1,39 +1,68 @@
 package kr.spring.main.controller;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import jakarta.annotation.Resource;
-import kr.spring.member.service.MemberService;
-import kr.spring.member.vo.MemberVO;
-import kr.spring.member.vo.PrincipalDetails;
-import kr.spring.member.vo.UserRole;
-import lombok.extern.slf4j.Slf4j;
-
-@Slf4j
 @Controller
 public class MainController {
 
-	@Autowired
-	private MemberService memberService;
+    @GetMapping("/")
+    public String index() {
+        return "thviews/main/index";
+    }
 
-	@GetMapping("/")
-	public String init(@AuthenticationPrincipal PrincipalDetails principal) {
-		if(principal!=null && principal.getMemberVO().getAuthority().equals(UserRole.ADMIN.getValue())) {
-			return "redirect:/admin/home";
-		}
-		return "redirect:/main/home";
-	}
+    @GetMapping("/seller")
+    public String seller() {
+        return "thviews/main/seller";
+    }
 
-	@GetMapping("/main/home")
-	public String main(Model model) {
-		return "thviews/main/main";
-	}
+    @GetMapping("/board/list")
+    public String boardList() {
+        return "thviews/main/board-list";
+    }
+
+    @GetMapping("/board/detail")
+    public String boardDetail() {
+        return "thviews/main/board-detail";
+    }
+
+    @GetMapping("/mypage")
+    public String mypage() {
+        return "thviews/main/mypage";
+    }
+
+    @GetMapping("/chat")
+    public String chat() {
+        return "thviews/main/chat";
+    }
+
+    @GetMapping("/event")
+    public String event() {
+        return "thviews/main/event";
+    }
+
+    @GetMapping("/item/list")
+    public String itemList() {
+        return "thviews/main/item-list";
+    }
+
+    @GetMapping("/item/detail")
+    public String itemDetail() {
+        return "thviews/main/item-detail";
+    }
+
+    @GetMapping("/item/write")
+    public String itemWrite() {
+        return "thviews/main/item-write";
+    }
+
+    @GetMapping("/item/update")
+    public String itemUpdate() {
+        return "thviews/main/item-update";
+    }
+
+    @GetMapping("/wish/list")
+    public String wishList() {
+        return "thviews/main/wish-list";
+    }
 }

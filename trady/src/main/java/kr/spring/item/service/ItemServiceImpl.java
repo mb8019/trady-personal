@@ -1,0 +1,85 @@
+package kr.spring.item.service;
+
+import kr.spring.item.vo.*;
+import kr.spring.item.dao.*;
+import kr.spring.item.service.*;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+import java.util.Map;
+
+@Service
+@RequiredArgsConstructor
+public class ItemServiceImpl implements ItemService {
+
+    private final ItemMapper itemMapper;
+
+    @Override
+    public List<ItemVO> list(Map<String, Object> param) {
+        return itemMapper.findList(param);
+    }
+
+    @Override
+    @Transactional
+    public ItemVO detail(Long itemNum) {
+        itemMapper.increaseView(itemNum);          // 조회수 +1
+        ItemVO item = itemMapper.findByNum(itemNum);
+        if (item != null) item.setImages(itemMapper.findImages(itemNum));
+        return item;
+    }
+
+    @Override
+    @Transactional
+    public Long register(ItemVO item) {
+        itemMapper.insert(item);                    // useGeneratedKeys 로 itemNum 채움
+        if (item.getImages() != null) {
+            for (ItemImageVO img : item.getImages()) {
+                img.setItemNum(item.getItemNum());
+                itemMapper.insertImage(img);
+            }
+        }
+        return item.getItemNum();
+    }
+
+    @Override
+    public void modify(ItemVO item) {
+        itemMapper.update(item);
+    }
+
+    @Override
+    public void changeStatus(Long itemNum, int status) {
+        itemMapper.updateStatus(itemNum, status);
+    }
+
+    @Override
+    public void remove(Long itemNum) {
+        itemMapper.softDelete(itemNum);             // IS_DELETED = 1
+    }
+
+    @Override
+    @Transactional
+    public boolean toggleWish(Long userNum, Long itemNum) {
+        boolean liked = itemMapper.countWish(userNum, itemNum) > 0;
+        if (liked) {
+            itemMapper.deleteWish(userNum, itemNum);
+            return false;
+        }
+        WishlistVO w = new WishlistVO();
+        w.setUserNum(userNum);
+        w.setItemNum(itemNum);
+        itemMapper.insertWish(w);
+        return true;
+    }
+
+    @Override
+    public List<ItemVO> wishList(Long userNum) {
+        return itemMapper.findWishItems(userNum);
+    }
+
+    @Override
+    public List<CategoryVO> categories() {
+        return itemMapper.findCategories();
+    }
+}

@@ -15,8 +15,21 @@
 	 	   email
 	 	FROM spmember JOIN spmember_detail
 	 	USING (mem_num)    
-	 	WHERE id = #{id}                           
+	 	WHERE id = #{id}    
+	 	ORDER BY board_num DESC
+	 	OFFSET #{skip} ROWS FETCH NEXT #{limit} ROWS ON                       
 	 </select>
+	 <update id="updateBoard" parameterType="boardVO">
+	 	UPDATE spboard SET
+		 	<if test="filename != null">
+		 		filename=#{filename},
+		 	</if>
+		 	title=#{title},
+		 	content=#{content},
+		 	ip=#{ip},
+		 	modify_date=SYSDATE
+	 	WHERE board_num=#{board_num}
+	 </update>
 </mapper>
 
 

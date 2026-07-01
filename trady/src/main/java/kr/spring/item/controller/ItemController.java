@@ -1,0 +1,106 @@
+package kr.spring.item.controller;
+
+import kr.spring.item.vo.*;
+import kr.spring.item.dao.*;
+import kr.spring.item.service.*;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 상품(중고거래) 컨트롤러
+ *  - 화면(@GetMapping → JSP)
+ *  - 데이터 API(@ResponseBody → JSON) : 프런트 JS에서 fetch 로 호출
+ */
+@Controller
+@RequiredArgsConstructor
+public class ItemController {
+
+    private final ItemService itemService;
+
+    /* ===== 화면 ===== */
+    @GetMapping("/item-list.html")
+    public String list() { return "thviews/item/item-list"; }
+
+    @GetMapping("/item-detail.html")
+    public String detail() { return "thviews/item/item-detail"; }
+
+    @GetMapping("/item-write.html")
+    public String write() { return "thviews/item/item-write"; }
+
+    @GetMapping("/item-update.html")
+    public String update() { return "thviews/item/item-update"; }
+
+    @GetMapping("/wish-list.html")
+    public String wish() { return "thviews/item/wish-list"; }
+
+    @GetMapping("/seller.html")
+    public String seller() { return "thviews/item/seller"; }
+
+    /* ===== 데이터 API ===== */
+    @GetMapping("/api/items")
+    @ResponseBody
+    public List<ItemVO> apiList(@RequestParam(required = false) String cat,
+                                @RequestParam(required = false) String sub,
+                                @RequestParam(required = false) String region,
+                                @RequestParam(required = false) Long priceMin,
+                                @RequestParam(required = false) Long priceMax,
+                                @RequestParam(required = false) String q,
+                                @RequestParam(required = false, defaultValue = "recent") String sort) {
+        Map<String, Object> p = new HashMap<>();
+        p.put("cat", cat); p.put("sub", sub); p.put("region", region);
+        p.put("priceMin", priceMin); p.put("priceMax", priceMax);
+        p.put("q", q); p.put("sort", sort);
+        return itemService.list(p);
+    }
+
+    @GetMapping("/api/items/{itemNum}")
+    @ResponseBody
+    public ItemVO apiDetail(@PathVariable Long itemNum) {
+        return itemService.detail(itemNum);
+    }
+
+    @PostMapping("/api/items")
+    @ResponseBody
+    public Long apiRegister(@RequestBody ItemVO item) {
+        return itemService.register(item);
+    }
+
+    @PutMapping("/api/items/{itemNum}")
+    @ResponseBody
+    public String apiModify(@PathVariable Long itemNum, @RequestBody ItemVO item) {
+        item.setItemNum(itemNum);
+        itemService.modify(item);
+        return "ok";
+    }
+
+    @PatchMapping("/api/items/{itemNum}/status")
+    @ResponseBody
+    public String apiStatus(@PathVariable Long itemNum, @RequestParam int status) {
+        itemService.changeStatus(itemNum, status);
+        return "ok";
+    }
+
+    @DeleteMapping("/api/items/{itemNum}")
+    @ResponseBody
+    public String apiRemove(@PathVariable Long itemNum) {
+        itemService.remove(itemNum);
+        return "ok";
+    }
+
+    @PostMapping("/api/items/{itemNum}/wish")
+    @ResponseBody
+    public boolean apiWish(@PathVariable Long itemNum, @RequestParam Long userNum) {
+        return itemService.toggleWish(userNum, itemNum);   // true=찜 추가, false=해제
+    }
+
+    @GetMapping("/api/categories")
+    @ResponseBody
+    public List<CategoryVO> apiCategories() {
+        return itemService.categories();
+    }
+}

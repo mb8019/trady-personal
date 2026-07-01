@@ -23,7 +23,7 @@ window.TRADY_DATA = {
     { id:11, title:'몽클레어 패딩 M사이즈 정품', price:540000, loc:'서울 용산구', time:'9시간 전', likes:27, views:240, badge:'HOT', cat:'의류·패션', sub:'남성의류', icon:'🧥', th:'th-fashion', seller:'이서준' },
     { id:12, title:'윌슨 테니스 라켓 + 가방', price:88000, loc:'경기 수원시', time:'10시간 전', likes:9, views:96, badge:'NEW', cat:'스포츠·레저', sub:'구기·라켓', icon:'🎾', th:'th-sports', seller:'김민지' }
   ], 
-  categories: {
+  categories: { 
     '전자기기':['스마트폰','노트북·PC','태블릿','카메라','음향기기','게임기','생활가전'],
     '의류·패션':['남성의류','여성의류','신발','가방·지갑','패션잡화'],
     '가구·인테리어':['소파','침대','책상·식탁','수납·정리','주방용품','조명'],

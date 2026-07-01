@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<div th:fragment="adminSidebar(currentMenu)" class="admin-sidebar">
+    
+    <a href="/admin" class="brand-link">
+        <span class="brand-text">Trady Admin</span>
+    </a>
+
+    <div class="user-panel">
+        <div class="image">
+            <img src="/assets/images/default-profile.png" alt="User Image">
+        </div>
+        <div class="info">
+            <a href="#" class="d-block">Admin</a>
+        </div>
+    </div>
+
+    <div class="sidebar-search">
+        <input type="text" placeholder="Search">
+        <button><i class="fas fa-search"></i></button>
+    </div>
+
+    <nav class="sidebar-nav">
+        <ul>
+            <li>
+                <a href="/admin" th:classappend="${currentMenu == 'dashboard'} ? 'active' : ''">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <p>대시보드</p>
+                </a>
+            </li>
+            <li>
+                <a href="/admin/users" th:classappend="${currentMenu == 'users'} ? 'active' : ''">
+                    <i class="fas fa-users"></i>
+                    <p>회원 관리</p>
+                </a>
+            </li>
+            <li>
+                <a href="/admin/items" th:classappend="${currentMenu == 'items'} ? 'active' : ''">
+                    <i class="fas fa-box"></i>
+                    <p>게시글/상품 관리</p>
+                </a>
+            </li>
+            <li>
+                <a href="/admin/reports" th:classappend="${currentMenu == 'reports'} ? 'active' : ''">
+                    <i class="fas fa-ban"></i>
+                    <p>신고/제재 관리</p>
+                </a>
+            </li>
+            <li>
+                <a href="/admin/categories" th:classappend="${currentMenu == 'categories'} ? 'active' : ''">
+                    <i class="fas fa-tags"></i>
+                    <p>카테고리 관리</p>
+                </a>
+            </li>
+            <li>
+                <a href="/admin/cs" th:classappend="${currentMenu == 'cs'} ? 'active' : ''">
+                    <i class="fas fa-headset"></i>
+                    <p>고객센터</p>
+                </a>
+            </li>
+            <li class="logout-btn">
+                <a href="/logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <p>로그아웃</p>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+</html>

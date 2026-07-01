@@ -107,7 +107,7 @@ textarea.input{resize:vertical;line-height:1.6;}
 
 /* 뒤로 버튼 */
 .back-link{display:inline-flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;font-size:14px;color:var(--muted);font-weight:600;padding:8px 0;}
-.back-link:hover{color:var(--primary);}
+.back-link:hover{color:var(--primary);} 
 
 /* 빈 상태 */
 .empty{text-align:center;padding:70px 20px;background:#fff;border:1px solid #f0e8ea;border-radius:18px;}

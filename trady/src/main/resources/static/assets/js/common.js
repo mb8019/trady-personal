@@ -22,7 +22,7 @@ window.TRADY_DATA = {
     { id:10, title:'무라카미 하루키 소설 전집 (16권)', price:45000, loc:'서울 종로구', time:'8시간 전', likes:14, views:136, badge:'인기', cat:'도서·취미', sub:'도서', icon:'📚', th:'th-hobby', seller:'정호연' },
     { id:11, title:'몽클레어 패딩 M사이즈 정품', price:540000, loc:'서울 용산구', time:'9시간 전', likes:27, views:240, badge:'HOT', cat:'의류·패션', sub:'남성의류', icon:'🧥', th:'th-fashion', seller:'이서준' },
     { id:12, title:'윌슨 테니스 라켓 + 가방', price:88000, loc:'경기 수원시', time:'10시간 전', likes:9, views:96, badge:'NEW', cat:'스포츠·레저', sub:'구기·라켓', icon:'🎾', th:'th-sports', seller:'김민지' }
-  ],
+  ], 
   categories: {
     '전자기기':['스마트폰','노트북·PC','태블릿','카메라','음향기기','게임기','생활가전'],
     '의류·패션':['남성의류','여성의류','신발','가방·지갑','패션잡화'],

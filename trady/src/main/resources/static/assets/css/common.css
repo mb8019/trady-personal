@@ -1,9 +1,10 @@
 /* ===== Trady 공통 스타일 (common.css) ===== */
 /* 디자인 시스템: Pretendard / Primary #D62F54 / Maroon #8E2042 / 배경 #FAF8F9 */
-/* 헤더/푸터 스타일은 header.css / footer.css 로 분리 — 각 페이지 <head>에서 개별 <link>로 로드 */
-
+/* 헤더/푸터 스타일은 header.css / footer.css 로 분리 — 각 페이지 <head>에서 개별 <link>로 로드 */  
+@import url("header.css");
+@import url("footer.css");
 :root{
-  --primary:#D62F54;
+  --primary:#D62F54;  
   --primary-dark:#c0264a;
   --maroon:#8E2042;
   --bg:#FAF8F9;
@@ -19,7 +20,7 @@
   --reserved:#E8722B; /* 예약중 */
   --done:#9a9092;   /* 거래완료 */
 }
-
+ 
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
 body{
@@ -70,8 +71,7 @@ main{flex:1;}
 .card-body{padding:13px 15px 15px;}
 .card-title{font-size:14px;color:var(--ink-2);line-height:1.45;height:40px;overflow:hidden;}
 .card-price{font-size:18px;font-weight:800;margin-top:7px;}
-.card-meta{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:11px;border-top:1px solid var(--line-soft);padding-top:10px;font-size:12px;color:var(--muted);}
-.card-meta .cm-stat{color:#c08b97;font-weight:600;}
+.card-meta{display:flex;align-items:center;justify-content:space-between;margin-top:11px;border-top:1px solid var(--line-soft);padding-top:10px;font-size:12px;color:var(--muted);}
 .badge{position:absolute;top:10px;left:10px;color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;}
 .like-btn{position:absolute;top:8px;right:8px;width:34px;height:34px;border:none;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:#cdbfc3;box-shadow:0 2px 6px rgba(0,0,0,.08);}
 .like-btn.on{color:var(--primary);}
@@ -107,9 +107,9 @@ textarea.input{resize:vertical;line-height:1.6;}
 
 /* 뒤로 버튼 */
 .back-link{display:inline-flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;font-size:14px;color:var(--muted);font-weight:600;padding:8px 0;}
-.back-link:hover{color:var(--primary);} 
+.back-link:hover{color:var(--primary);}
 
-/* 빈 상태 */ 
+/* 빈 상태 */
 .empty{text-align:center;padding:70px 20px;background:#fff;border:1px solid #f0e8ea;border-radius:18px;}
 .empty .ico{font-size:40px;}
 .empty .t{font-size:16px;font-weight:700;color:var(--ink-2);margin-top:12px;}

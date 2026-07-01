@@ -1,0 +1,14 @@
+/* ===== Trady 푸터 스타일 (footer.css) =====
+   공통 푸터 프래그먼트(fragments/footer.html) 전용.
+   common.css 가 @import 로 불러오므로 별도 <link> 는 필요 없습니다. */
+
+.ft{background:#fff;border-top:1px solid var(--line);margin-top:40px;}
+.ft-inner{max-width:1180px;margin:0 auto;padding:40px 32px 28px;display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;}
+.ft-col h4{font-size:14px;font-weight:800;margin:0 0 12px;color:var(--ink);}
+.ft-col a{display:block;font-size:13px;color:var(--muted);margin-bottom:8px;}
+.ft-col a:hover{color:var(--primary);}
+.ft-brand .name{font-size:20px;font-weight:800;}
+.ft-brand .name b{color:var(--primary);}
+.ft-brand p{font-size:13px;color:var(--muted-2);margin:10px 0 0;max-width:240px;line-height:1.6;}
+.ft-bottom{border-top:1px solid #f0e8ea;}
+.ft-bottom div{max-width:1180px;margin:0 auto;padding:16px 32px;font-size:12.5px;color:#b0a6a8;}

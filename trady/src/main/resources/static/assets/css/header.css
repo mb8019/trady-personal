@@ -1,0 +1,49 @@
+/* ===== Trady 헤더 스타일 (header.css) =====
+   공통 헤더 프래그먼트(fragments/header.html) 전용.
+   common.css 가 @import 로 불러오므로 별도 <link> 는 필요 없습니다. */
+
+/* ===== 헤더 ===== */
+.hd{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:30;}
+.hd-row1{display:flex;align-items:center;gap:20px;padding:12px 30px;}
+.hd-logo{display:flex;align-items:center;gap:8px;flex-shrink:0;cursor:pointer;}
+.hd-logo .mark{width:30px;height:30px;border-radius:8px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;}
+.hd-logo .name{font-size:23px;font-weight:800;}
+.hd-logo .name b{color:var(--primary);font-weight:800;}
+.region-btn{display:flex;align-items:center;gap:6px;padding:9px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;}
+.region-btn:hover{border-color:var(--primary);}
+.search-box{flex:1;display:flex;align-items:center;background:#fff;border:1.5px solid #ecdee2;border-radius:12px;padding:0 0 0 18px;max-width:520px;overflow:hidden;}
+.search-box input{flex:1;border:none;outline:none;font-size:14.5px;padding:12px 0;background:transparent;color:var(--ink);}
+.search-box button{width:50px;align-self:stretch;border:none;background:var(--primary);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.hd-right{margin-left:auto;display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.icon-btn{width:40px;height:40px;border:1px solid #ecdee2;border-radius:11px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;}
+.icon-btn:hover{border-color:var(--primary);}
+.dot{position:absolute;top:-4px;right:-4px;background:var(--primary);color:#fff;font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #fff;}
+.hd-tab{display:flex;align-items:center;white-space:nowrap;padding:8px 13px;border-radius:10px;border:none;font-size:14px;cursor:pointer;background:transparent;color:#5a4d50;font-weight:600;}
+.hd-tab:hover{background:#f9f2f4;color:var(--ink);}
+.hd-tab.on{background:var(--pink-bg);color:var(--maroon);font-weight:700;}
+.hd-badge{margin-left:5px;background:var(--primary);color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;}
+.hd-sep{width:1px;height:22px;background:#eee;margin:0 3px;}
+.hd-login{display:flex;align-items:center;padding:9px 18px;border-radius:11px;border:1.5px solid #d8cdd0;background:#fff;cursor:pointer;font-size:14px;font-weight:700;color:#1f1f1f;white-space:nowrap;text-decoration:none;}
+.hd-login:hover{border-color:#111;}
+.hd-signup{display:flex;align-items:center;padding:9px 18px;border-radius:11px;border:none;background:#D62F54;cursor:pointer;font-size:14px;font-weight:700;color:#fff;white-space:nowrap;text-decoration:none;margin-left:6px;}
+.hd-signup:hover{background:#c0264a;}
+.hd-user{display:flex;align-items:center;gap:9px;cursor:pointer;padding:3px 6px 3px 3px;border-radius:11px;}
+.hd-user:hover{background:#f9f2f4;}
+.avatar{width:34px;height:34px;border-radius:50%;background:#ece3e6;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.hd-user .uname{font-size:14px;font-weight:700;color:var(--ink);}
+/* row2 */
+.hd-row2{display:flex;align-items:center;gap:20px;padding:0 30px;}
+.cat-btn{display:flex;align-items:center;gap:9px;height:46px;background:none;border:none;cursor:pointer;font-size:15px;font-weight:700;white-space:nowrap;color:var(--ink);}
+.cat-btn.on{color:var(--primary);}
+.nav-tab{display:flex;align-items:center;white-space:nowrap;height:46px;padding:0 2px;background:none;border:none;border-bottom:2.5px solid transparent;font-size:15px;cursor:pointer;color:#4a4244;font-weight:500;}
+.nav-tab:hover{color:var(--primary);}
+.nav-tab.on{border-bottom-color:var(--primary);color:var(--primary);font-weight:700;}
+.quick{display:flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;font-size:14px;font-weight:600;color:#5a4d50;white-space:nowrap;}
+.quick:hover{color:var(--primary);}
+.hot-wrap{margin-left:auto;display:flex;align-items:center;gap:11px;}
+.hot-chip{display:flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:var(--pink-bg);border:none;cursor:pointer;color:#C9355A;font-size:13px;font-weight:700;white-space:nowrap;}
+
+/* 헤더 드롭다운 공통 */
+.dropdown{position:absolute;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(80,20,40,.18);z-index:60;overflow:hidden;}
+.overlay{position:fixed;inset:0;z-index:50;}
+.hidden{display:none !important;}

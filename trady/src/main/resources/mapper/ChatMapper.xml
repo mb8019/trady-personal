@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.spring.chat.dao.ChatMapper">
+
+    <resultMap id="roomMap" type="kr.spring.chat.vo.ChatRoomVO">
+        <id property="roomNum" column="ROOM_NUM"/>
+        <result property="itemNum" column="ITEM_NUM"/>
+        <result property="sellerNum" column="SELLER_NUM"/>
+        <result property="buyerNum" column="BUYER_NUM"/>
+        <result property="lastMessage" column="LAST_MESSAGE"/>
+        <result property="updatedAt" column="UPDATED_AT"/>
+        <result property="isDeleted" column="IS_DELETED"/>
+        <result property="opponentName" column="OPPONENT_NAME"/>
+        <result property="itemTitle" column="ITEM_TITLE"/>
+        <result property="itemPrice" column="ITEM_PRICE"/>
+        <result property="unreadCount" column="UNREAD_COUNT"/>
+    </resultMap>
+
+    <!-- 내 채팅방 목록 (상대 = 내가 구매자면 판매자, 판매자면 구매자) -->
+    <select id="findRooms" parameterType="long" resultMap="roomMap">
+        SELECT r.*, i.TITLE AS ITEM_TITLE, i.PRICE AS ITEM_PRICE,
+               u.NICKNAME AS OPPONENT_NAME,
+               (SELECT COUNT(*) FROM CHAT_MESSAGES m
+                 WHERE m.ROOM_NUM = r.ROOM_NUM AND m.IS_READ = 'N'
+                   AND m.SENDER_NUM != #{userNum}) AS UNREAD_COUNT
+          FROM CHAT_ROOMS r
+          LEFT JOIN ITEMS i ON r.ITEM_NUM = i.ITEM_NUM
+          LEFT JOIN USERS u ON u.USER_NUM = (CASE WHEN r.BUYER_NUM = #{userNum}
+                                                  THEN r.SELLER_NUM ELSE r.BUYER_NUM END)
+         WHERE (r.BUYER_NUM = #{userNum} OR r.SELLER_NUM = #{userNum})
+           AND r.IS_DELETED = 0
+         ORDER BY r.UPDATED_AT DESC
+    </select>
+
+    <select id="findRoom" parameterType="long" resultMap="roomMap">
+        SELECT r.*, i.TITLE AS ITEM_TITLE, i.PRICE AS ITEM_PRICE
+          FROM CHAT_ROOMS r LEFT JOIN ITEMS i ON r.ITEM_NUM = i.ITEM_NUM
+         WHERE r.ROOM_NUM = #{roomNum}
+    </select>
+
+    <!-- 방 없으면 생성, 있으면 기존 방 번호 반환 (간단 버전: 호출 측에서 분기 권장) -->
+    <select id="findOrCreateRoom" parameterType="kr.spring.chat.vo.ChatRoomVO" resultType="long">
+        SELECT ROOM_NUM FROM CHAT_ROOMS
+         WHERE ITEM_NUM = #{itemNum} AND BUYER_NUM = #{buyerNum} AND IS_DELETED = 0
+    </select>
+
+    <update id="updateLastMessage">
+        UPDATE CHAT_ROOMS SET LAST_MESSAGE = #{lastMessage}, UPDATED_AT = SYSDATE
+         WHERE ROOM_NUM = #{roomNum}
+    </update>
+
+    <select id="findMessages" parameterType="long" resultType="kr.spring.chat.vo.ChatMessageVO">
+        SELECT MSG_NUM AS msgNum, ROOM_NUM AS roomNum, SENDER_NUM AS senderNum,
+               CONTENT AS content, IS_READ AS isRead, CREATED_AT AS createdAt
+          FROM CHAT_MESSAGES WHERE ROOM_NUM = #{roomNum} ORDER BY CREATED_AT
+    </select>
+
+    <insert id="insertMessage" parameterType="kr.spring.chat.vo.ChatMessageVO">
+        <selectKey keyProperty="msgNum" resultType="long" order="BEFORE">
+            SELECT SEQ_CHAT_MESSAGES.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO CHAT_MESSAGES (MSG_NUM, ROOM_NUM, SENDER_NUM, CONTENT, IS_READ, CREATED_AT)
+        VALUES (#{msgNum}, #{roomNum}, #{senderNum}, #{content}, 'N', SYSDATE)
+    </insert>
+
+    <!-- 상대가 보낸 메시지를 읽음 처리 -->
+    <update id="markRead">
+        UPDATE CHAT_MESSAGES SET IS_READ = 'Y'
+         WHERE ROOM_NUM = #{roomNum} AND SENDER_NUM != #{userNum} AND IS_READ = 'N'
+    </update>
+
+</mapper>

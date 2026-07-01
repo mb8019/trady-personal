@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.spring.board.dao.BoardMapper">
+
+    <resultMap id="boardMap" type="kr.spring.board.vo.BoardVO">
+        <id property="boardNum" column="BOARD_NUM"/>
+        <result property="userNum" column="USER_NUM"/>
+        <result property="type" column="TYPE"/>
+        <result property="title" column="TITLE"/>
+        <result property="photo" column="PHOTO"/>
+        <result property="content" column="CONTENT"/>
+        <result property="viewCount" column="VIEW_COUNT"/>
+        <result property="createdAt" column="CREATED_AT"/>
+        <result property="isDeleted" column="IS_DELETED"/>
+        <result property="writerName" column="WRITER_NAME"/>
+        <result property="replyCount" column="REPLY_COUNT"/>
+    </resultMap>
+
+    <select id="findList" resultMap="boardMap">
+        SELECT b.*, u.NICKNAME AS WRITER_NAME,
+               (SELECT COUNT(*) FROM BOARD_REPLIES r
+                 WHERE r.BOARD_NUM = b.BOARD_NUM AND r.IS_DELETED = 0) AS REPLY_COUNT
+          FROM BOARDS b
+          LEFT JOIN USERS u ON b.USER_NUM = u.USER_NUM
+         WHERE b.IS_DELETED = 0
+        <if test="type != null and type != ''">
+            AND b.TYPE = #{type}
+        </if>
+         ORDER BY b.CREATED_AT DESC
+    </select>
+
+    <select id="findByNum" parameterType="long" resultMap="boardMap">
+        SELECT b.*, u.NICKNAME AS WRITER_NAME
+          FROM BOARDS b LEFT JOIN USERS u ON b.USER_NUM = u.USER_NUM
+         WHERE b.BOARD_NUM = #{boardNum}
+    </select>
+
+    <insert id="insert" parameterType="kr.spring.board.vo.BoardVO">
+        <selectKey keyProperty="boardNum" resultType="long" order="BEFORE">
+            SELECT SEQ_BOARDS.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO BOARDS (BOARD_NUM, USER_NUM, TYPE, TITLE, PHOTO, CONTENT,
+                            VIEW_COUNT, CREATED_AT, IS_DELETED)
+        VALUES (#{boardNum}, #{userNum}, #{type}, #{title}, #{photo}, #{content},
+                0, SYSDATE, 0)
+    </insert>
+
+    <update id="update" parameterType="kr.spring.board.vo.BoardVO">
+        UPDATE BOARDS SET TITLE = #{title}, CONTENT = #{content}, PHOTO = #{photo}
+         WHERE BOARD_NUM = #{boardNum}
+    </update>
+
+    <update id="increaseView" parameterType="long">
+        UPDATE BOARDS SET VIEW_COUNT = VIEW_COUNT + 1 WHERE BOARD_NUM = #{boardNum}
+    </update>
+
+    <update id="softDelete" parameterType="long">
+        UPDATE BOARDS SET IS_DELETED = 1 WHERE BOARD_NUM = #{boardNum}
+    </update>
+
+    <!-- 댓글 -->
+    <select id="findReplies" parameterType="long" resultType="kr.spring.board.vo.BoardReplyVO">
+        SELECT r.REPLY_NUM AS replyNum, r.BOARD_NUM AS boardNum, r.USER_NUM AS userNum,
+               r.CONTENT AS content, r.CREATED_AT AS createdAt, r.IS_DELETED AS isDeleted,
+               u.NICKNAME AS writerName
+          FROM BOARD_REPLIES r LEFT JOIN USERS u ON r.USER_NUM = u.USER_NUM
+         WHERE r.BOARD_NUM = #{boardNum} AND r.IS_DELETED = 0
+         ORDER BY r.CREATED_AT
+    </select>
+
+    <insert id="insertReply" parameterType="kr.spring.board.vo.BoardReplyVO">
+        <selectKey keyProperty="replyNum" resultType="long" order="BEFORE">
+            SELECT SEQ_BOARD_REPLIES.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO BOARD_REPLIES (REPLY_NUM, BOARD_NUM, USER_NUM, CONTENT, CREATED_AT, IS_DELETED)
+        VALUES (#{replyNum}, #{boardNum}, #{userNum}, #{content}, SYSDATE, 0)
+    </insert>
+
+    <update id="deleteReply" parameterType="long">
+        UPDATE BOARD_REPLIES SET IS_DELETED = 1 WHERE REPLY_NUM = #{replyNum}
+    </update>
+
+</mapper>

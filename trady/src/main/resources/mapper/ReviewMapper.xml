@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.spring.review.dao.ReviewMapper">
+
+    <resultMap id="reviewMap" type="kr.spring.review.vo.ReviewVO">
+        <id property="reviewNum" column="REVIEW_NUM"/>
+        <result property="itemNum" column="ITEM_NUM"/>
+        <result property="buyerNum" column="BUYER_NUM"/>
+        <result property="targetNum" column="TARGET_NUM"/>
+        <result property="score" column="SCORE"/>
+        <result property="content" column="CONTENT"/>
+        <result property="createdAt" column="CREATED_AT"/>
+        <result property="isDeleted" column="IS_DELETED"/>
+        <result property="writerName" column="WRITER_NAME"/>
+        <result property="itemTitle" column="ITEM_TITLE"/>
+    </resultMap>
+
+    <!-- 판매자가 받은 후기 -->
+    <select id="findByTarget" parameterType="long" resultMap="reviewMap">
+        SELECT r.*, u.NICKNAME AS WRITER_NAME, i.TITLE AS ITEM_TITLE
+          FROM REVIEWS r
+          LEFT JOIN USERS u ON r.BUYER_NUM = u.USER_NUM
+          LEFT JOIN ITEMS i ON r.ITEM_NUM = i.ITEM_NUM
+         WHERE r.TARGET_NUM = #{targetNum} AND r.IS_DELETED = 0
+         ORDER BY r.CREATED_AT DESC
+    </select>
+
+    <!-- 내가 쓴 후기 -->
+    <select id="findByWriter" parameterType="long" resultMap="reviewMap">
+        SELECT r.*, i.TITLE AS ITEM_TITLE
+          FROM REVIEWS r LEFT JOIN ITEMS i ON r.ITEM_NUM = i.ITEM_NUM
+         WHERE r.BUYER_NUM = #{buyerNum} AND r.IS_DELETED = 0
+         ORDER BY r.CREATED_AT DESC
+    </select>
+
+    <insert id="insert" parameterType="kr.spring.review.vo.ReviewVO">
+        <selectKey keyProperty="reviewNum" resultType="long" order="BEFORE">
+            SELECT SEQ_REVIEWS.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO REVIEWS (REVIEW_NUM, ITEM_NUM, BUYER_NUM, TARGET_NUM, SCORE,
+                             CONTENT, CREATED_AT, IS_DELETED)
+        VALUES (#{reviewNum}, #{itemNum}, #{buyerNum}, #{targetNum}, #{score},
+                #{content}, SYSDATE, 0)
+    </insert>
+
+    <update id="softDelete" parameterType="long">
+        UPDATE REVIEWS SET IS_DELETED = 1 WHERE REVIEW_NUM = #{reviewNum}
+    </update>
+
+    <select id="avgScore" parameterType="long" resultType="double">
+        SELECT NVL(ROUND(AVG(SCORE), 1), 0)
+          FROM REVIEWS WHERE TARGET_NUM = #{targetNum} AND IS_DELETED = 0
+    </select>
+
+</mapper>

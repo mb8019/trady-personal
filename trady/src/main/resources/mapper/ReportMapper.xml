@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.spring.report.dao.ReportMapper">
+
+    <resultMap id="reportMap" type="kr.spring.report.vo.ReportVO">
+        <id property="reportNum" column="REPORT_NUM"/>
+        <result property="targetType" column="TARGET_TYPE"/>
+        <result property="targetNum" column="TARGET_NUM"/>
+        <result property="userNum" column="USER_NUM"/>
+        <result property="reasonCode" column="REASON_CODE"/>
+        <result property="detail" column="DETAIL"/>
+        <result property="status" column="STATUS"/>
+        <result property="createdAt" column="CREATED_AT"/>
+        <result property="image" column="IMAGE"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="reportMap">
+        SELECT * FROM REPORTS ORDER BY CREATED_AT DESC
+    </select>
+
+    <select id="findByNum" parameterType="long" resultMap="reportMap">
+        SELECT * FROM REPORTS WHERE REPORT_NUM = #{reportNum}
+    </select>
+
+    <insert id="insert" parameterType="kr.spring.report.vo.ReportVO">
+        <selectKey keyProperty="reportNum" resultType="long" order="BEFORE">
+            SELECT SEQ_REPORTS.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO REPORTS (REPORT_NUM, TARGET_TYPE, TARGET_NUM, USER_NUM,
+                             REASON_CODE, DETAIL, STATUS, CREATED_AT, IMAGE)
+        VALUES (#{reportNum}, #{targetType}, #{targetNum}, #{userNum},
+                #{reasonCode}, #{detail}, 0, SYSDATE, #{image})
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE REPORTS SET STATUS = #{status} WHERE REPORT_NUM = #{reportNum}
+    </update>
+
+</mapper>

@@ -1,10 +1,10 @@
 /* ===== Trady 공통 스타일 (common.css) ===== */
 /* 디자인 시스템: Pretendard / Primary #D62F54 / Maroon #8E2042 / 배경 #FAF8F9 */
-/* 헤더/푸터 스타일은 header.css / footer.css 로 분리 — 각 페이지 <head>에서 개별 <link>로 로드 */
+/* 헤더/푸터 스타일은 header.css / footer.css 로 분리 — 각 페이지 <head>에서 개별 <link>로 로드 */  
 @import url("header.css");
 @import url("footer.css");
 :root{
-  --primary:#D62F54;
+  --primary:#D62F54;  
   --primary-dark:#c0264a;
   --maroon:#8E2042;
   --bg:#FAF8F9;

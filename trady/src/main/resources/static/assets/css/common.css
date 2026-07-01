@@ -114,8 +114,7 @@ main{flex:1;}
 .card-meta{display:flex;align-items:center;justify-content:space-between;margin-top:11px;border-top:1px solid var(--line-soft);padding-top:10px;font-size:12px;color:var(--muted);}
 .badge{position:absolute;top:10px;left:10px;color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;}
 .like-btn{position:absolute;top:8px;right:8px;width:34px;height:34px;border:none;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:#cdbfc3;box-shadow:0 2px 6px rgba(0,0,0,.08);}
-.like-btn.on{color:var(--primary);}
-.status-badge{font-size:12px;font-weight:700;padding:3px 11px;border-radius:999px;color:#fff;}
+.like-btn.on{color:var(--primary);}ㅌ
 .st-sold{background:var(--sold);}
 .st-reserved{background:var(--reserved);}
 .st-done{background:var(--done);}
@@ -166,3 +165,8 @@ textarea.input{resize:vertical;line-height:1.6;}
 .ft-brand p{font-size:13px;color:var(--muted-2);margin:10px 0 0;max-width:240px;line-height:1.6;}
 .ft-bottom{border-top:1px solid #f0e8ea;}
 .ft-bottom div{max-width:1180px;margin:0 auto;padding:16px 32px;font-size:12.5px;color:#b0a6a8;}
+
+.hd-login{display:flex;align-items:center;padding:9px 18px;border-radius:11px;border:1.5px solid #d8cdd0;background:#fff;cursor:pointer;font-size:14px;font-weight:700;color:#1f1f1f;white-space:nowrap;text-decoration:none;}
+.hd-login:hover{border-color:#111;}
+.hd-signup{display:flex;align-items:center;padding:9px 18px;border-radius:11px;border:none;background:#D62F54;cursor:pointer;font-size:14px;font-weight:700;color:#fff;white-space:nowrap;text-decoration:none;margin-left:6px;}
+.hd-signup:hover{background:#c0264a;}

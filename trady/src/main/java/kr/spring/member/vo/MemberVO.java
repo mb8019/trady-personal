@@ -43,7 +43,7 @@ import lombok.ToString;
 @Setter
 @ToString(exclude = {"photo"})
 public class MemberVO{
-
+ 
 	  private Long userNum;
 	    private String userId;
 	    private String password;

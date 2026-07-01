@@ -27,7 +27,7 @@ public class MemberResetController {
         memberService.registerMember(memberVO);
         map.put("result", "success");
         return map;
-    }
+    } 
 
     @PostMapping("/confirmId")
     public Map<String, String> confirmId(@RequestParam("userId") String userId) {

@@ -48,10 +48,11 @@
       </div>
       </th:block>
 
+ 
       <!-- 로그아웃 상태(기본): 로그인·회원가입 버튼 -->
       <th:block th:unless="${session.loginUser != null}">
-        <a class="hd-login" href="/login.html">로그인</a>
-        <a class="hd-signup" href="/signup.html">회원가입</a>
+        <a class="hd-login" th:href="@{/member/login}">로그인</a>
+        <a class="hd-signup" th:href="@{/member/register}">회원가입</a>
       </th:block>
     </div>
   </div>

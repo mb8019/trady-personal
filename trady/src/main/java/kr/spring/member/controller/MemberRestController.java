@@ -2,19 +2,26 @@ package kr.spring.member.controller;
 
 import kr.spring.member.service.MemberService;
 import kr.spring.member.vo.MemberVO;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.web.bind.annotation.*;
+import kr.spring.member.service.MemberServiceImpl;
+import org.springframework.beans.factory.annotation.Qualifier;
 
 import java.util.HashMap;
 import java.util.Map;
 
 @RestController
-@RequiredArgsConstructor
+
 @RequestMapping("/member")
-public class MemberResetController {
+public class MemberRestController {
 
     private final MemberService memberService;
 
+    public MemberRestController(
+            @Qualifier("memberServiceImpl") MemberService memberService) {
+        this.memberService = memberService;
+    }
+    
     @PostMapping("/registerUser")
     public Map<String, String> registerUser(MemberVO memberVO) {
         Map<String, String> map = new HashMap<>();

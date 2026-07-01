@@ -24,7 +24,7 @@
 .hd-badge{margin-left:5px;background:var(--primary);color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;}
 .hd-sep{width:1px;height:22px;background:#eee;margin:0 3px;}
 .hd-login{display:flex;align-items:center;padding:9px 18px;border-radius:11px;border:1.5px solid #d8cdd0;background:#fff;cursor:pointer;font-size:14px;font-weight:700;color:#1f1f1f;white-space:nowrap;text-decoration:none;}
-.hd-login:hover{border-color:#111;}
+.hd-login:hover{background:#fafafa;}
 .hd-signup{display:flex;align-items:center;padding:9px 18px;border-radius:11px;border:none;background:#D62F54;cursor:pointer;font-size:14px;font-weight:700;color:#fff;white-space:nowrap;text-decoration:none;margin-left:6px;}
 .hd-signup:hover{background:#c0264a;}
 .hd-user{display:flex;align-items:center;gap:9px;cursor:pointer;padding:3px 6px 3px 3px;border-radius:11px;}

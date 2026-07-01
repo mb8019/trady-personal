@@ -30,10 +30,10 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler{
         MemberVO user = ((PrincipalDetails)authentication.getPrincipal()).getMemberVO();
         log.debug("[Login Check 2] CustomSuccessHandler : " + user);
        
-		if(user.getAuthority().equals(UserRole.ADMIN.getValue())) {//관리자					
+		if(user.getRole().equals(UserRole.ADMIN.getValue())) {//관리자					
 			setDefaultTargetUrl("/admin/home");
-		}else if(user.getAuthority().equals(UserRole.SUSPENDED.getValue())) {//정지회원	
-			log.debug("[Login Check 2] 정지회원 : " + user.getId());
+		}else if(user.getRole().equals(UserRole.SUSPENDED.getValue())) {//정지회원	
+			log.debug("[Login Check 2] 정지회원 : " + user.getUserId());
 			//정지회원일 경우 로그아웃 처리		
 			new SecurityContextLogoutHandler().logout(request, response, authentication);
 			

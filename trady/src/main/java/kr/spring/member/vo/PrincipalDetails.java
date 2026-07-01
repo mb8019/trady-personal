@@ -43,20 +43,20 @@ public class PrincipalDetails implements UserDetails, OAuth2User {
 			@Override
 			public String getAuthority() {
 				log.debug("memberVO : " + memberVO);
-				return memberVO.getAuthority();
+				return memberVO.getRole();
 			}
 		});
 		return collect;
 	}
 	@Override 
 	public String getPassword() {
-		return memberVO.getPasswd();
+		return memberVO.getPassword();
 	}
 	
 	//사용자의 아이디(username) 반환
 	@Override 
 	public String getUsername() {
-		return memberVO.getId();
+		return memberVO.getUserId();
 	}
 
 	/**

@@ -4,7 +4,7 @@
   공통 헤더 프래그먼트 (Thymeleaf)
   사용: <div th:replace="~{fragments/header :: siteHeader('home')}"></div>
   active 값: home / market / community / chat / mypage
--->    
+-->
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <header class="hd" th:fragment="siteHeader(active)" th:attr="data-active=${active}">

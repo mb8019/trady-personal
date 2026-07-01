@@ -90,9 +90,9 @@ public class SecurityConfig{
 						// 로그인 실패 시 처리
 						.failureHandler(authenticationFailureHandler)
 						 // 로그인 폼의 아이디 input name
-						.usernameParameter("id")
+						.usernameParameter("userId")
 						// 로그인 폼의 비밀번호 input name
-						.passwordParameter("passwd"))
+						.passwordParameter("password"))
 				// 로그아웃 설정
 				.logout(logout -> logout 
 						// 로그아웃 요청 URL

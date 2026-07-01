@@ -1,0 +1,254 @@
+$(function () {
+
+    // 아이디 중복 여부
+    let checkId = 0;
+
+    // 닉네임 중복 여부
+    let checkNickname = 0;
+/*
+    //========================== 
+    // 아이디 중복확인
+    //==========================
+    $('#confirm_id').click(function () {
+
+        if ($('#userId').val().trim() == '') {
+            $('#message_id')
+                .css('color', 'red')
+                .text('아이디를 입력하세요.');
+
+            $('#userId').focus();
+            return;
+        }
+
+        $.ajax({
+            url: '/member/confirmId',
+            type: 'post',
+            data: {
+                userId: $('#userId').val()
+            },
+            dataType: 'json',
+            success: function (param) {
+
+                if (param.result == 'idNotFound') {
+
+                    checkId = 1;
+
+                    $('#message_id')
+                        .css('color', '#2E7D32')
+                        .text('사용 가능한 아이디입니다.');
+
+                } else if (param.result == 'idDuplicated') {
+
+                    checkId = 0;
+
+                    $('#message_id')
+                        .css('color', 'red')
+                        .text('이미 사용중인 아이디입니다.');
+
+                    $('#userId').focus();
+
+                } else {
+
+                    checkId = 0;
+                    alert('아이디 중복확인 오류');
+
+                }
+
+            },
+            error: function () {
+
+                checkId = 0;
+                alert('네트워크 오류');
+
+            }
+        });
+
+    });
+
+
+
+    //==========================
+    // 닉네임 중복확인
+    //==========================
+    $('#confirm_nickname').click(function () {
+
+        if ($('#nickname').val().trim() == '') {
+
+            $('#message_nickname')
+                .css('color', 'red')
+                .text('닉네임을 입력하세요.');
+
+            $('#nickname').focus();
+            return;
+
+        }
+
+        $.ajax({
+
+            url: '/member/confirmNickname',
+            type: 'post',
+            data: {
+                nickname: $('#nickname').val()
+            },
+            dataType: 'json',
+
+            success: function (param) {
+
+                if (param.result == 'nicknameNotFound') {
+
+                    checkNickname = 1;
+
+                    $('#message_nickname')
+                        .css('color', '#2E7D32')
+                        .text('사용 가능한 닉네임입니다.');
+
+                } else if (param.result == 'nicknameDuplicated') {
+
+                    checkNickname = 0;
+
+                    $('#message_nickname')
+                        .css('color', 'red')
+                        .text('이미 사용중인 닉네임입니다.');
+
+                } else {
+
+                    checkNickname = 0;
+                    alert('닉네임 확인 오류');
+
+                }
+
+            },
+            error: function () {
+
+                checkNickname = 0;
+                alert('네트워크 오류');
+
+            }
+
+        });
+
+    });
+
+*/
+
+    //==========================
+    // 회원가입
+    //==========================
+    $('#registerForm').submit(function (event) {
+
+        event.preventDefault();
+
+        if ($('#userId').val().trim() == '') {
+            alert('아이디를 입력하세요.');
+            $('#userId').focus();
+            return;
+        }
+/*
+        if (checkId == 0) {
+            alert('아이디 중복확인을 해주세요.');
+            return;
+        }
+*/
+        if ($('#password').val() == '') {
+            alert('비밀번호를 입력하세요.');
+            $('#password').focus();
+            return;
+        }
+
+        if ($('#password').val() != $('#password2').val()) {
+            alert('비밀번호가 일치하지 않습니다.');
+            $('#password2').focus();
+            return;
+        }
+
+        if ($('#userName').val().trim() == '') {
+            alert('이름을 입력하세요.');
+            $('#userName').focus();
+            return;
+        }
+
+        if ($('#nickname').val().trim() == '') {
+            alert('닉네임을 입력하세요.');
+            $('#nickname').focus();
+            return;
+        }
+/*
+        if (checkNickname == 0) {
+            alert('닉네임 중복확인을 해주세요.');
+            return;
+        }
+*/
+        if ($('#email').val().trim() == '') {
+            alert('이메일을 입력하세요.');
+            $('#email').focus();
+            return;
+        }
+
+        if ($('#phone').val().trim() == '') {
+            alert('휴대폰 번호를 입력하세요.');
+            $('#phone').focus();
+            return;
+        }
+
+        $.ajax({
+
+            url: '/member/registerUser',
+            type: 'post',
+
+            data: $('#registerForm').serialize(),
+
+            dataType: 'json',
+
+            success: function (param) {
+
+                if (param.result == 'success') {
+
+                    alert('회원가입이 완료되었습니다.');
+
+                    location.href = '/';
+
+                } else {
+
+                    alert('회원가입 실패');
+
+                }
+
+            },
+
+            error: function () {
+
+                alert('네트워크 오류');
+
+            }
+
+        });
+
+    });
+
+
+
+    //==========================
+    // 아이디 수정 시 다시 체크
+    //==========================
+    $('#userId').keydown(function () {
+
+        checkId = 0;
+
+        $('#message_id').text('');
+
+    });
+
+
+
+    //==========================
+    // 닉네임 수정 시 다시 체크
+    //==========================
+    $('#nickname').keydown(function () {
+
+        checkNickname = 0;
+
+        $('#message_nickname').text('');
+
+    });
+
+});

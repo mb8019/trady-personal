@@ -27,11 +27,16 @@ public class MemberServiceImpl implements MemberService {
     @Override
     @Transactional
     public void registerMember(MemberVO memberVO) {
-        memberVO.setPassword(passwordEncoder.encode(memberVO.getPassword()));
-        memberVO.setRole("ROLE_USER");
-        memberVO.setStatus(1);
-        System.out.println(memberVO);
-        memberMapper.insertMember(memberVO);
+    	
+
+    	    memberVO.setPassword(passwordEncoder.encode(memberVO.getPassword()));
+    	    memberVO.setRole("ROLE_USER");
+    	    memberVO.setStatus(1);
+
+    	  
+    	    System.out.println(memberVO);
+
+    	    memberMapper.insertMember(memberVO);
     }
 
 	@Override

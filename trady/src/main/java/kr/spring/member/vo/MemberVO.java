@@ -55,7 +55,7 @@ public class MemberVO{
 	    private String email;
 	    private Double point;
 	    private String region;
-	    private Integer status;  // 1 정상, 2 정지, 0 탈퇴
+	    private Integer status;  // 1 정상, 2 정지, 9 탈퇴
 	    private Date createdAt;
 
 	//비밀번호 변경시에만 조건체크
@@ -120,11 +120,7 @@ public class MemberVO{
 
 	//===================checkbox===========================//
 
-	//임시 메서
-	public int getStatus() {
-		int i = 0;
-		return i;
-	}
+	
 
 }
 

@@ -8,8 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Trady 회원가입</title>
     <link rel="stylesheet" th:href="@{/assets/css/register.css}" href="../assets/css/register.css">
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script th:src="@{/assets/js/pages/register.js}" src="../assets/js/pages/register.js"></script>
+  
 </head>
 <body>
 <div layout:fragment="content">
@@ -126,5 +125,9 @@
     </div>
 </main>
 </div>
+<th:block layout:fragment="pageScript">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script th:src="@{/assets/js/register.js}" src="../assets/js/register.js"></script>
+</th:block>
 </body>
 </html>

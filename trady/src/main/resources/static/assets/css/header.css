@@ -1,7 +1,7 @@
 /* ===== Trady 헤더 스타일 (header.css) =====
    공통 헤더 프래그먼트(fragments/header.html) 전용.
    common.css 가 @import 로 불러오므로 별도 <link> 는 필요 없습니다. */
-
+    
 /* ===== 헤더 ===== */
 .hd{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:30;}
 .hd-row1{display:flex;align-items:center;gap:20px;padding:12px 30px;}

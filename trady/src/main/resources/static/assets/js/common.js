@@ -151,7 +151,7 @@ function buildRegionMenu(){
       return '<div data-sido="'+s+'" class="rg-sido" style="display:flex;align-items:center;padding:10px 13px;border-radius:9px;font-size:14px;cursor:pointer;'+(s===main?'background:#f6eef1;color:#D62F54;font-weight:700':'color:#5a4d50')+'">'+s+'</div>';
     }).join('');
     var gus = (R[main]||[]).map(function(g){
-      return '<a href="item-list.html?region='+encodeURIComponent(main)+'" style="padding:9px 11px;border-radius:8px;font-size:13.5px;color:#4a4244">'+g+'</a>';
+      return '<a href="/item-list.html?region='+encodeURIComponent(main+' '+g)+'" style="padding:9px 11px;border-radius:8px;font-size:13.5px;color:#4a4244">'+g+'</a>';
     }).join('');
     return '<div style="width:150px;max-height:340px;overflow-y:auto;border-right:1px solid #f4eef0;padding:8px">'+left+'</div>'+
       '<div style="flex:1;max-height:340px;overflow-y:auto;padding:10px"><div style="font-size:12px;font-weight:700;color:#a3939a;padding:6px 10px 8px">'+main+' · 시·군·구</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:3px">'+gus+'</div></div>';
@@ -216,6 +216,9 @@ function tradyInitHeader(active){
   if(ub) ub.onclick = function(e){ e.stopPropagation(); toggle('userMenu'); };
   var rb = document.getElementById('regionBtn');
   if(rb) rb.onclick = function(e){ e.stopPropagation(); var el=document.getElementById('regionMenu'); if(el.innerHTML==='') buildRegionMenu(); toggle('regionMenu'); };
+  // URL의 region 값으로 헤더 지역 라벨 갱신 (선택한 지역이 고정 안 되게)
+  var rParam = new URLSearchParams(location.search).get('region');
+  if(rParam){ var rl = document.getElementById('regionLabel'); if(rl) rl.textContent = rParam; }
   // 카테고리: hover로 열기
   var cb = document.getElementById('catBtn');
   var catWrap = cb ? cb.parentElement : null;
@@ -239,7 +242,7 @@ function tradyItemCard(p, opts){
       '<button class="like-btn'+liked+'" data-like="'+p.id+'" onclick="return tradyToggleLike(event,'+p.id+')">♥</button></div>'+
     '<div class="card-body"><div class="card-sub" style="display:inline-block;font-size:11px;font-weight:700;color:#8E2042;background:#FBE8ED;padding:2px 8px;border-radius:6px;margin-bottom:7px">'+p.sub+'</div>'+
       '<div class="card-title">'+p.title+'</div><div class="card-price">'+T.won(p.price)+'</div>'+
-      '<div class="card-meta"><span>'+p.loc+' · '+p.time+'</span><span style="color:#c08b97;font-weight:600">조회 '+p.views+' · ♥ '+p.likes+'</span></div></div></a>';
+      '<div class="card-meta"><span>'+p.loc+' · '+p.time+'</span><span class="cm-stat">조회 '+p.views+'</span><span class="cm-stat">♥ '+p.likes+'</span></div></div></a>';
 }
 function badgeColor(b){ return ({BEST:'#D62F54',HOT:'#E8722B',NEW:'#1F9D6B','인기':'#8E2042'})[b]||'#D62F54'; }
 

@@ -1,0 +1,12 @@
+/* ===== 찜 목록(wish-list) 스타일 ===== */
+.wish-card{background:#fff;border:1px solid #f0e8ea;border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .15s;}
+.wish-card:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(140,30,60,.10);}
+.wish-thumb{position:relative;height:150px;display:flex;align-items:center;justify-content:center;}
+.wish-thumb .emoji{font-size:44px;opacity:.92;}
+.wish-thumb .heart{position:absolute;top:8px;right:8px;width:32px;height:32px;border:none;border-radius:50%;background:rgba(255,255,255,.92);cursor:pointer;font-size:15px;color:#D62F54;box-shadow:0 2px 6px rgba(0,0,0,.08);}
+.wish-body{padding:12px 14px 14px;}
+.wish-body .t{font-size:13.5px;color:#3a3133;line-height:1.4;height:38px;overflow:hidden;}
+.wish-body .p{font-size:16px;font-weight:800;margin-top:6px;}
+.wish-body .l{font-size:12px;color:#9a9092;margin-top:6px;}
+.wish-chat{width:100%;margin-top:10px;padding:9px;border:1.5px solid #ecdee2;border-radius:10px;background:#fff;color:#4a4244;font-size:13px;font-weight:700;cursor:pointer;}
+.wish-chat:hover{border-color:#D62F54;color:#D62F54;}

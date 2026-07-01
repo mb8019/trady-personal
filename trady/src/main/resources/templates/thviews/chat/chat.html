@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trady — 채팅</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/common.css">
+<link rel="stylesheet" href="/assets/css/chat.css">
+</head>
+<body>
+<div class="page" style="height:100vh;overflow:hidden">
+  <div th:replace="~{fragments/header :: siteHeader('chat')}"></div>
+  <main style="display:flex;min-height:0;flex:1">
+    <!-- 대화 목록 -->
+    <aside class="chat-list">
+      <div class="chat-list-h">채팅</div>
+      <div class="chat-filters" id="chatFilters"></div>
+      <div class="chat-rooms" id="chatRooms"></div>
+    </aside>
+    <!-- 대화방 -->
+    <section class="chat-room" id="chatRoom"></section>
+  </main>
+</div>
+<script src="/assets/js/regions.js"></script>
+<script src="/assets/js/common.js"></script>
+<script src="/assets/js/chat.js"></script>
+</body>
+</html>

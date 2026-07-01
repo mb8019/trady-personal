@@ -1,0 +1,28 @@
+/* ===== 이벤트(event) 스타일 ===== */
+.ev-hero{background:linear-gradient(120deg,#18090c 0%,#4a1226 55%,#8E2042 100%);position:relative;overflow:hidden;}
+.ev-shape{position:absolute;top:-70px;right:60px;width:230px;height:230px;border-radius:50px;background:rgba(214,47,84,.35);transform:rotate(20deg);}
+.ev-hero-inner{padding:56px 32px;position:relative;z-index:1;}
+.ev-tag{display:inline-block;padding:7px 15px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:700;}
+.ev-hero h1{font-size:40px;font-weight:800;color:#fff;margin:20px 0 0;line-height:1.25;}
+.ev-hero p{font-size:16px;color:#e3c6cf;margin:16px 0 0;}
+.ev-h2{font-size:22px;font-weight:800;margin:0 0 18px;}
+.ev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;}
+.ev-card{border-radius:20px;overflow:hidden;cursor:pointer;border:1px solid #f0e8ea;background:#fff;transition:transform .15s,box-shadow .15s;}
+.ev-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(140,30,60,.12);}
+.ev-card .top{height:152px;display:flex;flex-direction:column;justify-content:center;padding:0 30px;}
+.ev-card .etag{font-size:12.5px;font-weight:700;background:rgba(255,255,255,.85);padding:4px 11px;border-radius:999px;align-self:flex-start;}
+.ev-card .etitle{font-size:24px;font-weight:800;margin-top:11px;line-height:1.3;}
+.ev-card .bottom{padding:17px 22px;display:flex;align-items:center;justify-content:space-between;}
+.ev-card .edesc{font-size:14.5px;color:#3a3133;font-weight:600;}
+.ev-card .eperiod{font-size:12.5px;color:#a3939a;margin-top:5px;}
+.ev-card .ejoin{flex-shrink:0;padding:9px 16px;border-radius:10px;background:#D62F54;color:#fff;font-size:13px;font-weight:700;}
+.ev-attend{background:#fff;border:1px solid #f0e8ea;border-radius:20px;padding:26px 28px;}
+.ev-attend-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.ev-attend-top .t{font-size:16px;font-weight:800;}
+.ev-attend-top .s{font-size:13px;color:#a3939a;margin-top:4px;}
+.ev-streak{font-size:14px;font-weight:800;color:#D62F54;}
+.ev-days{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;}
+.ev-day{border-radius:13px;padding:14px 0;text-align:center;}
+.ev-day .d{font-size:12px;font-weight:600;}
+.ev-day .i{font-size:20px;margin-top:6px;}
+.ev-day .p{font-size:12px;font-weight:700;margin-top:4px;}

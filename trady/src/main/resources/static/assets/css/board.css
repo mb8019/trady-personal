@@ -1,0 +1,33 @@
+/* ===== 커뮤니티(board) 스타일 ===== */
+.post-cards{display:flex;flex-direction:column;gap:14px;}
+.pcard{background:#fff;border:1px solid #f0e8ea;border-radius:16px;padding:20px 24px;cursor:pointer;display:block;}
+.pcard:hover{border-color:#e2cfd5;box-shadow:0 6px 18px rgba(140,30,60,.06);}
+.pcard .ptag{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+.pcard .pboard{font-size:12px;font-weight:700;color:#8E2042;background:#FBE8ED;padding:3px 10px;border-radius:999px;}
+.pcard .pauthor{font-size:12.5px;color:#a3939a;}
+.pcard .ptitle{font-size:16.5px;font-weight:700;color:#2a2122;line-height:1.4;}
+.pcard .pexcerpt{font-size:14px;color:#6b5f62;line-height:1.55;margin-top:7px;max-height:44px;overflow:hidden;}
+.pcard .pstats{display:flex;align-items:center;gap:16px;margin-top:13px;font-size:12.5px;color:#a3939a;}
+
+/* 상세 */
+.post-detail{max-width:760px;margin:0 auto;}
+.pd-board{font-size:12px;font-weight:700;color:#8E2042;background:#FBE8ED;padding:4px 11px;border-radius:999px;display:inline-block;}
+.pd-title{font-size:25px;font-weight:800;margin:16px 0 0;line-height:1.4;}
+.pd-author{display:flex;align-items:center;gap:11px;margin:18px 0 22px;padding-bottom:20px;border-bottom:1px solid #f0e8ea;}
+.pd-author .nm{font-size:15px;font-weight:700;}
+.pd-author .meta{font-size:12.5px;color:#a3939a;margin-top:2px;}
+.pd-body{font-size:15.5px;line-height:1.85;color:#3a3133;white-space:pre-wrap;}
+.pd-actions{display:flex;gap:12px;margin:30px 0 6px;justify-content:center;}
+.pd-actions button{display:flex;align-items:center;gap:8px;padding:12px 26px;border-radius:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;border:1.5px solid #ecdee2;background:#fff;color:#5a4d50;}
+.pd-actions .like.on{border-color:#D62F54;background:#D62F54;color:#fff;}
+.pd-comments-h{font-size:16px;font-weight:800;margin:34px 0 16px;}
+.cmt-input{display:flex;gap:10px;margin-bottom:22px;}
+.cmt-input .box{flex:1;display:flex;align-items:center;background:#fff;border:1.5px solid #ecdee2;border-radius:13px;padding:0 16px;}
+.cmt-input input{flex:1;border:none;outline:none;font-size:14.5px;padding:13px 0;}
+.cmt-input button{padding:0 22px;border:none;border-radius:12px;background:#D62F54;color:#fff;font-size:14.5px;font-weight:700;cursor:pointer;}
+.cmt-list{display:flex;flex-direction:column;gap:18px;}
+.cmt{display:flex;gap:11px;}
+.cmt .cavatar{width:38px;height:38px;border-radius:50%;background:#ece3e6;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.cmt .cname{font-size:14px;font-weight:700;}
+.cmt .ctime{font-size:12px;color:#b0a6a8;}
+.cmt .ctext{font-size:14.5px;color:#3a3133;line-height:1.6;margin-top:4px;}

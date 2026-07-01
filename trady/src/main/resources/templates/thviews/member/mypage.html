@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trady — 마이페이지</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/common.css">
+<link rel="stylesheet" href="/assets/css/mypage.css">
+</head>
+<body>
+<div class="page">
+  <div th:replace="~{fragments/header :: siteHeader('mypage')}"></div>
+  <main class="with-sidebar">
+    <aside class="sidebar">
+      <div class="mp-profile">
+        <div class="avatar" style="width:46px;height:46px"></div>
+        <div><div class="nm" id="sideName">홍길동</div><div class="rt"><span style="color:#F0A500">★</span>4.3</div></div>
+      </div>
+      <div id="mpNav"></div>
+    </aside>
+    <section style="flex:1;min-width:0">
+      <div class="container" style="max-width:960px;padding:34px 44px 60px">
+        <div class="page-head"><h1 id="mpTitle">마이페이지</h1><p id="mpSub">내 활동과 거래 현황을 한눈에</p></div>
+        <div id="mpContent"></div>
+      </div>
+    </section>
+  </main>
+  <div th:replace="~{fragments/footer :: siteFooter}"></div>
+</div>
+<script src="/assets/js/regions.js"></script>
+<script src="/assets/js/common.js"></script>
+<script src="/assets/js/mypage.js"></script>
+</body>
+</html>

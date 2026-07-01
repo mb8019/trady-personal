@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trady — 중고거래</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/common.css">
+<link rel="stylesheet" href="/assets/css/item-list.css">
+</head>
+<body>
+<div class="page">
+  <div th:replace="~{fragments/header :: siteHeader('market')}"></div>
+
+  <main class="with-sidebar">
+    <aside class="sidebar">
+      <div class="side-title">카테고리</div>
+      <div id="catNav"></div>
+      <div class="side-title" style="padding-top:18px;border-top:1px solid #f4eef0;margin-top:14px">가격 범위</div>
+      <div id="priceNav"></div>
+      <div class="price-input">
+        <input id="priceMin" inputmode="numeric" placeholder="최소">
+        <span>~</span>
+        <input id="priceMax" inputmode="numeric" placeholder="최대">
+      </div>
+      <div style="display:flex;gap:7px;padding:8px 12px 2px">
+        <button class="btn btn-maroon" id="priceApply" style="flex:1;padding:9px;font-size:13px;border-radius:9px">적용</button>
+      </div>
+      <a class="btn btn-primary" href="item-write.html" style="margin-top:18px;width:100%;padding:13px">+ 상품 등록</a>
+    </aside>
+
+    <section style="flex:1;min-width:0">
+      <div class="container" style="padding:34px 40px 60px">
+        <div class="list-head">
+          <div>
+            <h1 id="listTitle">전체</h1>
+            <p><span class="accent" id="listRegion">서울 강남구</span> · <span id="listCount">0</span>개의 상품이 거래되고 있어요</p>
+          </div>
+          <div class="sort-tabs" id="sortTabs"></div>
+        </div>
+        <div class="grid grid-4" id="itemGrid"></div>
+        <div id="emptyState"></div>
+      </div>
+    </section>
+  </main>
+
+  <div th:replace="~{fragments/footer :: siteFooter}"></div>
+</div>
+
+<script src="/assets/js/regions.js"></script>
+<script src="/assets/js/common.js"></script>
+<script src="/assets/js/item-list.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+/* ===== 메인(index) 페이지 스타일 ===== */
+.hero{background:#18090c;position:relative;overflow:hidden;}
+.hero-shape{position:absolute;bottom:-90px;right:-60px;width:340px;height:340px;background:#D62F54;border-radius:60px;transform:rotate(22deg);opacity:.9;}
+.hero-inner{padding:64px 32px 52px;position:relative;z-index:1;}
+.hero-tag{display:inline-block;padding:7px 15px;border-radius:999px;background:rgba(214,47,84,.18);color:#F4A9BC;font-size:13px;font-weight:700;border:1px solid rgba(214,47,84,.35);}
+.hero h1{font-size:46px;line-height:1.2;font-weight:800;color:#fff;margin:22px 0 0;}
+.hero h1 span{color:#F26B86;}
+.hero p{font-size:17px;line-height:1.6;color:#bcaeb1;margin:20px 0 0;}
+.hero-btns{display:flex;gap:13px;margin-top:32px;}
+.hero-ghost{border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;}
+.hero-ghost:hover{background:rgba(255,255,255,.08);}
+
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px;}
+.sec-head h2{font-size:24px;font-weight:800;margin:0;}
+.sec-head a{font-size:14px;color:#8a8082;font-weight:600;}
+.sec-head a:hover{color:#D62F54;}
+
+/* 홈 카드(5열)는 높이 조금 작게 */
+#hotItems .card-thumb{height:160px;}
+#hotItems .card-thumb .emoji{font-size:46px;}
+
+.cat-tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;}
+.cat-tile{background:#fff;border:1px solid #f0e8ea;border-radius:16px;padding:20px 10px;text-align:center;cursor:pointer;transition:transform .15s;}
+.cat-tile:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(140,30,60,.08);}
+.cat-tile .ico{font-size:30px;}
+.cat-tile .nm{font-size:13.5px;font-weight:600;color:#3a3133;margin-top:8px;}
+
+.post-list{display:flex;flex-direction:column;gap:12px;}
+.post-row{background:#fff;border:1px solid #f0e8ea;border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:14px;}
+.post-row:hover{border-color:#e2cfd5;}
+.post-row .pboard{font-size:12px;font-weight:700;color:#8E2042;background:#FBE8ED;padding:3px 10px;border-radius:999px;flex-shrink:0;}
+.post-row .ptitle{font-size:15px;font-weight:700;color:#2a2122;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.post-row .pmeta{font-size:12.5px;color:#a3939a;flex-shrink:0;}

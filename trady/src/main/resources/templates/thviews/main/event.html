@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trady — 이벤트</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/common.css">
+<link rel="stylesheet" href="/assets/css/event.css">
+</head>
+<body>
+<div class="page">
+  <div th:replace="~{fragments/header :: siteHeader('market')}"></div>
+  <main>
+    <section class="ev-hero">
+      <div class="ev-shape"></div>
+      <div class="container ev-hero-inner">
+        <span class="ev-tag">🎫 EVENT</span>
+        <h1>지금 참여하면 더 이득!<br>Trady 이벤트 모음</h1>
+        <p>진행 중인 혜택을 놓치지 마세요</p>
+      </div>
+    </section>
+    <section class="container" style="padding:40px 32px 24px">
+      <h2 class="ev-h2">진행 중인 이벤트</h2>
+      <div class="ev-grid" id="evList"></div>
+    </section>
+    <section class="container" style="padding:18px 32px 60px">
+      <h2 class="ev-h2">출석 체크</h2>
+      <div class="ev-attend">
+        <div class="ev-attend-top"><div><div class="t">매일 출석하고 포인트 받기</div><div class="s">7일 연속 출석 시 5,000P 보너스</div></div><span class="ev-streak">3일째 출석 중 🔥</span></div>
+        <div class="ev-days" id="evDays"></div>
+      </div>
+    </section>
+  </main>
+  <div th:replace="~{fragments/footer :: siteFooter}"></div>
+</div>
+<script src="/assets/js/regions.js"></script>
+<script src="/assets/js/common.js"></script>
+<script src="/assets/js/event.js"></script>
+</body>
+</html>

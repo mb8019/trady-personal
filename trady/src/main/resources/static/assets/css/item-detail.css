@@ -1,0 +1,24 @@
+/* ===== 상품 상세(item-detail) 스타일 ===== */
+.detail{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;margin-top:14px;}
+.detail-img{position:relative;aspect-ratio:1/1;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.detail-img .emoji{font-size:110px;opacity:.92;}
+.detail-img .label{position:absolute;bottom:14px;left:14px;font-family:ui-monospace,monospace;font-size:12px;color:#8a7d80;background:rgba(255,255,255,.82);padding:4px 10px;border-radius:6px;}
+.d-cat{font-size:13px;color:#D62F54;font-weight:700;}
+.d-title{font-size:24px;font-weight:800;margin:9px 0 0;line-height:1.35;}
+.d-meta{font-size:13px;color:#a3939a;margin-top:9px;}
+.d-price{font-size:30px;font-weight:800;margin-top:16px;}
+.d-divider{height:1px;background:#f0e8ea;margin:22px 0;}
+.d-seller{display:flex;align-items:center;gap:13px;cursor:pointer;border-radius:13px;padding:8px;margin:-8px;}
+.d-seller:hover{background:#faf6f7;}
+.d-seller .nm{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:700;}
+.d-seller .rg{font-size:13px;color:#9a9092;}
+.d-seller .rate{text-align:right;}
+.d-seller .rate .lb{font-size:12px;color:#8a8082;}
+.d-seller .rate .v{display:flex;align-items:center;gap:3px;font-size:15px;font-weight:800;color:#D62F54;}
+.d-actions{display:flex;gap:12px;margin-top:22px;}
+.d-like{width:56px;height:52px;border:1.5px solid #ecdee2;border-radius:13px;background:#fff;cursor:pointer;font-size:18px;color:#cdbfc3;flex-shrink:0;}
+.d-like.on{color:#D62F54;}
+.d-chat{flex:1;height:52px;border:none;border-radius:13px;background:#D62F54;color:#fff;font-size:16px;font-weight:700;cursor:pointer;}
+.d-chat:hover{background:#c0264a;}
+.d-desc-h{font-size:16px;font-weight:800;margin:26px 0 12px;}
+.d-desc{font-size:14.5px;line-height:1.75;color:#3a3133;margin:0;white-space:pre-wrap;}

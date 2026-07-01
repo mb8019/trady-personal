@@ -1,0 +1,20 @@
+/* ===== 상품 등록/수정 폼(item-form) 스타일 ===== */
+.form-title{font-size:26px;font-weight:800;margin:8px 0 24px;}
+.form-stack{display:flex;flex-direction:column;gap:18px;}
+.box-h{font-size:15px;font-weight:800;margin-bottom:4px;}
+.box-sub{font-size:12.5px;color:#a3939a;margin-bottom:12px;}
+.form-fields{display:flex;flex-direction:column;gap:16px;}
+.chips{display:flex;gap:8px;flex-wrap:wrap;}
+.price-field{display:flex;align-items:center;border:1.5px solid #ecdee2;border-radius:11px;padding:0 15px;}
+.price-field input{flex:1;border:none;outline:none;font-size:15px;padding:13px 0;text-align:right;color:#2a2122;}
+.price-field span{font-size:14px;color:#8a8082;margin-left:6px;font-weight:600;}
+.img-row{display:flex;gap:10px;flex-wrap:wrap;}
+.img-add{width:88px;height:88px;border:2px dashed #e2cfd5;border-radius:13px;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;color:#c3a8b0;cursor:pointer;background:#fdf9fa;}
+.img-add:hover{border-color:#D62F54;color:#D62F54;}
+.img-add span{font-size:11px;font-weight:700;}
+.img-thumb{position:relative;width:88px;height:88px;border-radius:13px;background-size:cover;background-position:center;border:1px solid #f0e8ea;}
+.img-thumb .x{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border:none;border-radius:50%;background:#2a2122;color:#fff;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
+.img-thumb .rep{position:absolute;bottom:5px;left:5px;font-size:10px;font-weight:700;color:#fff;background:#D62F54;padding:2px 6px;border-radius:5px;}
+.form-err{background:#FDECEF;border:1px solid #F5C2CE;color:#C2274A;border-radius:12px;padding:13px 16px;font-size:14px;font-weight:600;}
+.status-chips{display:flex;gap:8px;}
+.form-foot{display:flex;justify-content:space-between;align-items:center;}

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/layout_basic}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trady 회원가입</title>
+    <link rel="stylesheet" th:href="@{/assets/css/register.css}" href="../assets/css/register.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script th:src="@{/assets/js/pages/register.js}" src="../assets/js/pages/register.js"></script>
+</head>
+<body>
+<div layout:fragment="content">
+<main class="register-page">
+    <div class="register-layout">
+        <aside class="register-side">
+            <div class="side-badge">WELCOME TO TRADY</div>
+            <h1>우리 동네 거래를<br>더 쉽고 <span>안전하게</span></h1>
+            <p>회원가입 후 상품 등록, 찜하기, 실시간 채팅, 거래 후기 기능을 바로 이용할 수 있어요.</p>
+
+            <div class="step-list">
+                <div class="step-item">
+                    <div class="step-num">1</div>
+                    <div>
+                        <strong>계정 생성</strong>
+                        <span>아이디와 기본 정보를 입력합니다.</span>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">2</div>
+                    <div>
+                        <strong>지역 설정</strong>
+                        <span>내 주변 상품과 판매자를 빠르게 찾습니다.</span>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">3</div>
+                    <div>
+                        <strong>거래 시작</strong>
+                        <span>채팅으로 문의하고 안전하게 거래합니다.</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <section class="register-panel">
+            <div class="form-head">
+                <div>
+                    <h2>회원가입</h2>
+                    <p>Trady에서 사용할 계정을 만들어 주세요.</p>
+                </div>
+             
+            </div>
+
+            <form id="registerForm" th:action="@{/member/registerUser}" method="post" th:object="${memberVO}">
+                <div class="form-grid">
+                    <div class="field full">
+                        <label for="userId">아이디</label>
+                        <div class="with-btn">
+                            <input type="text" id="userId" name="userId" th:field="*{userId}" placeholder="영문, 숫자 4~16자">
+                            <button type="button" id="confirm_id" class="check-btn">중복확인</button>
+                        </div>
+                        <p id="message_id" class="message">로그인할 때 사용할 아이디입니다.</p>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">비밀번호</label>
+                        <input type="password" id="password" name="password" th:field="*{password}" placeholder="8~20자 입력">
+                        <p id="messagePassword" class="message"></p>
+                    </div>
+
+                    <div class="field">
+                        <label for="password2">비밀번호 확인</label>
+                        <input type="password" id="password2" name="password2" placeholder="비밀번호 재입력">
+                        <p id="messagePassword2" class="message"></p>
+                    </div>
+
+                    <div class="field">
+                        <label for="userName">이름</label>
+                        <input type="text" id="userName" name="userName" th:field="*{userName}" placeholder="이름">
+                    </div>
+
+                    <div class="field">
+                        <label for="nickname">닉네임</label>
+                        <div class="with-btn small-btn">
+                            <input type="text" id="nickname" name="nickname" th:field="*{nickname}" placeholder="거래에 표시될 닉네임">
+                            <button type="button" id="confirm_nickname" class="check-btn">확인</button>
+                        </div>
+                        <p id="messageNick" class="message"></p>
+                    </div>
+
+                    <div class="field">
+                        <label for="email">이메일</label>
+                        <input type="email" id="email" name="email" th:field="*{email}" placeholder="example@trady.com">
+                    </div>
+
+                    <div class="field">
+                        <label for="phone">휴대폰 번호</label>
+                        <input type="tel" id="phone" name="phone" th:field="*{phone}" placeholder="010-0000-0000">
+                    </div>
+
+                    <div class="field full">
+                        <label for="region">거래 지역</label>
+                        <select id="region" name="region" th:field="*{region}">
+                            <option value="">지역을 선택하세요</option>
+                            <option value="서울특별시">서울특별시</option>
+                            <option value="경기도">경기도</option>
+                            <option value="인천광역시">인천광역시</option>
+                            <option value="부산광역시">부산광역시</option>
+                            <option value="광주광역시">광주광역시</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="agree-box">
+                    <label><input type="checkbox" id="agreeRequired"> 이용약관과 개인정보 처리방침에 동의합니다.</label>
+                    <label><input type="checkbox" id="agreeMarketing" name="agreeMarketing"> 거래 알림 및 이벤트 소식을 받을게요.</label>
+                </div>
+
+                <button type="submit" class="submit-btn">회원가입 완료</button>
+                <p class="bottom-text">이미 계정이 있으신가요? <a href="/member/login">로그인하기</a></p>
+            </form>
+        </section>
+    </div>
+</main>
+</div>
+</body>
+</html>

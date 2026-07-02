@@ -1,0 +1,71 @@
+/* ===== 고객센터 (customer.css) ===== */
+.cs-hero{background:linear-gradient(120deg,#18090c 0%,#4a1226 55%,#8E2042 100%);position:relative;overflow:hidden;}
+.cs-hero .inner{max-width:1080px;margin:0 auto;padding:44px 40px;position:relative;z-index:1;}
+.cs-hero h1{font-size:30px;font-weight:800;color:#fff;margin:0;}
+.cs-hero p{font-size:15px;color:#e3c6cf;margin:12px 0 0;}
+.cs-hero .blob{position:absolute;bottom:-70px;right:40px;width:200px;height:200px;border-radius:44px;background:rgba(214,47,84,.35);transform:rotate(20deg);}
+
+.cs-wrap{max-width:1080px;margin:0 auto;padding:26px 40px 70px;}
+.cs-tabs{display:flex;gap:4px;border-bottom:1px solid #efe6e9;margin-bottom:26px;}
+.cs-tab{padding:13px 20px;font-size:15px;font-weight:600;color:#8a8082;border-bottom:2.5px solid transparent;margin-bottom:-1px;text-decoration:none;cursor:pointer;}
+.cs-tab:hover{color:#2a2122;}
+.cs-tab.on{color:#D62F54;font-weight:700;border-bottom-color:#D62F54;}
+
+/* 검색바 */
+.cs-search{display:flex;align-items:center;background:#fff;border:1.5px solid #ecdee2;border-radius:12px;padding:0 16px;max-width:460px;margin:0 auto 26px;}
+.cs-search input{flex:1;border:none;outline:none;font-size:14.5px;padding:13px 10px;background:transparent;color:#2a2122;}
+
+/* 공지 리스트 */
+.notice-list{display:flex;flex-direction:column;border-top:2px solid #2a2122;}
+.notice-row{display:flex;align-items:center;gap:16px;padding:18px 8px;border-bottom:1px solid #f0e8ea;cursor:pointer;text-decoration:none;color:inherit;}
+.notice-row:hover{background:#faf6f7;}
+.notice-row .tag{flex-shrink:0;font-size:12px;font-weight:700;color:#8E2042;background:#FBE8ED;padding:4px 11px;border-radius:999px;}
+.notice-row .tag.pin{color:#fff;background:#D62F54;}
+.notice-row .nt{flex:1;min-width:0;font-size:15px;font-weight:600;color:#2a2122;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.notice-row .nd{flex-shrink:0;font-size:13px;color:#a3939a;}
+
+/* FAQ 아코디언 */
+.faq-cats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:22px;}
+.faq-cat{padding:9px 18px;border-radius:999px;border:1.5px solid #ecdee2;background:#fff;color:#6b5f62;font-size:14px;font-weight:600;cursor:pointer;}
+.faq-cat.on{border-color:#D62F54;background:#D62F54;color:#fff;font-weight:700;}
+.faq-list{display:flex;flex-direction:column;gap:12px;}
+.faq-item{background:#fff;border:1px solid #f0e8ea;border-radius:14px;overflow:hidden;}
+.faq-q{display:flex;align-items:center;gap:12px;padding:18px 22px;cursor:pointer;}
+.faq-q .qmark{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#FBE8ED;color:#D62F54;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;}
+.faq-q .qtext{flex:1;font-size:15px;font-weight:600;color:#2a2122;}
+.faq-q .chev{flex-shrink:0;color:#b0a6a8;transition:transform .2s;}
+.faq-item.open .faq-q .chev{transform:rotate(180deg);}
+.faq-a{display:none;padding:0 22px 20px 60px;font-size:14.5px;line-height:1.75;color:#4a4244;}
+.faq-item.open .faq-a{display:block;}
+
+/* 1:1 문의 리스트 */
+.inq-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.inq-list{display:flex;flex-direction:column;gap:12px;}
+.inq-card{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid #f0e8ea;border-radius:14px;padding:18px 22px;cursor:pointer;text-decoration:none;color:inherit;}
+.inq-card:hover{border-color:#e2cfd5;box-shadow:0 6px 18px rgba(140,30,60,.06);}
+.inq-status{flex-shrink:0;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;}
+.inq-status.wait{color:#E8722B;background:#FCEEE3;}
+.inq-status.done{color:#1F9D6B;background:#EAF6F0;}
+.inq-card .ic-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
+.inq-card .ic-title{display:block;font-size:15px;font-weight:700;color:#2a2122;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.inq-card .ic-meta{display:block;font-size:13px;color:#a3939a;}
+.inq-empty{text-align:center;padding:70px 20px;background:#fff;border:1px solid #f0e8ea;border-radius:18px;}
+.inq-empty .em-ico{font-size:40px;}
+.inq-empty .em-t{font-size:16px;font-weight:700;color:#3a3133;margin-top:12px;}
+.inq-empty .em-s{font-size:13.5px;color:#a3939a;margin-top:6px;}
+
+/* 문의 작성/상세 */
+.inq-form{background:#fff;border:1px solid #f0e8ea;border-radius:18px;padding:26px 28px;display:flex;flex-direction:column;gap:18px;}
+.inq-form .fld label{display:block;font-size:14px;font-weight:700;margin-bottom:8px;color:#2a2122;}
+.inq-form input,.inq-form textarea,.inq-form select{width:100%;border:1.5px solid #ecdee2;border-radius:11px;padding:13px 15px;font-size:15px;outline:none;color:#2a2122;font-family:inherit;box-sizing:border-box;}
+.inq-form textarea{resize:vertical;line-height:1.6;}
+.inq-form input:focus,.inq-form textarea:focus,.inq-form select:focus{border-color:#D62F54;}
+
+.inq-detail{background:#fff;border:1px solid #f0e8ea;border-radius:18px;overflow:hidden;}
+.inq-detail .d-head{padding:24px 28px;border-bottom:1px solid #f0e8ea;}
+.inq-detail .d-head h2{font-size:20px;font-weight:800;margin:10px 0 0;color:#2a2122;}
+.inq-detail .d-body{padding:24px 28px;font-size:15px;line-height:1.8;color:#3a3133;white-space:pre-wrap;}
+.inq-reply{margin:0 28px 28px;background:#FAF8F9;border:1px solid #f0e8ea;border-radius:14px;padding:20px 22px;}
+.inq-reply .r-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#D62F54;}
+.inq-reply .r-body{font-size:14.5px;line-height:1.75;color:#3a3133;margin-top:10px;white-space:pre-wrap;}
+.inq-wait{margin:0 28px 28px;background:#FCEEE3;border-radius:14px;padding:18px 22px;font-size:14px;color:#B85E1E;font-weight:600;text-align:center;}

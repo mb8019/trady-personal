@@ -146,7 +146,11 @@ $(function () {
 
     });
 
-	
+	//이름 입력시 메시지 초기화
+		$('#userName').on('input',function(){
+			$('#messageUserName').text('');
+		})
+		
 
     //==========================
     // 회원가입
@@ -199,18 +203,24 @@ $(function () {
 			.css('color', '#2E7D32')
 			.text('비밀번호가 일치합니다');
 		}
-
+		
         if ($('#userName').val().trim() == '') {
-            alert('이름을 입력하세요.');
-            $('#userName').focus();
-            return;
-        }
+			$('#messageUserName')
+							.css('color','red')
+							.text('이름을 입력하세요');
+											
+			$('#userName').focus();
+			return;
+        }else{
+			$('#messageUserName').text('');
+		}
+
+		if ($('#nickname').val().trim() == '') {
+		    alert('닉네임을 입력하세요.');
+		    $('#nickname').focus();
+		    return;
+		}
 	
-        if ($('#nickname').val().trim() == '') {
-            alert('닉네임을 입력하세요.');
-            $('#nickname').focus();
-            return;
-        }
 /*
         if (checkNickname == 0) {
             alert('닉네임 중복확인을 해주세요.');

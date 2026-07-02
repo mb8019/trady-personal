@@ -5,12 +5,14 @@ $(function () {
 
     // 닉네임 중복 여부
     let checkNickname = 0;
-/*
+	
     //========================== 
     // 아이디 중복확인
     //==========================
     $('#confirm_id').click(function () {
 
+		const token = $('meta[name="csrf-token"]').attr('content');
+		const header = $('meta[name="csrf-header"]').attr('content');
         if ($('#userId').val().trim() == '') {
             $('#message_id')
                 .css('color', 'red')
@@ -26,9 +28,12 @@ $(function () {
             data: {
                 userId: $('#userId').val()
             },
+			beforeSend: function(xhr) {
+			        xhr.setRequestHeader(header, token);
+			    },
             dataType: 'json',
             success: function (param) {
-
+			
                 if (param.result == 'idNotFound') {
 
                     checkId = 1;
@@ -129,7 +134,7 @@ $(function () {
 
     });
 
-*/
+
 
     //==========================
     // 회원가입
@@ -143,12 +148,12 @@ $(function () {
             $('#userId').focus();
             return;
         }
-/*
+
         if (checkId == 0) {
             alert('아이디 중복확인을 해주세요.');
             return;
         }
-*/
+
         if ($('#password').val() == '') {
             alert('비밀번호를 입력하세요.');
             $('#password').focus();

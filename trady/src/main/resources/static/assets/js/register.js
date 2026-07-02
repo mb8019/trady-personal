@@ -22,6 +22,18 @@ $(function () {
             return;
         }
 
+		//영문 숫자만 4~16자 제한
+		const idPattern = /^[A-Za-z0-9]{4,16}$/;
+		if(!idPattern.test($('#userId').val().trim())){
+			checkId = 0;
+			$('#message_id')
+				.css('color','red')
+				.text('아이디는 영문, 숫자만 사용해서 4~16자로 입력하세요');
+			$('#userId').focus();
+			return;
+		}
+		
+		//서버와 통신
         $.ajax({
             url: '/member/confirmId',
             type: 'post',    

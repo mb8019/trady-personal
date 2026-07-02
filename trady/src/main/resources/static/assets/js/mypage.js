@@ -139,11 +139,13 @@ tradyInitHeader('mypage');
       if(email){ d.user.email=email; }
       d.user.phone=phone;
       var side=document.getElementById('sideName'); if(side&&nick) side.textContent=nick;
-      // 실제 저장 연동:
-      //   fetch('/api/member/update', {method:'POST', headers:{'Content-Type':'application/json'},
-      //     body: JSON.stringify({ nickname:nick, email:email, phone:phone, newPassword: pw1||null })});
-      alert(pw1 ? '변경사항과 비밀번호가 저장되었습니다.' : '변경사항이 저장되었습니다.');
-      render();
+      // 백엔드 연동: 본인 정보 수정 (닉네임/이메일/전화번호 + 선택 비밀번호)
+      fetch('/api/member/update', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ nickname:nick, email:email, phone:phone, newPassword: (pw1||null) })
+      }).then(function(r){ return r.json().catch(function(){ return {ok:r.ok}; }); })
+        .then(function(res){ alert(res && res.ok ? (pw1?'변경사항과 비밀번호가 저장되었습니다.':'변경사항이 저장되었습니다.') : ((res&&res.msg)||'저장에 실패했습니다.')); render(); })
+        .catch(function(){ alert('저장 중 오류가 발생했습니다.'); });
     };
   }
 

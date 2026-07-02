@@ -1,0 +1,47 @@
+package kr.spring.member.controller;
+
+import kr.spring.member.service.MyPageService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.security.Principal;
+import java.util.Map;
+
+/**
+ * 마이페이지 회원정보 수정 API
+ * 로그인 사용자(Principal.getName() = USER_ID) 기준으로 본인 정보만 수정.
+ */
+@RestController
+@RequestMapping("/api/member")
+@RequiredArgsConstructor
+public class MyPageApiController {
+
+    private final MyPageService myPageService;
+
+    /** 닉네임/이메일/전화번호 + (선택)비밀번호 수정 */
+    @PostMapping("/update")
+    public ResponseEntity<?> update(@RequestBody Map<String, String> body, Principal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(401).body(Map.of("ok", false, "msg", "로그인이 필요합니다."));
+        }
+        String userId = principal.getName();
+
+        String nickname = trim(body.get("nickname"));
+        String email    = trim(body.get("email"));
+        String phone    = trim(body.get("phone"));
+        String newPw    = body.get("newPassword");   // null 이면 비밀번호 미변경
+
+        myPageService.updateProfile(userId, nickname, email, phone);
+
+        if (newPw != null && !newPw.isBlank()) {
+            if (newPw.length() < 8) {
+                return ResponseEntity.badRequest().body(Map.of("ok", false, "msg", "비밀번호는 8자 이상이어야 합니다."));
+            }
+            myPageService.updatePassword(userId, newPw);
+        }
+        return ResponseEntity.ok(Map.of("ok", true));
+    }
+
+    private String trim(String s) { return s == null ? null : s.trim(); }
+}

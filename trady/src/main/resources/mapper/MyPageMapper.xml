@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.spring.member.dao.MyPageMapper">
+
+    <!-- 닉네임/이메일/전화번호 수정 (USERS) -->
+    <update id="updateProfile">
+        UPDATE USERS
+           SET NICKNAME = #{nickname},
+               EMAIL    = #{email},
+               PHONE    = #{phone}
+         WHERE USER_ID  = #{userId}
+    </update>
+
+    <!-- 비밀번호 수정 (인코딩된 값 저장) -->
+    <update id="updatePassword">
+        UPDATE USERS
+           SET PASSWORD = #{password}
+         WHERE USER_ID  = #{userId}
+    </update>
+
+</mapper>

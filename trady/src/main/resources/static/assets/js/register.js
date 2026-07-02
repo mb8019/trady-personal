@@ -146,7 +146,7 @@ $(function () {
 
     });
 
-
+	
 
     //==========================
     // 회원가입
@@ -171,19 +171,41 @@ $(function () {
             $('#password').focus();
             return;
         }
+		//비밀번호 8~20자 검사
+			const password = $('#password').val();
+			const passwordPattern = /^.{8,20}$/;
+			
+			if(!passwordPattern.test(password)){
+				$('#messagePassword')
+					.css('color','red')
+					.text('비밀번호는 8~20자로 입력하세요');
+					
+					$('#password').focus();
+					return;
+			}else{
+				$('#messagePassword').text('');
+			}
 
         if ($('#password').val() != $('#password2').val()) {
-            alert('비밀번호가 일치하지 않습니다.');
-            $('#password2').focus();
+			$('#messagePassword2')
+				.css('color','red')
+				.text('비밀번호가 일치하지 않습니다');
+								
+				$('#password2').focus();
+				
             return;
-        }
+        }else{
+			$('#messagePassword2').text('')
+			.css('color', '#2E7D32')
+			.text('비밀번호가 일치합니다');
+		}
 
         if ($('#userName').val().trim() == '') {
             alert('이름을 입력하세요.');
             $('#userName').focus();
             return;
         }
-
+	
         if ($('#nickname').val().trim() == '') {
             alert('닉네임을 입력하세요.');
             $('#nickname').focus();

@@ -24,7 +24,7 @@ $(function () {
 
         $.ajax({
             url: '/member/confirmId',
-            type: 'post',
+            type: 'post',    
             data: {
                 userId: $('#userId').val()
             },

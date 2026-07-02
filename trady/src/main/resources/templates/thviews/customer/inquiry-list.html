@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trady — 1:1 문의</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/common.css">
+<link rel="stylesheet" href="/assets/css/header.css">
+<link rel="stylesheet" href="/assets/css/footer.css">
+<link rel="stylesheet" href="/assets/css/customer.css">
+</head>
+<body>
+<div class="page">
+  <div th:replace="~{fragments/header :: siteHeader('')}"></div>
+  <main>
+    <section class="cs-hero"><div class="blob"></div><div class="inner">
+      <h1>1:1 문의</h1>
+      <p>해결되지 않은 궁금한 점을 직접 문의해 주세요.</p>
+    </div></section>
+    <div class="cs-wrap">
+      <div class="cs-tabs">
+        <a class="cs-tab" href="/notice-list.html">공지사항</a>
+        <a class="cs-tab" href="/faq-list.html">자주 묻는 질문</a>
+        <a class="cs-tab on" href="/inquiry-list.html">1:1 문의</a>
+      </div>
+      <div class="inq-head">
+        <div style="font-size:14px;color:#8a8082">내가 남긴 문의 내역이에요</div>
+        <a class="btn btn-primary" href="/inquiry-write.html" style="padding:11px 20px">✏️ 문의하기</a>
+      </div>
+      <div class="inq-list" id="inqList"></div>
+    </div>
+  </main>
+  <div th:replace="~{fragments/footer :: siteFooter}"></div>
+</div>
+<script src="/assets/js/regions.js"></script>
+<script src="/assets/js/common.js"></script>
+<script src="/assets/js/customer-data.js"></script>
+<script src="/assets/js/customer.js"></script>
+</body>
+</html>

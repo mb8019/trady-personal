@@ -5,6 +5,10 @@ tradyInitHeader('market');
   var d = window.TRADY_DATA, T = window.TRADY;
   var id = Number(T.param('id')) || 1;
   var p = d.items.filter(function(x){return x.id===id;})[0] || d.items[0];
+  if(!p){
+    document.getElementById('detail').innerHTML = '<div class="empty" style="margin:40px auto;grid-column:1/-1"><div class="ico">📦</div><div class="t">상품을 찾을 수 없어요</div><div class="s">삭제되었거나 존재하지 않는 상품입니다</div></div>';
+    return;
+  }
 
   // 조회수 증가 (세션 메모리)
   window.tradyViews = window.tradyViews || {};
@@ -32,10 +36,12 @@ tradyInitHeader('market');
         '<a class="d-chat" href="chat.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">채팅하기</a>'+
       '</div>'+
       '<div class="d-desc-h">상품 설명</div><p class="d-desc">'+desc+'</p>'+
+      '<div style="margin-top:18px;text-align:right"><button class="report-btn" id="dReport">🚨 이 판매글 신고</button></div>'+
     '</div>';
 
   document.getElementById('dLike').onclick = function(){
     window.tradyLikes[id] = !window.tradyLikes[id];
     this.classList.toggle('on', !!window.tradyLikes[id]);
   };
+  document.getElementById('dReport').onclick = function(){ tradyReport('ITEMS', id, p.title); };
 })();

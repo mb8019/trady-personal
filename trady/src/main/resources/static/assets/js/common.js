@@ -7,23 +7,10 @@
 
 /* ---------- 공통 샘플 데이터 ---------- */
 window.TRADY_DATA = {
-  user: { name: '홍길동', nickname: 'gildong', email: 'gildong@trady.com', region: '서울 강남구', rating: 4.3 },
-  // 상품 목록 (ITEMS)
-  items: [
-    { id:1,  title:'아이폰 14 Pro 256GB 딥퍼플 풀구성', price:850000, loc:'서울 강남구', time:'12분 전', likes:42, views:380, badge:'BEST', cat:'전자기기', sub:'스마트폰', icon:'📱', th:'th-elec', seller:'이서준' },
-    { id:2,  title:'LG 그램 16인치 노트북 (2023)', price:720000, loc:'경기 성남시', time:'35분 전', likes:38, views:264, badge:'HOT', cat:'전자기기', sub:'노트북·PC', icon:'💻', th:'th-elec', seller:'김민지' },
-    { id:3,  title:'나이키 에어포스1 270 새상품급', price:65000, loc:'서울 마포구', time:'1시간 전', likes:51, views:432, badge:'인기', cat:'의류·패션', sub:'신발', icon:'👟', th:'th-fashion', seller:'박지훈' },
-    { id:4,  title:'무인양품 원목 4인 식탁 세트', price:110000, loc:'서울 송파구', time:'2시간 전', likes:29, views:208, badge:'NEW', cat:'가구·인테리어', sub:'책상·식탁', icon:'🪑', th:'th-furniture', seller:'최유리' },
-    { id:5,  title:'다이슨 V11 무선청소기 정품', price:230000, loc:'인천 연수구', time:'3시간 전', likes:33, views:288, badge:'HOT', cat:'전자기기', sub:'생활가전', icon:'🧹', th:'th-elec', seller:'정호연' },
-    { id:6,  title:'캐논 EOS R6 바디 셔터수 적음', price:1450000, loc:'서울 강서구', time:'4시간 전', likes:47, views:401, badge:'BEST', cat:'전자기기', sub:'카메라', icon:'📷', th:'th-elec', seller:'이서준' },
-    { id:7,  title:'트렉 카본 로드자전거 54사이즈', price:380000, loc:'경기 고양시', time:'5시간 전', likes:22, views:176, badge:'인기', cat:'스포츠·레저', sub:'자전거', icon:'🚲', th:'th-sports', seller:'김민지' },
-    { id:8,  title:'닌텐도 스위치 OLED + 게임 2종', price:250000, loc:'서울 동작구', time:'6시간 전', likes:60, views:504, badge:'BEST', cat:'전자기기', sub:'게임기', icon:'🎮', th:'th-elec', seller:'박지훈' },
-    { id:9,  title:'이케아 패브릭 1인 소파 (그레이)', price:75000, loc:'부산 해운대구', time:'7시간 전', likes:18, views:168, badge:'NEW', cat:'가구·인테리어', sub:'소파', icon:'🛋️', th:'th-furniture', seller:'최유리' },
-    { id:10, title:'무라카미 하루키 소설 전집 (16권)', price:45000, loc:'서울 종로구', time:'8시간 전', likes:14, views:136, badge:'인기', cat:'도서·취미', sub:'도서', icon:'📚', th:'th-hobby', seller:'정호연' },
-    { id:11, title:'몽클레어 패딩 M사이즈 정품', price:540000, loc:'서울 용산구', time:'9시간 전', likes:27, views:240, badge:'HOT', cat:'의류·패션', sub:'남성의류', icon:'🧥', th:'th-fashion', seller:'이서준' },
-    { id:12, title:'윌슨 테니스 라켓 + 가방', price:88000, loc:'경기 수원시', time:'10시간 전', likes:9, views:96, badge:'NEW', cat:'스포츠·레저', sub:'구기·라켓', icon:'🎾', th:'th-sports', seller:'김민지' }
-  ], 
-  categories: { 
+  user: { name: '홍길동', nickname: 'gildong', email: 'gildong@trady.com', phone: '010-1234-5678', region: '서울 강남구', rating: 4.3 },
+  // 상품 목록 (ITEMS) — 실제 DB 연동 전까지 비어 있음. 등록 시 채워집니다.
+  items: [],
+  categories: {
     '전자기기':['스마트폰','노트북·PC','태블릿','카메라','음향기기','게임기','생활가전'],
     '의류·패션':['남성의류','여성의류','신발','가방·지갑','패션잡화'],
     '가구·인테리어':['소파','침대','책상·식탁','수납·정리','주방용품','조명'],
@@ -36,11 +23,7 @@ window.TRADY_DATA = {
     {name:'5만~10만원',lo:50000,hi:100000},{name:'10만~30만원',lo:100000,hi:300000},
     {name:'30만~50만원',lo:300000,hi:500000},{name:'50만원 이상',lo:500000,hi:Infinity}
   ],
-  notifications:[
-    { type:'chat', text:'박지훈님이 메시지를 보냈어요: "에어팟 프로 택배 가능한가요?"', time:'5분 전', unread:true, href:'chat.html' },
-    { type:'comment', text:'내 글 「중고거래 사기 유형과 예방법」에 댓글이 달렸어요', time:'22분 전', unread:true, href:'board-detail.html' },
-    { type:'like', text:"누군가 회원님의 '아이폰 13 미니'를 찜했어요", time:'1시간 전', unread:false, href:'mypage.html?tab=listings' }
-  ]
+  notifications:[]
 };
 
 window.TRADY = {
@@ -204,6 +187,21 @@ function tradyInitHeader(active){
     document.querySelectorAll('[data-tab="'+act+'"]').forEach(function(el){ el.classList.add('on'); });
   }
 
+  // 서버(Thymeleaf)가 렌더한 로그인 사용자 정보를 공용 user 에 반영 → 마이페이지/사이드바가 헤더와 일치
+  try {
+    var uEl = document.querySelector('.hd-user .uname');
+    if(uEl){ var nm = uEl.textContent.replace(/님\s*$/,'').trim(); if(nm) window.TRADY_DATA.user.name = nm; }
+    var menu = document.getElementById('userMenu');
+    if(menu){
+      var strong = menu.querySelector('div[style*="font-weight:800"], div[style*="font-weight: 800"]');
+      if(strong && strong.textContent.trim()) window.TRADY_DATA.user.nickname = strong.textContent.trim();
+      menu.querySelectorAll('div').forEach(function(dv){
+        var tx=dv.textContent.trim();
+        if(dv.children.length===0 && tx.indexOf('@')>=0 && tx.length<60) window.TRADY_DATA.user.email = tx;
+      });
+    }
+  } catch(e){}
+
   function toggle(id){
     var menus = ['notifMenu','userMenu','regionMenu','catMenu'];
     menus.forEach(function(m){ if(m!==id){ var el=document.getElementById(m); if(el) el.classList.add('hidden'); }});
@@ -254,4 +252,104 @@ function tradyToggleLike(e, id){
   var btns = document.querySelectorAll('[data-like="'+id+'"]');
   btns.forEach(function(b){ b.classList.toggle('on', !!window.tradyLikes[id]); });
   return false;
+}
+
+/* ===== 신고하기 (공용 모달) =====
+   사용: tradyReport('ITEMS'|'USERS'|'REVIEW'|'BOARD', targetNum, '표시이름')
+   REPORTS 스키마: TARGET_TYPE, TARGET_NUM, REASON_CODE, DETAIL, IMAGE, STATUS */
+window.TRADY_REPORT_REASONS = {
+  ITEMS:  ['판매 금지 품목', '허위 매물 / 사기 의심', '전문 판매업자', '다른 카테고리에 등록', '욕설 / 비방', '기타'],
+  USERS:  ['사기 의심', '욕설 / 비방', '부적절한 프로필', '거래 후 연락 두절', '광고 / 스팸', '기타'],
+  REVIEW: ['욕설 / 비방', '허위 후기', '광고 / 스팸', '개인정보 노출', '기타'],
+  BOARD:  ['욕설 / 비방', '허위 사실 / 사기', '광고 / 스팸', '음란물 / 불법정보', '기타']
+};
+var TRADY_REPORT_LABEL = { ITEMS:'판매글', USERS:'사용자', REVIEW:'후기', BOARD:'게시글' };
+
+function tradyReport(type, targetNum, targetName){
+  var reasons = window.TRADY_REPORT_REASONS[type] || window.TRADY_REPORT_REASONS.ITEMS;
+  var typeLabel = TRADY_REPORT_LABEL[type] || '대상';
+  var general = (type === 'GENERAL');
+  var old = document.getElementById('reportModal');
+  if(old) old.remove();
+
+  var typeSelectHtml = general ?
+    ('<div class="rpt-label">신고 유형</div>' +
+     '<select id="rptType" class="rpt-textarea" style="resize:none;margin-bottom:16px">' +
+       '<option value="ITEMS">판매글 신고</option><option value="USERS">사용자 신고</option>' +
+       '<option value="REVIEW">후기 신고</option><option value="BOARD">게시글 신고</option>' +
+     '</select>' +
+     '<div class="rpt-label">신고 대상 (닉네임 / 상품명 등)</div>' +
+     '<input id="rptTarget" class="rpt-textarea" style="resize:none;margin-bottom:16px" placeholder="예: 홍길동 / 아이폰 14 Pro">') : '';
+  if(general) reasons = window.TRADY_REPORT_REASONS.USERS;
+
+  var wrap = document.createElement('div');
+  wrap.id = 'reportModal';
+  wrap.className = 'rpt-overlay';
+  wrap.innerHTML =
+    '<div class="rpt-modal">' +
+      '<div class="rpt-head">' +
+        '<div><div class="rpt-kicker">🚨 신고하기</div>' +
+        '<div class="rpt-title">' + (general ? '신고 접수' : (typeLabel + ' 신고 · <b>' + (targetName||'') + '</b>')) + '</div></div>' +
+        '<button class="rpt-x" id="rptClose" aria-label="닫기">&times;</button>' +
+      '</div>' +
+      '<div class="rpt-body">' +
+        typeSelectHtml +
+        '<div class="rpt-label">신고 사유를 선택해 주세요</div>' +
+        '<div class="rpt-reasons" id="rptReasons">' +
+          reasons.map(function(r,i){
+            return '<label class="rpt-reason"><input type="radio" name="rptReason" value="'+r+'"'+(i===0?' checked':'')+'><span>'+r+'</span></label>';
+          }).join('') +
+        '</div>' +
+        '<div class="rpt-label" style="margin-top:18px">상세 내용 <span style="color:#b0a6a8;font-weight:500">(선택)</span></div>' +
+        '<textarea id="rptDetail" class="rpt-textarea" rows="4" placeholder="신고 사유를 자세히 적어주시면 처리에 도움이 됩니다."></textarea>' +
+        '<div class="rpt-hint">허위 신고 시 이용이 제한될 수 있어요. 접수된 신고는 관리자가 확인 후 조치합니다.</div>' +
+      '</div>' +
+      '<div class="rpt-foot">' +
+        '<button class="btn btn-ghost" id="rptCancel" style="padding:12px 22px">취소</button>' +
+        '<button class="btn btn-primary" id="rptSubmit" style="padding:12px 26px">신고 접수</button>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(wrap);
+
+  // 일반 신고: 유형 바꾸면 사유 목록 교체
+  if(general){
+    var sel = document.getElementById('rptType');
+    sel.onchange = function(){
+      var rs = window.TRADY_REPORT_REASONS[sel.value] || window.TRADY_REPORT_REASONS.USERS;
+      document.getElementById('rptReasons').innerHTML = rs.map(function(r,i){
+        return '<label class="rpt-reason"><input type="radio" name="rptReason" value="'+r+'"'+(i===0?' checked':'')+'><span>'+r+'</span></label>';
+      }).join('');
+    };
+  }
+
+  function close(){ wrap.remove(); }
+  wrap.onclick = function(e){ if(e.target===wrap) close(); };
+  document.getElementById('rptClose').onclick = close;
+  document.getElementById('rptCancel').onclick = close;
+  document.getElementById('rptSubmit').onclick = function(){
+    var reason = (document.querySelector('input[name="rptReason"]:checked')||{}).value || reasons[0];
+    var detail = document.getElementById('rptDetail').value.trim();
+    var t = type, tName = targetName;
+    if(general){
+      t = document.getElementById('rptType').value;
+      tName = document.getElementById('rptTarget').value.trim();
+      if(!tName){ tradyToast('신고 대상을 입력해 주세요.'); return; }
+    }
+    var payload = { targetType: t, targetNum: (targetNum!=null?Number(targetNum):null), targetName: tName, reasonCode: reason, detail: detail };
+    try{
+      fetch('/api/reports', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) }).catch(function(){});
+    }catch(e){}
+    close();
+    tradyToast('신고가 접수되었습니다. 검토 후 조치할게요.');
+  };
+}
+
+/* 간단 토스트 */
+function tradyToast(msg){
+  var t = document.createElement('div');
+  t.className = 'rpt-toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(function(){ t.classList.add('show'); });
+  setTimeout(function(){ t.classList.remove('show'); setTimeout(function(){ t.remove(); }, 300); }, 2400);
 }

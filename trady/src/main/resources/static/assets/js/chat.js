@@ -2,27 +2,13 @@
 tradyInitHeader('chat');
 
 (function(){
-  var rooms = {
-    r1:{ name:'이서준', region:'서울 강남구', rate:'★4.3', product:'아이폰 14 Pro 256GB 딥퍼플', price:'850,000원', icon:'📱', th:'th-elec', unread:2, time:'방금' },
-    r2:{ name:'김민지', region:'경기 성남시', rate:'★3.9', product:'LG 그램 16인치 노트북', price:'720,000원', icon:'💻', th:'th-elec', unread:0, time:'오전 11:10' },
-    r3:{ name:'박지훈', region:'서울 마포구', rate:'★4.1', product:'에어팟 프로 2세대', price:'190,000원', icon:'🎧', th:'th-elec', unread:1, time:'어제' },
-    r4:{ name:'최유리', region:'서울 송파구', rate:'★4.0', product:'캠핑 의자 2개 세트', price:'나눔', icon:'⛺', th:'th-sports', unread:0, time:'6월 22일' }
-  };
-  var threads = {
-    r1:[ {f:'sys',t:'이서준님과의 채팅이 시작되었어요. 거래 예절을 지켜주세요!'},
-         {f:'me',t:'안녕하세요! 아이폰 14 Pro 아직 판매하시나요?',tm:'오후 2:14'},
-         {f:'them',t:'네 판매중입니다 :)',tm:'오후 2:15'},
-         {f:'me',t:'혹시 80만원에 가능할까요?',tm:'오후 2:16'},
-         {f:'them',t:'상태가 거의 새것이라 83만원까지는 맞춰드릴 수 있어요!',tm:'오후 2:18'} ],
-    r2:[ {f:'sys',t:'채팅이 시작되었어요.'}, {f:'them',t:'그램 노트북 직거래 가능할까요?',tm:'오전 11:02'}, {f:'me',t:'네 강남역에서 가능합니다!',tm:'오전 11:10'} ],
-    r3:[ {f:'sys',t:'채팅이 시작되었어요.'}, {f:'them',t:'에어팟 프로 택배 가능한가요?',tm:'어제'} ],
-    r4:[ {f:'sys',t:'채팅이 시작되었어요.'}, {f:'me',t:'캠핑 의자 나눔 받고 싶어요!',tm:'6월 22일'}, {f:'them',t:'넵 가져가세요~',tm:'6월 22일'} ]
-  };
-  var replies = { r1:'네 그 가격이면 거래 가능해요! 언제 시간 괜찮으세요?', r2:'넵 확인했습니다 :)', r3:'택배 가능합니다~ 주소 보내주세요!', r4:'넵 편하게 가져가세요!' };
-  var cur = 'r1', filter='전체';
-  var order = ['r1','r2','r3','r4'];
+  var rooms = {};
+  var threads = {};
+  var replies = {};
+  var cur = null, filter='전체';
+  var order = [];
 
-  function lastOf(id){ var a=threads[id]; for(var i=a.length-1;i>=0;i--) if(a[i].f!=='sys') return a[i].t; return ''; }
+  function lastOf(id){ var a=threads[id]||[]; for(var i=a.length-1;i>=0;i--) if(a[i].f!=='sys') return a[i].t; return ''; }
 
   function renderFilters(){
     document.getElementById('chatFilters').innerHTML = ['전체','안 읽음','판매','구매'].map(function(f){
@@ -34,10 +20,14 @@ tradyInitHeader('chat');
     var list = order.filter(function(id){
       var r=rooms[id];
       if(filter==='안 읽음') return r.unread>0;
-      if(filter==='판매') return id==='r2'||id==='r4';
-      if(filter==='구매') return id==='r1'||id==='r3';
+      if(filter==='판매') return r.role==='sell';
+      if(filter==='구매') return r.role==='buy';
       return true;
     });
+    if(!list.length){
+      document.getElementById('chatRooms').innerHTML = '<div class="empty" style="margin:10px"><div class="ico">💬</div><div class="t">진행 중인 채팅이 없어요</div><div class="s">관심 상품에서 채팅을 시작해 보세요</div></div>';
+      return;
+    }
     document.getElementById('chatRooms').innerHTML = list.map(function(id){
       var r=rooms[id], on=id===cur;
       return '<div class="room'+(on?' on':'')+'" data-room="'+id+'"><div class="ravatar '+r.th+'" style="font-size:22px">'+r.icon+'</div>'+
@@ -48,6 +38,10 @@ tradyInitHeader('chat');
   }
   function renderRoom(){
     var r=rooms[cur];
+    if(!r){
+      document.getElementById('chatRoom').innerHTML = '<div class="empty" style="margin:auto"><div class="ico">💬</div><div class="t">채팅을 선택해 주세요</div></div>';
+      return;
+    }
     var msgs = threads[cur].map(function(m){
       if(m.f==='sys') return '<div class="msg sys"><div class="msg-sys">'+m.t+'</div></div>';
       var unread = m.f==='me'&&m.read===false ? '<span class="msg-unread">1</span>':'';

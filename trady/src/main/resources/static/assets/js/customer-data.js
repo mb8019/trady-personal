@@ -27,10 +27,5 @@ window.CS_FAQS = [
 ];
 
 // 1:1 문의 — 세션 내 유지 (내가 작성한 문의가 목록에 실제로 추가됨)
-window.CS_INQUIRIES_SEED = [
-  { inqNum: 2, category: '거래', title: '거래완료 후 상태가 안 바뀌어요', status: 1, date: '2026.06.25',
-    content: '거래를 완료했는데 상품 상태가 계속 판매중으로 표시됩니다. 확인 부탁드려요.',
-    reply: '안녕하세요, Trady 고객센터입니다. 상품 상세 페이지의 상태 배지를 눌러 “거래완료”로 직접 변경하실 수 있습니다. 이용에 불편을 드려 죄송합니다.', replyDate: '2026.06.26' },
-  { inqNum: 1, category: '계정', title: '닉네임 변경이 안 됩니다', status: 0, date: '2026.06.27',
-    content: '계정 설정에서 닉네임을 바꾸고 저장을 눌러도 반영이 안 돼요.', reply: '', replyDate: '' }
-];
+// 1:1 문의 — 세션 내 유지 (내가 작성한 문의가 목록에 실제로 추가됨). 초기값 없음.
+window.CS_INQUIRIES_SEED = [];

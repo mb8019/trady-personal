@@ -3,8 +3,12 @@ tradyInitHeader('community');
 
 (function(){
   var posts = window.TRADY_POSTS, commentsMap = window.TRADY_COMMENTS;
-  var id = window.TRADY.param('id') || 'p1';
+  var id = window.TRADY.param('id');
   var p = posts.filter(function(x){return x.id===id;})[0] || posts[0];
+  if(!p){
+    document.getElementById('postDetail').innerHTML = '<div class="empty" style="margin:40px auto"><div class="ico">📝</div><div class="t">게시글을 찾을 수 없어요</div><div class="s">삭제되었거나 존재하지 않는 글입니다</div></div>';
+    return;
+  }
   var liked = false, likeCount = p.likes;
   var comments = (commentsMap[id]||[]).slice();
 

@@ -16,23 +16,9 @@ tradyInitHeader('mypage');
   };
   var statusColor = {'판매중':'st-sold','예약중':'st-reserved','거래완료':'st-done'};
 
-  var myListings = [
-    {id:101,title:'아이폰 13 미니 128GB 풀구성',price:540000,status:'판매중',icon:'📱',th:'th-elec'},
-    {id:102,title:'게이밍 모니터 27인치 144Hz',price:180000,status:'예약중',icon:'💻',th:'th-elec'},
-    {id:103,title:'캠핑 의자 2개 세트',price:35000,status:'판매중',icon:'⛺',th:'th-sports'},
-    {id:104,title:'에어팟 프로 2세대',price:190000,status:'거래완료',icon:'🎧',th:'th-elec'}
-  ];
-  var trades = [
-    {type:'buy',title:'아이폰 14 Pro 256GB 딥퍼플',price:850000,counter:'이서준',status:'거래완료',date:'2026.06.20',icon:'📱',th:'th-elec'},
-    {type:'buy',title:'나이키 에어포스1 270',price:65000,counter:'박지훈',status:'거래완료',date:'2026.06.12',icon:'👟',th:'th-fashion'},
-    {type:'sell',title:'에어팟 프로 2세대',price:190000,counter:'최유리',status:'거래완료',date:'2026.06.05',icon:'🎧',th:'th-elec'},
-    {type:'buy',title:'다이슨 V11 무선청소기',price:230000,counter:'정호연',status:'예약중',date:'2026.06.28',icon:'🧹',th:'th-elec'}
-  ];
-  var reviews = [
-    {name:'김민지',rating:5,date:'2026.06.11',text:'약속 시간 잘 지키시고 물건도 설명 그대로였어요. 또 거래하고 싶습니다!'},
-    {name:'이서준',rating:5,date:'2026.06.05',text:'상태 좋은 제품을 합리적인 가격에 잘 샀습니다. 포장도 꼼꼼하셨어요.'},
-    {name:'박지훈',rating:4,date:'2026.05.28',text:'응답이 조금 늦었지만 거래 자체는 만족스러웠어요. 감사합니다.'}
-  ];
+  var myListings = [];
+  var trades = [];
+  var reviews = [];
   var notif = { chat:true, deal:true, marketing:false };
   var tradeFilter='all', reviewScore=5;
 
@@ -46,6 +32,7 @@ tradyInitHeader('mypage');
 
   function render(){
     renderNav();
+    var sn=document.getElementById('sideName'); if(sn) sn.textContent = d.user.name;
     document.getElementById('mpTitle').textContent = meta[tab][0];
     document.getElementById('mpSub').textContent = meta[tab][1];
     var c = document.getElementById('mpContent');
@@ -64,8 +51,8 @@ tradyInitHeader('mypage');
       ['찜한 상품',likedCount,'#D62F54'],['받은 후기',reviews.length,'#2a2122']];
     return '<div class="prof-card"><div class="pavatar">'+userSvg().replace('width="18" height="18"','width="40" height="40"')+'</div>'+
       '<div style="flex:1"><div class="pname"><b>'+d.user.name+'</b><span>@'+d.user.nickname+'</span></div>'+
-      '<div class="pfollow"><span><b style="color:#2a2122">128</b> 팔로워</span><span><b style="color:#2a2122">64</b> 팔로잉</span></div>'+
-      '<div class="pbar-wrap"><div class="pbar-top"><span style="color:#8a8082">평점</span><span class="v"><span style="color:#F0A500">★</span>4.3 <span style="color:#b0a6a8;font-weight:600">/ 5</span></span></div><div class="pbar"><i></i></div></div></div></div>'+
+      '<div class="pfollow"><span><b style="color:#2a2122">0</b> 팔로워</span><span><b style="color:#2a2122">0</b> 팔로잉</span></div>'+
+      '<div class="pbar-wrap"><div class="pbar-top"><span style="color:#8a8082">평점</span><span class="v"><span style="color:#e3dadd">★</span> <span style="color:#b0a6a8;font-weight:600">평가 없음</span></span></div><div class="pbar"><i style="width:0"></i></div></div></div></div>'+
       '<div class="stats">'+stat.map(function(s){return '<div class="stat"><div class="l">'+s[0]+'</div><div class="v" style="color:'+s[2]+'">'+s[1]+'</div></div>';}).join('')+'</div>';
   }
   function viewListings(){
@@ -122,10 +109,10 @@ tradyInitHeader('mypage');
     return '<div class="flex-col">'+
       '<div class="set-box"><h3>기본 정보</h3>'+
         '<div class="set-field"><div class="l">이름 <span style="color:#c3b4b8">(변경 불가)</span></div><div class="set-readonly">'+d.user.name+'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c3b4b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div></div>'+
-        '<div class="set-field"><div class="l">닉네임</div><input class="input" id="setNick" value="'+d.user.name+'"></div>'+
-        '<div class="set-field"><div class="l">이메일</div><input class="input" value="'+d.user.email+'"></div>'+
-        '<div class="set-field" style="margin-bottom:0"><div class="l">전화번호</div><input class="input" value="010-1234-5678"></div></div>'+
-      '<div class="set-box"><h3>비밀번호 변경</h3><div class="set-field"><div class="l">새 비밀번호</div><input class="input" type="password" placeholder="새 비밀번호 입력"></div><div class="set-field" style="margin-bottom:0"><div class="l">새 비밀번호 확인</div><input class="input" type="password" placeholder="새 비밀번호 다시 입력"></div></div>'+
+        '<div class="set-field"><div class="l">닉네임</div><input class="input" id="setNick" value="'+(d.user.nickname||d.user.name)+'"></div>'+
+        '<div class="set-field"><div class="l">이메일</div><input class="input" id="setEmail" value="'+(d.user.email||'')+'"></div>'+
+        '<div class="set-field" style="margin-bottom:0"><div class="l">전화번호</div><input class="input" id="setPhone" value="'+(d.user.phone||'')+'" placeholder="010-0000-0000"></div></div>'+
+      '<div class="set-box"><h3>비밀번호 변경</h3><div class="set-field"><div class="l">새 비밀번호</div><input class="input" id="setPw1" type="password" placeholder="새 비밀번호 입력"></div><div class="set-field" style="margin-bottom:0"><div class="l">새 비밀번호 확인</div><input class="input" id="setPw2" type="password" placeholder="새 비밀번호 다시 입력"></div></div>'+
       '<div class="set-box"><h3>집 주소</h3><div class="set-field"><div class="l">기본 주소</div><input class="input" value="서울특별시 강남구 테헤란로 123"></div><div class="set-field" style="margin-bottom:0"><div class="l">상세 주소</div><input class="input" value="101동 1004호"></div></div>'+
       '<div class="set-box"><h3>알림 설정</h3>'+
         toggleRow('chat','채팅 알림','새로운 채팅 메시지 알림')+toggleRow('deal','거래 알림','관심 상품 가격 변동 및 거래 알림')+toggleRow('marketing','마케팅 수신','이벤트·혜택 소식 받기')+'</div>'+
@@ -139,8 +126,24 @@ tradyInitHeader('mypage');
     document.querySelectorAll('[data-tg]').forEach(function(b){ b.onclick=function(){ var k=b.getAttribute('data-tg'); notif[k]=!notif[k]; render(); }; });
     document.getElementById('setSave').onclick=function(){
       var nick=document.getElementById('setNick').value.trim();
-      if(nick){ document.getElementById('sideName').textContent=nick; }
-      alert('저장되었습니다. (데모)');
+      var email=document.getElementById('setEmail').value.trim();
+      var phone=document.getElementById('setPhone').value.trim();
+      var pw1=document.getElementById('setPw1').value;
+      var pw2=document.getElementById('setPw2').value;
+      // 비밀번호 변경 검증 (입력했을 때만)
+      if(pw1||pw2){
+        if(pw1.length<8){ alert('비밀번호는 8자 이상이어야 합니다.'); return; }
+        if(pw1!==pw2){ alert('새 비밀번호가 일치하지 않습니다.'); return; }
+      }
+      if(nick){ d.user.nickname=nick; }
+      if(email){ d.user.email=email; }
+      d.user.phone=phone;
+      var side=document.getElementById('sideName'); if(side&&nick) side.textContent=nick;
+      // 실제 저장 연동:
+      //   fetch('/api/member/update', {method:'POST', headers:{'Content-Type':'application/json'},
+      //     body: JSON.stringify({ nickname:nick, email:email, phone:phone, newPassword: pw1||null })});
+      alert(pw1 ? '변경사항과 비밀번호가 저장되었습니다.' : '변경사항이 저장되었습니다.');
+      render();
     };
   }
 

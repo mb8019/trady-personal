@@ -40,7 +40,7 @@
 		</if>
 		<if test="priceMin != null">
 			AND i.PRICE &gt;= #{priceMin}
-		</if>
+		</if> 
 		<if test="priceMax != null">
 			AND i.PRICE &lt;= #{priceMax}
 		</if>
@@ -62,7 +62,7 @@
 		LEFT JOIN CATEGORIES c ON i.CATE_NUM = c.CATE_NUM
 		WHERE i.ITEM_NUM = #{itemNum}
 	</select>
-
+ 
 	<insert id="insert" parameterType="kr.spring.item.vo.ItemVO">
 		<selectKey keyProperty="itemNum" resultType="long"
 			order="BEFORE">

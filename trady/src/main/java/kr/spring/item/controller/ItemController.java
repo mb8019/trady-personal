@@ -57,7 +57,7 @@ public class ItemController {
         p.put("q", q); p.put("sort", sort);
         return itemService.list(p);
     }
-
+ 
     @GetMapping("/api/items/{itemNum}")
     @ResponseBody
     public ItemVO apiDetail(@PathVariable Long itemNum) {

@@ -20,7 +20,7 @@ form.addEventListener("submit", async function(e){
         },
         body:JSON.stringify(item)
     });
-
+ 
     if(response.ok){
         alert("상품이 등록되었습니다.");
         location.href="/item-list.html";

@@ -22,7 +22,7 @@ public interface ItemMapper {
     // 이미지
     int insertImage(ItemImageVO image);
     List<ItemImageVO> findImages(Long itemNum);
-
+ 
     // 찜
     int insertWish(WishlistVO wish);
     int deleteWish(@Param("userNum") Long userNum, @Param("itemNum") Long itemNum);

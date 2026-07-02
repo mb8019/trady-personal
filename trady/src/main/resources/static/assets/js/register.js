@@ -29,7 +29,7 @@ $(function () {
                 userId: $('#userId').val()
             },
 			beforeSend: function(xhr) {
-			        xhr.setRequestHeader(header, token);
+			          xhr.setRequestHeader(header, token);
 			    },
             dataType: 'json',
             success: function (param) {

@@ -2,35 +2,119 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
-<title>관리자 대시보드</title>
+<title>Trady Admin</title>
 
-<link rel="stylesheet"
-	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 <link rel="stylesheet" href="/assets/css/adminSidebar.css">
-
-<style>
-/* 레이아웃 뼈대 (사이드바 + 메인콘텐츠 가로 배치) */
-.wrapper {
-	display: flex;
-}
-
-.content {
-	padding: 20px;
-	width: 100%;
-	background-color: #f4f6f9;
-}
-</style>
+<link rel="stylesheet" href="/assets/css/adminMain.css">
 </head>
 <body>
 
-	<div class="wrapper">
-		<div class="content">
-			<h1>대시보드 메인 화면</h1>
-			<p>통계 데이터들</p>
-		</div>
+    <div class="wrapper">
+        <div th:replace="~{fragments/adminSidebar :: adminSidebar('dashboard')}"></div>
 
-	</div>
+        <div class="content">
+            <div class="content-header">
+                <h1>운영 현황 대시보드</h1>
+            </div>
+
+            <div class="dashboard-grid">
+                
+                <div class="grid-column">
+                    <h3 class="col-title">운영 및 할일 요약</h3>
+                    <div class="card-box">
+                        <div class="stat-item flex-start">
+                            <div class="icon-circle"><i class="fa-regular fa-comment-dots"></i></div>
+                            <div class="stat-text-group">
+                                <div class="stat-label">미처리 문의 개수</div>
+                               <div class="stat-value"><span class="point-num" th:text="${inquiryCount}">0</span> 건</div>
+                            </div>
+                        </div>
+                        
+                        <hr class="divider">
+                        
+                        <div class="stat-item flex-start">
+                            <div class="icon-circle"><i class="fa-solid fa-circle-exclamation"></i></div>
+                            <div class="stat-text-group">
+                                <div class="stat-label">미처리 사용자 신고 내역 개수</div>
+                                <div class="stat-value"><span class="point-num">1</span> 건</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-column">
+                    <h3 class="col-title">회원 현황 통계</h3>
+                    <div class="card-box">
+                        <div class="stat-item flex-between">
+                            <div class="left-part">
+                                <div class="icon-circle"><i class="fa-solid fa-user-plus"></i></div>
+                                <div class="stat-label">오늘 신규 가입자 수</div>
+                            </div>
+                            <div class="stat-value"><span class="point-num">1</span> 명</div>
+                        </div>
+                        
+                        <hr class="divider">
+                        
+                        <div class="stat-item flex-between">
+                            <div class="left-part">
+                                <div class="icon-circle"><i class="fa-solid fa-users"></i></div>
+                                <div class="stat-label">사이트 전체 회원 수</div>
+                            </div>
+                            <div class="stat-value"><span class="point-num">1</span> 명</div>
+                        </div>
+                        
+                        <hr class="divider">
+                        
+                        <div class="ratio-section">
+                            <div class="stat-label mb-15">사이트 전체 회원 상태별 비율</div>
+                            <div class="ratio-grid">
+                                <div class="ratio-item">
+                                    <div class="stat-value"><span class="point-num">1</span> 명</div>
+                                    <div class="ratio-name">정상</div>
+                                </div>
+                                <div class="ratio-item">
+                                    <div class="stat-value"><span class="point-num">1</span> 명</div>
+                                    <div class="ratio-name">정지</div>
+                                </div>
+                                <div class="ratio-item no-border">
+                                    <div class="stat-value"><span class="point-num">1</span> 명</div>
+                                    <div class="ratio-name">탈퇴</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-column">
+                    <h3 class="col-title">게시글/상품 통계</h3>
+                    <div class="card-box">
+                        <div class="chart-section">
+                            <div class="stat-label mb-15">카테고리별 상품 등록 현황</div>
+                            <div class="chart-placeholder">
+                                <div class="chart-line"></div>
+                                <div class="chart-line"></div>
+                                <div class="chart-line"></div>
+                                <div class="chart-line"></div>
+                                <div class="chart-line no-border"></div>
+                            </div>
+                        </div>
+                        
+                        <hr class="divider mt-auto">
+                        
+                        <div class="stat-item flex-between pb-0">
+                            <div class="left-part">
+                                <div class="icon-circle"><i class="fa-solid fa-bag-shopping"></i></div>
+                                <div class="stat-label">오늘 신규 등록 상품 개수</div>
+                            </div>
+                            <div class="stat-value"><span class="point-num">0</span> 개</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
 
 </body>
 </html>

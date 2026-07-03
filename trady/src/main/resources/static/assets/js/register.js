@@ -173,7 +173,7 @@ $(function () {
 		}
 		
 		$.ajax({
-			  
+			   
 			url:'/member/confirmEmail',
 			type:'post',
 			data:{

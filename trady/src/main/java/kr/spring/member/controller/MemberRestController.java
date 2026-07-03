@@ -68,7 +68,7 @@ public class MemberRestController {
 
         return map;  
     }
-    
+     
     @PostMapping("confirmEmail")
     @ResponseBody
     public Map<String,String> confirmEmail(@RequestParam("email") String email ){

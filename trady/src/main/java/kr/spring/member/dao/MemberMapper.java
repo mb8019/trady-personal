@@ -2,7 +2,7 @@ package kr.spring.member.dao;
  
 import kr.spring.member.vo.MemberVO;
 import org.apache.ibatis.annotations.Mapper;
-  
+   
 @Mapper
 public interface MemberMapper {
     MemberVO selectMemberByUserId(String userId);

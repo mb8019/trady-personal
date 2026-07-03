@@ -32,7 +32,7 @@ public class MemberServiceImpl implements MemberService {
     	    memberVO.setPassword(passwordEncoder.encode(memberVO.getPassword()));
     	    memberVO.setRole("ROLE_USER");
     	    memberVO.setStatus(1);
-  
+   
     	  
     	    System.out.println(memberVO);
 

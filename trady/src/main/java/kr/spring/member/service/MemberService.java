@@ -1,7 +1,7 @@
 package kr.spring.member.service;
 
 import kr.spring.member.vo.MemberVO;
- 
+  
 public interface MemberService {
     MemberVO selectMemberByUserId(String userId);
     boolean existsUserId(String userId);  

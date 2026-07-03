@@ -29,7 +29,7 @@
         FROM USERS
         WHERE USER_ID = #{userId}
     </select>
-  
+   
     <insert id="insertMember" parameterType="kr.spring.member.vo.MemberVO">
         INSERT INTO USERS (
             USER_NUM, USER_ID, PASSWORD, USER_NAME, NICKNAME, EMAIL, PHONE, ROLE, STATUS, CREATED_AT,REGION

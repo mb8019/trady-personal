@@ -41,8 +41,12 @@
 
 				<div class="action-group">
 					<div class="button-group" style="margin-bottom: 10px;">
-						<button class="btn btn-warning" type="button" onclick="handleStatusChange(2)">정지 처리</button>
-						<button class="btn btn-danger" type="button" onclick="handleStatusChange(3)">강제 탈퇴</button>
+						<button class="btn btn-success" type="button"
+							onclick="handleStatusChange(1)">정상 복구</button>
+						<button class="btn btn-secondary" type="button"
+							onclick="handleStatusChange(2)">정지 처리</button>
+						<button class="btn btn-danger" type="button"
+							onclick="handleStatusChange(9)">강제 탈퇴</button>
 					</div>
 
 					<form action="/admin/member" method="get" class="search-box">
@@ -55,6 +59,10 @@
 							placeholder="검색어를 입력하세요">
 						<button type="submit">
 							<i class="fa-solid fa-magnifying-glass"></i>
+						</button>
+						<button type="button" class="btn-reset"
+							onclick="location.href='/admin/member'" title="검색 초기화">
+							<i class="fa-solid fa-rotate-right"></i>
 						</button>
 					</form>
 				</div>
@@ -85,11 +93,10 @@
 							<td th:text="${member.createdAt}">2026-07-02</td>
 							<td>-</td>
 							<td th:text="${member.point} + 'P'">0P</td>
-							<td th:switch="${member.status}">
-								<span th:case="1" class="badge badge-normal">정상</span> 
-								<span th:case="2" class="badge badge-suspended">정지</span> 
-								<span th:case="3" class="badge badge-withdrawn">탈퇴</span>
-							</td>
+							<td th:switch="${member.status}"><span th:case="1"
+								class="badge badge-normal">정상</span> <span th:case="2"
+								class="badge badge-suspended">정지</span> <span th:case="9"
+								class="badge badge-withdrawn">탈퇴</span></td>
 							<td>
 								<button class="btn-detail">상세보기</button>
 								<button class="more-btn">
@@ -103,6 +110,10 @@
 						</tr>
 					</tbody>
 				</table>
+			</div>
+
+			<div class="pagination-container"
+				th:if="${not #strings.isEmpty(pageHtml)}" th:utext="${pageHtml}">
 			</div>
 
 		</div>

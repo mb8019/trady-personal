@@ -236,3 +236,54 @@ tbody tr:hover {
 	cursor: pointer;
 	margin-left: 10px;
 }
+/* ---------------- 추가된 기능 CSS ---------------- */
+
+/* 1. 새로운 버튼 색상 추가 (정상 복구, 정지 회색) */
+.btn-success {
+	background-color: #28a745;
+}
+
+.btn-secondary {
+	background-color: #7a7a7a; /* 화면 정의서와 동일한 짙은 회색 */
+}
+
+/* 2. 검색 초기화 버튼 */
+.search-box .btn-reset {
+	background-color: #f8f9fa;
+	border-left: 1px solid #ddd;
+	color: #6c757d;
+}
+
+.search-box .btn-reset:hover {
+	background-color: #e2e3e5;
+}
+
+/* 3. 페이징 버튼 스타일 (Figma 디자인 일치) */
+.pagination-container {
+	text-align: center;
+	margin-top: 30px;
+	padding-bottom: 20px;
+}
+
+.pagination-container a, .pagination-container span {
+	display: inline-block;
+	padding: 7px 13px;
+	margin: 0 3px;
+	border: 1px solid #ddd;
+	border-radius: 5px;
+	text-decoration: none;
+	color: #555;
+	font-size: 14px;
+	background-color: #fff;
+	transition: all 0.2s;
+}
+
+.pagination-container a:hover {
+	background-color: #f1f1f1;
+}
+/* 자바(PagingUtil)에서 넘어온 빨간색 글씨를 버건디색 배경으로 강제 덮어쓰기 */
+.pagination-container b span {
+	background-color: #800020 !important;
+	color: #fff !important;
+	border-color: #800020 !important;
+}

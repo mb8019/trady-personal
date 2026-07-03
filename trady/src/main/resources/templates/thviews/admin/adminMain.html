@@ -86,28 +86,31 @@
 						<hr class="divider">
 
 						<div class="ratio-section">
-							<div class="stat-label mb-15">사이트 전체 회원 상태별 비율</div>
-							<div class="ratio-grid">
-								<div class="ratio-item">
-									<div class="stat-value">
-										<span class="point-num" th:text="${normalCount}">0</span> 명
-									</div>
-									<div class="ratio-name">정상</div>
-								</div>
-								<div class="ratio-item">
-									<div class="stat-value">
-										<span class="point-num" th:text="${suspendedCount}">0</span> 명
-									</div>
-									<div class="ratio-name">정지</div>
-								</div>
-								<div class="ratio-item no-border">
-									<div class="stat-value">
-										<span class="point-num" th:text="${withdrawnCount}">0</span> 명
-									</div>
-									<div class="ratio-name">탈퇴</div>
-								</div>
-							</div>
-						</div>
+	<div class="stat-label mb-15">사이트 전체 회원 상태별 비율</div>
+	<div class="ratio-grid">
+		<div class="ratio-item">
+			<div class="stat-value">
+				<span class="point-num" th:text="${normalCount}">0</span> 명
+				<span style="font-size: 0.65em; color: #666;" th:text="'(' + ${normalRatio} + '%)'">(0%)</span>
+			</div>
+			<div class="ratio-name">정상</div>
+		</div>
+		<div class="ratio-item">
+			<div class="stat-value">
+				<span class="point-num" th:text="${suspendedCount}">0</span> 명
+				<span style="font-size: 0.65em; color: #666;" th:text="'(' + ${suspendedRatio} + '%)'">(0%)</span>
+			</div>
+			<div class="ratio-name">정지</div>
+		</div>
+		<div class="ratio-item no-border">
+			<div class="stat-value">
+				<span class="point-num" th:text="${withdrawnCount}">0</span> 명
+				<span style="font-size: 0.65em; color: #666;" th:text="'(' + ${withdrawnRatio} + '%)'">(0%)</span>
+			</div>
+			<div class="ratio-name">탈퇴</div>
+		</div>
+	</div>
+</div>
 					</div>
 				</div>
 
@@ -143,41 +146,13 @@
 	</div>
 
 	<script th:inline="javascript">
-    /*<![CDATA[*/
-    var stats = /*[[${categoryStats}]]*/ []; 
-    /*]]>*/
+		/*<![CDATA[*/
+		// window 객체에 담아서 외부 JS 파일에서도 접근할 수 있게 만듦
+		window.serverCategoryStats = /*[[${categoryStats}]]*/ []; 
+		/*]]>*/
+	</script>
 
-    // 데이터 변환 (이름 리스트, 개수 리스트 분리)
-    var labels = stats.map(item => item.NAME || item.name);
-    var counts = stats.map(item => item.CNT || item.cnt);
+	<script src="/assets/js/adminMain.js"></script>
 
-    var ctx = document.getElementById('categoryChart').getContext('2d');
-    new Chart(ctx, {
-        type: 'bar', 
-        data: {
-            labels: labels,
-            datasets: [{
-                label: '상품 개수',
-                data: counts,
-                // 💡 1. 색상 변경: 고급스러운 버건디(와인) 색상 적용
-                backgroundColor: 'rgba(128, 0, 32, 0.7)', 
-                borderColor: 'rgba(128, 0, 32, 1)', // 테두리는 조금 더 진하게
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                y: { 
-                    beginAtZero: true, // 0부터 시작
-                    max: 50,           // 💡 2. Y축 최대값을 50으로 고정
-                    ticks: {
-                        stepSize: 10   // 💡 3. Y축 눈금 단위를 10씩 증가하도록 설정
-                    }
-                }
-            }
-        }
-    });
-</script>
 </body>
 </html>

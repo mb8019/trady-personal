@@ -1,4 +1,4 @@
-package kr.spring.board.vo;
+ 	package kr.spring.board.vo;
 
 import kr.spring.board.vo.*;
 import kr.spring.board.dao.*;

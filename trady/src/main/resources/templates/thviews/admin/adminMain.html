@@ -4,117 +4,180 @@
 <meta charset="UTF-8">
 <title>Trady Admin</title>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 <link rel="stylesheet" href="/assets/css/adminSidebar.css">
 <link rel="stylesheet" href="/assets/css/adminMain.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-    <div class="wrapper">
-        <div th:replace="~{fragments/adminSidebar :: adminSidebar('dashboard')}"></div>
+	<div class="wrapper">
+		<div
+			th:replace="~{fragments/adminSidebar :: adminSidebar('dashboard')}"></div>
 
-        <div class="content">
-            <div class="content-header">
-                <h1>운영 현황 대시보드</h1>
-            </div>
+		<div class="content">
+			<div class="content-header">
+				<h1>운영 현황 대시보드</h1>
+			</div>
 
-            <div class="dashboard-grid">
-                
-                <div class="grid-column">
-                    <h3 class="col-title">운영 및 할일 요약</h3>
-                    <div class="card-box">
-                        <div class="stat-item flex-start">
-                            <div class="icon-circle"><i class="fa-regular fa-comment-dots"></i></div>
-                            <div class="stat-text-group">
-                                <div class="stat-label">미처리 문의 개수</div>
-                               <div class="stat-value"><span class="point-num" th:text="${inquiryCount}">0</span> 건</div>
-                            </div>
-                        </div>
-                        
-                        <hr class="divider">
-                        
-                        <div class="stat-item flex-start">
-                            <div class="icon-circle"><i class="fa-solid fa-circle-exclamation"></i></div>
-                            <div class="stat-text-group">
-                                <div class="stat-label">미처리 사용자 신고 내역 개수</div>
-                                <div class="stat-value"><span class="point-num">1</span> 건</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+			<div class="dashboard-grid">
 
-                <div class="grid-column">
-                    <h3 class="col-title">회원 현황 통계</h3>
-                    <div class="card-box">
-                        <div class="stat-item flex-between">
-                            <div class="left-part">
-                                <div class="icon-circle"><i class="fa-solid fa-user-plus"></i></div>
-                                <div class="stat-label">오늘 신규 가입자 수</div>
-                            </div>
-                            <div class="stat-value"><span class="point-num">1</span> 명</div>
-                        </div>
-                        
-                        <hr class="divider">
-                        
-                        <div class="stat-item flex-between">
-                            <div class="left-part">
-                                <div class="icon-circle"><i class="fa-solid fa-users"></i></div>
-                                <div class="stat-label">사이트 전체 회원 수</div>
-                            </div>
-                            <div class="stat-value"><span class="point-num">1</span> 명</div>
-                        </div>
-                        
-                        <hr class="divider">
-                        
-                        <div class="ratio-section">
-                            <div class="stat-label mb-15">사이트 전체 회원 상태별 비율</div>
-                            <div class="ratio-grid">
-                                <div class="ratio-item">
-                                    <div class="stat-value"><span class="point-num">1</span> 명</div>
-                                    <div class="ratio-name">정상</div>
-                                </div>
-                                <div class="ratio-item">
-                                    <div class="stat-value"><span class="point-num">1</span> 명</div>
-                                    <div class="ratio-name">정지</div>
-                                </div>
-                                <div class="ratio-item no-border">
-                                    <div class="stat-value"><span class="point-num">1</span> 명</div>
-                                    <div class="ratio-name">탈퇴</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+				<div class="grid-column">
+					<h3 class="col-title">운영 및 할일 요약</h3>
+					<div class="card-box">
+						<div class="stat-item flex-start">
+							<div class="icon-circle">
+								<i class="fa-regular fa-comment-dots"></i>
+							</div>
+							<div class="stat-text-group">
+								<div class="stat-label">미처리 문의 개수</div>
+								<div class="stat-value">
+									<span class="point-num" th:text="${inquiryCount}">0</span> 건
+								</div>
+							</div>
+						</div>
 
-                <div class="grid-column">
-                    <h3 class="col-title">게시글/상품 통계</h3>
-                    <div class="card-box">
-                        <div class="chart-section">
-                            <div class="stat-label mb-15">카테고리별 상품 등록 현황</div>
-                            <div class="chart-placeholder">
-                                <div class="chart-line"></div>
-                                <div class="chart-line"></div>
-                                <div class="chart-line"></div>
-                                <div class="chart-line"></div>
-                                <div class="chart-line no-border"></div>
-                            </div>
-                        </div>
-                        
-                        <hr class="divider mt-auto">
-                        
-                        <div class="stat-item flex-between pb-0">
-                            <div class="left-part">
-                                <div class="icon-circle"><i class="fa-solid fa-bag-shopping"></i></div>
-                                <div class="stat-label">오늘 신규 등록 상품 개수</div>
-                            </div>
-                            <div class="stat-value"><span class="point-num">0</span> 개</div>
-                        </div>
-                    </div>
-                </div>
+						<hr class="divider">
 
-            </div>
-        </div>
-    </div>
+						<div class="stat-item flex-start">
+							<div class="icon-circle">
+								<i class="fa-solid fa-circle-exclamation"></i>
+							</div>
+							<div class="stat-text-group">
+								<div class="stat-label">미처리 사용자 신고 내역 개수</div>
+								<div class="stat-value">
+									<span class="point-num" th:text="${reportCount}">0</span> 건
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
 
+				<div class="grid-column">
+					<h3 class="col-title">회원 현황 통계</h3>
+					<div class="card-box">
+						<div class="stat-item flex-between">
+							<div class="left-part">
+								<div class="icon-circle">
+									<i class="fa-solid fa-user-plus"></i>
+								</div>
+								<div class="stat-label">오늘 신규 가입자 수</div>
+							</div>
+							<div class="stat-value">
+								<span class="point-num" th:text="${todayNewMembers}">0</span> 명
+							</div>
+						</div>
+
+						<hr class="divider">
+
+						<div class="stat-item flex-between">
+							<div class="left-part">
+								<div class="icon-circle">
+									<i class="fa-solid fa-users"></i>
+								</div>
+								<div class="stat-label">사이트 전체 회원 수</div>
+							</div>
+							<div class="stat-value">
+								<span class="point-num" th:text="${totalMembers}">0</span> 명
+							</div>
+						</div>
+
+						<hr class="divider">
+
+						<div class="ratio-section">
+							<div class="stat-label mb-15">사이트 전체 회원 상태별 비율</div>
+							<div class="ratio-grid">
+								<div class="ratio-item">
+									<div class="stat-value">
+										<span class="point-num" th:text="${normalCount}">0</span> 명
+									</div>
+									<div class="ratio-name">정상</div>
+								</div>
+								<div class="ratio-item">
+									<div class="stat-value">
+										<span class="point-num" th:text="${suspendedCount}">0</span> 명
+									</div>
+									<div class="ratio-name">정지</div>
+								</div>
+								<div class="ratio-item no-border">
+									<div class="stat-value">
+										<span class="point-num" th:text="${withdrawnCount}">0</span> 명
+									</div>
+									<div class="ratio-name">탈퇴</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="grid-column">
+					<h3 class="col-title">게시글/상품 통계</h3>
+					<div class="card-box">
+						<div class="chart-section">
+							<div class="stat-label mb-15">카테고리별 상품 등록 현황</div>
+							<div style="width: 100%; max-width: 600px;">
+								<canvas id="categoryChart"></canvas>
+							</div>
+						</div>
+
+						<hr class="divider mt-auto">
+
+						<div class="stat-item flex-between pb-0">
+							<div class="left-part">
+								<div class="icon-circle">
+									<i class="fa-solid fa-bag-shopping"></i>
+								</div>
+								<div class="stat-label">오늘 신규 등록 상품 개수</div>
+							</div>
+							<div class="stat-value">
+								<span class="point-num" th:text="${todayProductCount}">0</span>
+								개
+							</div>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<script th:inline="javascript">
+    /*<![CDATA[*/
+    var stats = /*[[${categoryStats}]]*/ []; 
+    /*]]>*/
+
+    // 데이터 변환 (이름 리스트, 개수 리스트 분리)
+    var labels = stats.map(item => item.NAME || item.name);
+    var counts = stats.map(item => item.CNT || item.cnt);
+
+    var ctx = document.getElementById('categoryChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar', 
+        data: {
+            labels: labels,
+            datasets: [{
+                label: '상품 개수',
+                data: counts,
+                // 💡 1. 색상 변경: 고급스러운 버건디(와인) 색상 적용
+                backgroundColor: 'rgba(128, 0, 32, 0.7)', 
+                borderColor: 'rgba(128, 0, 32, 1)', // 테두리는 조금 더 진하게
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { 
+                    beginAtZero: true, // 0부터 시작
+                    max: 50,           // 💡 2. Y축 최대값을 50으로 고정
+                    ticks: {
+                        stepSize: 10   // 💡 3. Y축 눈금 단위를 10씩 증가하도록 설정
+                    }
+                }
+            }
+        }
+    });
+</script>
 </body>
 </html>

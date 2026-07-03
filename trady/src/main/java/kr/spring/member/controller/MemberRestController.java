@@ -50,15 +50,38 @@ public class MemberRestController {
     }
 
     @PostMapping("/confirmNickname")
+    @ResponseBody
     public Map<String, String> confirmNickname(@RequestParam("nickname") String nickname) {
+
         Map<String, String> map = new HashMap<>();
 
-        if (memberService.existsNickname(nickname)) {
+        boolean exists = memberService.existsNickname(nickname);
+
+      
+        if (exists) {
             map.put("result", "nicknameDuplicated");
         } else {
             map.put("result", "nicknameNotFound");
         }
 
+       
+
         return map;
     }
+    
+    @PostMapping("confirmEmail")
+    @ResponseBody
+    public Map<String,String> confirmEmail(@RequestParam("email") String email ){
+    	Map<String,String> map = new HashMap<>();
+    	boolean exists = memberService.existsEmail(email);
+    	
+    	if (exists) {
+            map.put("result", "emailDuplicated");
+        } else {
+            map.put("result", "emailNotFound");
+        }
+    	
+    	return map;
+    }
+    
 }

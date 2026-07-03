@@ -93,12 +93,17 @@
 
                     <div class="field">
                         <label for="email">이메일</label>
+                        <div class="with-btn small-btn">
                         <input type="email" id="email" name="email" th:field="*{email}" placeholder="example@trady.com">
+                    	  <button type="button" id="confirm_email" class="check-btn">확인</button>
+                    	  </div>
+                    	  <p id="messageEmail" class="message"></p>
                     </div>
 
                     <div class="field">
                         <label for="phone">휴대폰 번호</label>
                         <input type="tel" id="phone" name="phone" th:field="*{phone}" placeholder="010-0000-0000">
+                     <p id="messagePhone" class="message"></p>
                     </div>
 
                     <div class="field full">

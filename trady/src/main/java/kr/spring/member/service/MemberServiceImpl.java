@@ -39,8 +39,21 @@ public class MemberServiceImpl implements MemberService {
     	    memberMapper.insertMember(memberVO);
     }
 
+    @Override
+    public boolean existsNickname(String nickname) {
+
+        int count = memberMapper.countByNickname(nickname);
+
+     
+
+        return count > 0;
+    }
+
 	@Override
-	public boolean existsNickname(String nickname) {
-		return memberMapper.countByNickname(nickname) > 0;
+	public boolean existsEmail(String email) {
+		
+		 int count = memberMapper.countByEmail(email);
+		
+		return false;
 	}
 }

@@ -6,6 +6,9 @@ $(function () {
     // 닉네임 중복 여부
     let checkNickname = 0;
 	
+	// 이메일 중복 여부
+	let checkEmail = 0;
+	
     //========================== 
     // 아이디 중복확인
     //==========================
@@ -89,9 +92,11 @@ $(function () {
     //==========================
     $('#confirm_nickname').click(function () {
 
+		const token = $('meta[name="csrf-token"]').attr('content');
+		const header = $('meta[name="csrf-header"]').attr('content');
         if ($('#nickname').val().trim() == '') {
 
-            $('#message_nickname')
+            $('#messageNick')
                 .css('color', 'red')
                 .text('닉네임을 입력하세요.');
 
@@ -107,6 +112,11 @@ $(function () {
             data: {
                 nickname: $('#nickname').val()
             },
+			beforeSend:function(xhr){
+
+			    xhr.setRequestHeader(header, token);
+
+			},
             dataType: 'json',
 
             success: function (param) {
@@ -115,7 +125,7 @@ $(function () {
 
                     checkNickname = 1;
 
-                    $('#message_nickname')
+                    $('#messageNick')
                         .css('color', '#2E7D32')
                         .text('사용 가능한 닉네임입니다.');
 
@@ -123,7 +133,7 @@ $(function () {
 
                     checkNickname = 0;
 
-                    $('#message_nickname')
+                    $('#messageNick')
                         .css('color', 'red')
                         .text('이미 사용중인 닉네임입니다.');
 
@@ -146,12 +156,75 @@ $(function () {
 
     });
 
-	//이름 입력시 메시지 초기화
+	//==========================
+	  // 이메일 중복확인
+	  //==========================
+	
+	  $('#confirm_email').click(function(){
+		
+		const token = $('meta[name="csrf-token"]').attr('content');
+		const header = $('meta[name="csrf-header"]').attr('content');
+	
+		if($('#email').val().trim() == ''){
+			$('#messageEmail').css('color','red').text('이메일을 입력하세요');
+			$('#email').focus();
+			return;
+			
+		}
+		
+		$.ajax({
+			
+			url:'/member/confirmEmail',
+			type:'post',
+			data:{
+				email:$('#email').val()
+			},
+			beforeSend:function(xhr){
+				xhr.setRequestHeader(header,token);
+			},
+			dataType:'json',
+			success:function(param){
+				if(param.result == 'emailNotFound'){
+					checkEmail = 1;
+					$('#messageEmail').css('color','#2E7D32').text('사용 가능한 이메일입니다');
+				}else if(param.result == 'emailDuplicated'){
+					checkEmail = 0;
+					
+					$('#messageEmail').css('color','red').text('이미 사용중인 이메일입니다');
+				}else{
+					checkEmail = 0;
+					alert('이메일 확인 오류');
+				}
+				
+			},
+			error:function(){
+				checkEmail = 0;
+				alert('이메일 확인 오류2');
+			}
+			
+		})
+		
+		
+	  })
+	  
+	//각 항목 입력시 메시지 초기화
 		$('#userName').on('input',function(){
 			$('#messageUserName').text('');
 		})
 		
-
+		$('#password').on('input',function(){
+					$('#messagePassword').text('');
+				})
+	
+		$('#nickname').on('input',function(){
+					$('#messageNick').text('');
+							})
+		$('#email').on('input',function(){
+					$('#messageEmail').text('');
+					});
+		$('#phone').on('input',function(){
+					$('#messagePhone').text('');
+														})
     //==========================
     // 회원가입
     //==========================
@@ -215,26 +288,42 @@ $(function () {
 			$('#messageUserName').text('');
 		}
 
+		
+		
 		if ($('#nickname').val().trim() == '') {
-		    alert('닉네임을 입력하세요.');
+			$('#messageNick')
+										.css('color','red')
+										.text('닉네임을 입력하세요');
 		    $('#nickname').focus();
 		    return;
+		}else{
+			$('#messageNick').text('');
 		}
 	
-/*
+
         if (checkNickname == 0) {
             alert('닉네임 중복확인을 해주세요.');
             return;
         }
-*/
+
         if ($('#email').val().trim() == '') {
-            alert('이메일을 입력하세요.');
-            $('#email').focus();
+			$('#messageEmail')
+										.css('color','red')
+										.text('이메일을 입력하세요');
+														
+						$('#email').focus();
             return;
         }
+		
+		if (checkEmail == 0) {
+		          alert('이메일 중복확인을 해주세요.');
+		          return;
+		      }
 
         if ($('#phone').val().trim() == '') {
-            alert('휴대폰 번호를 입력하세요.');
+			$('#messagePhone')
+										.css('color','red')
+										.text('휴대폰 번호를 입력하세요');
             $('#phone').focus();
             return;
         }
@@ -296,7 +385,7 @@ $(function () {
 
         checkNickname = 0;
 
-        $('#message_nickname').text('');
+        $('#messageNick').text('');
 
     });
 

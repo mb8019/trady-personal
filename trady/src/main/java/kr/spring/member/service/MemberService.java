@@ -7,4 +7,5 @@ public interface MemberService {
     boolean existsUserId(String userId);
     void registerMember(MemberVO memberVO);
     boolean existsNickname(String nickname);
+    boolean existsEmail(String email);
 }

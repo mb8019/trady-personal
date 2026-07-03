@@ -44,5 +44,11 @@
         FROM USERS
         WHERE NICKNAME = #{nickname}
     </select>
+    
+    <select id="countByEmail" parameterType="string" resultType="int">
+        SELECT COUNT(*)
+        FROM USERS
+        WHERE EMAIL = #{email}
+    </select>
 
 </mapper>

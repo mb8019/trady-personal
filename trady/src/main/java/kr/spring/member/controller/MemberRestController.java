@@ -66,7 +66,7 @@ public class MemberRestController {
 
        
 
-        return map;
+        return map;  
     }
     
     @PostMapping("confirmEmail")

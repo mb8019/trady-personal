@@ -31,7 +31,7 @@ public class ItemVO {
 
     // 조인 결과(조회 편의)
     private String sellerName;   // 판매자 닉네임
-    private String cateName;     // 카테고리명
+    private String cateName;     // 카테고리명 (등록 시 이름으로 받아 CATE_NUM 변환)
     private String thumbnail;    // 대표 이미지 경로
     private List<ItemImageVO> images; // 이미지 목록
 }

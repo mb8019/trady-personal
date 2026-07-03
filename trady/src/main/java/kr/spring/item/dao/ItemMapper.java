@@ -22,7 +22,7 @@ public interface ItemMapper {
     // 이미지
     int insertImage(ItemImageVO image);
     List<ItemImageVO> findImages(Long itemNum);
- 
+
     // 찜
     int insertWish(WishlistVO wish);
     int deleteWish(@Param("userNum") Long userNum, @Param("itemNum") Long itemNum);
@@ -31,4 +31,8 @@ public interface ItemMapper {
 
     // 카테고리
     List<CategoryVO> findCategories();
+
+    // 등록 보조
+    Long findUserNumById(@Param("userId") String userId);
+    Long findCateNumByName(@Param("name") String name);
 }

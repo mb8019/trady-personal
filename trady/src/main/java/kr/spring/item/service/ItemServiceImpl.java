@@ -82,4 +82,14 @@ public class ItemServiceImpl implements ItemService {
     public List<CategoryVO> categories() {
         return itemMapper.findCategories();
     }
+
+    @Override
+    public Long findUserNumById(String userId) {
+        return itemMapper.findUserNumById(userId);
+    }
+
+    @Override
+    public Long findCateNumByName(String name) {
+        return itemMapper.findCateNumByName(name);
+    }
 }

@@ -19,6 +19,10 @@ public interface ItemService {
     boolean toggleWish(Long userNum, Long itemNum);
     List<ItemVO> wishList(Long userNum);
 
-    // 카테고리 
-    List<CategoryVO> categories();  
+    // 카테고리
+    List<CategoryVO> categories();
+
+    // 등록 보조: 로그인 아이디 → USER_NUM, 카테고리명 → CATE_NUM
+    Long findUserNumById(String userId);
+    Long findCateNumByName(String name);
 }

@@ -7,6 +7,7 @@ import kr.spring.item.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import java.security.Principal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,7 +58,7 @@ public class ItemController {
         p.put("q", q); p.put("sort", sort);
         return itemService.list(p);
     }
- 
+
     @GetMapping("/api/items/{itemNum}")
     @ResponseBody
     public ItemVO apiDetail(@PathVariable Long itemNum) {
@@ -66,8 +67,29 @@ public class ItemController {
 
     @PostMapping("/api/items")
     @ResponseBody
-    public Long apiRegister(@RequestBody ItemVO item) {
-        return itemService.register(item);
+    public Map<String, Object> apiRegister(@RequestBody ItemVO item, Principal principal) {
+        Map<String, Object> res = new HashMap<>();
+        if (principal == null) {
+            res.put("ok", false);
+            res.put("msg", "로그인이 필요합니다.");
+            return res;
+        }
+        // 판매자 = 로그인 사용자 (클라이언트 값 신뢰하지 않음)
+        Long sellerNum = itemService.findUserNumById(principal.getName());
+        if (sellerNum == null) {
+            res.put("ok", false);
+            res.put("msg", "회원 정보를 찾을 수 없습니다.");
+            return res;
+        }
+        item.setSellerNum(sellerNum);
+        // 카테고리명(예: "전자기기")으로 들어오면 CATE_NUM 으로 변환
+        if (item.getCateNum() == null && item.getCateName() != null) {
+            item.setCateNum(itemService.findCateNumByName(item.getCateName()));
+        }
+        Long itemNum = itemService.register(item);
+        res.put("ok", true);
+        res.put("itemNum", itemNum);
+        return res;
     }
 
     @PutMapping("/api/items/{itemNum}")

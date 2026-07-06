@@ -22,11 +22,6 @@ public class BoardService {
         return boardMapper.findList(type);
     }
 
-    /* 내가 작성한 게시글 목록 */
-    public List<BoardVO> myPosts(Long userNum) {
-        return boardMapper.findMyPosts(userNum);
-    }
-
     @Transactional
     public BoardVO detail(Long boardNum) {
         boardMapper.increaseView(boardNum);

@@ -31,17 +31,6 @@
          ORDER BY b.CREATED_AT DESC
     </select>
 
-    <select id="findMyPosts" resultMap="boardMap">
-        SELECT b.*, u.NICKNAME AS WRITER_NAME,
-               (SELECT COUNT(*) FROM BOARD_REPLIES r
-                 WHERE r.BOARD_NUM = b.BOARD_NUM AND r.IS_DELETED = 0) AS REPLY_COUNT
-          FROM BOARDS b
-          LEFT JOIN USERS u ON b.USER_NUM = u.USER_NUM
-         WHERE b.IS_DELETED = 0
-           AND b.USER_NUM = #{userNum}
-         ORDER BY b.CREATED_AT DESC
-    </select>
-
     <select id="findByNum" parameterType="long" resultMap="boardMap">
         SELECT b.*, u.NICKNAME AS WRITER_NAME
           FROM BOARDS b LEFT JOIN USERS u ON b.USER_NUM = u.USER_NUM

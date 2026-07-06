@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Trady — 글쓰기</title>
+
+
+<!-- CSRF -->
+<meta name="_csrf" th:content="${_csrf.token}">
+
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+
+<link
+	href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+	rel="stylesheet">
+
+<link rel="stylesheet" th:href="@{/assets/css/common.css}">
+<link rel="stylesheet" th:href="@{/assets/css/header.css}">
+<link rel="stylesheet" th:href="@{/assets/css/footer.css}">
+<link rel="stylesheet" th:href="@{/assets/css/board.css}">
+
+</head>
+
+<body>
+
+	<div class="page">
+		<!-- 공통 헤더 -->
+		<div th:replace="~{fragments/header :: siteHeader('community')}"></div>
+		<main class="board-write-main">
+			<div class="board-write-container">
+				<a class="back-link" th:href="@{/board-free-list.html}"> ←
+					자유게시판으로 </a>
+				<header class="board-write-header">
+					<h1>게시글 작성</h1>
+					<p>자유롭게 이야기를 작성해보세요.</p>
+				</header>
+				<form class="board-write-form" id="boardWriteForm">
+					<input type="hidden" id="boardType" name="type" value="FREE">
+					<div class="board-write-field">
+						<label for="boardTitle"> 제목 </label> <input type="text"
+							id="boardTitle" name="title" placeholder="제목을 입력해주세요"
+							maxlength="100" required>
+					</div>
+					<div class="board-write-field">
+						<label for="boardContent"> 내용 </label>
+						<textarea id="boardContent" name="content"
+							placeholder="내용을 입력해주세요" required></textarea>
+					</div>
+					<div class="board-write-buttons">
+						<a class="btn board-write-cancel"
+							th:href="@{/board-free-list.html}"> 취소 </a>
+						<button type="submit" class="btn btn-maroon">등록</button>
+					</div>
+				</form>
+			</div>
+		</main>
+
+
+		<!-- 공통 푸터 -->
+		<div th:replace="~{fragments/footer :: siteFooter}"></div>
+
+	</div>
+
+	<script th:src="@{/assets/js/regions.js}"></script>
+	<script th:src="@{/assets/js/common.js}"></script>
+	<script th:src="@{/assets/js/board-write.js}"></script>
+
+
+</body>
+
+</html>

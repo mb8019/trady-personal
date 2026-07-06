@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.spring.adminMember.dao.AdminMemberMapper">
+
+    <select id="selectMemberList" parameterType="kr.spring.adminMember.vo.AdminMemberSearchVO" resultType="kr.spring.adminMember.vo.AdminMemberVO">
+        SELECT 
+            user_num, user_id, user_name, nickname, email, phone, role, 
+            photo, address1, address2, region, status, created_at, point
+        FROM USERS
+        <where>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            
+            <if test="keyword != null and keyword != ''">
+                <choose>
+                    <when test="searchType == 'id'">
+                        AND user_id LIKE '%' || #{keyword} || '%'
+                    </when>
+                    <when test="searchType == 'name'">
+                        AND user_name LIKE '%' || #{keyword} || '%'
+                    </when>
+                    <when test="searchType == 'nickname'">
+                        AND nickname LIKE '%' || #{keyword} || '%'
+                    </when>
+                </choose>
+            </if>
+        </where>
+        ORDER BY created_at DESC
+    </select>
+
+</mapper>

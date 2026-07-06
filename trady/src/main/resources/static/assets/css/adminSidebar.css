@@ -1,103 +1,100 @@
-/* ==========================================
-   [1] 사이드바 전체 뼈대 (Flex 컨테이너)
-   ========================================== */
+/* [1] 레이아웃 및 전체 설정 */
+body { 
+    margin: 0; 
+    padding: 0; 
+    font-family: 'Segoe UI', sans-serif; 
+    background-color: #f7f9fa; 
+}
+
+.wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.content {
+    flex: 1;
+    padding: 40px;
+}
+
+.content-header h1 {
+    font-size: 24px;
+    font-weight: bold;
+    color: #222;
+    margin-top: 0;
+    margin-bottom: 30px;
+}
+
+/* [2] 사이드바 뼈대 */
 .admin-sidebar {
-	width: 250px;
-	min-height: 100vh; /* 화면의 세로 길이(100vh)를 무조건 꽉 채우도록 설정 */
-	background-color: #1a202c;
-	color: #a0aec0;
-	
-	/* 💡 사이드바 전체를 세로 방향(column)으로 요소를 배치하는 Flexbox로 만듦 */
-	display: flex;
-	flex-direction: column;
-	flex-shrink: 0; /* 브라우저 창이 좁아져도 사이드바 넓이는 안 찌그러지게 고정! */
+    width: 250px;
+    min-height: 100vh;
+    background-color: #1a202c;
+    color: #a0aec0;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
 }
 
-/* ==========================================
-   [2] 상단 로고 영역
-   ========================================== */
 .brand-link {
-	display: block;
-	padding: 25px 20px;
-	font-size: 1.5rem;
-	color: #fff;
-	text-decoration: none;
-	font-weight: bold;
-	border-bottom: 1px solid #2d3748; /* 로고와 메뉴 사이 구분선 */
-	text-align: center;
+    display: block;
+    padding: 25px 20px;
+    font-size: 1.5rem;
+    color: #fff;
+    text-decoration: none;
+    font-weight: bold;
+    border-bottom: 1px solid #2d3748;
+    text-align: center;
 }
+.brand-link span { color: #e53e3e; }
 
-.brand-link span {
-	color: #e53e3e; /* 'Trady' 글자에만 들어가는 포인트 컬러 */
-}
-
-/* ==========================================
-   [3] 네비게이션 및 메뉴 리스트 영역
-   ========================================== */
 .sidebar-nav {
-	padding-top: 10px;
-	flex: 1; /* 💡 로고가 차지하고 남은 아래쪽 세로 공간을 모조리 흡수(팽창)함 */
-	display: flex;
-	flex-direction: column;
+    padding-top: 10px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.sidebar-nav .menu-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
 }
 
-.sidebar-nav ul {
-	list-style: none; /* 기본 점(bullet) 모양 제거 */
-	padding: 0;
-	margin: 0;
-	
-	/* 💡 여기가 핵심 마법 1단계! */
-	/* ul 자체를 꽉 차는 Flexbox로 만들어서, 안쪽의 li들을 자유자재로 조종할 준비를 함 */
-	flex: 1; 
-	display: flex;
-	flex-direction: column;
+.sidebar-nav a, .logout-btn {
+    display: flex;
+    align-items: center;
+    padding: 15px 20px;
+    color: #cbd5e0;
+    text-decoration: none;
+    transition: background-color 0.2s, color 0.2s;
+    width: 100%;
+}
+.sidebar-nav a i, .logout-btn i {
+    width: 30px;
+    font-size: 1.1rem;
 }
 
-.sidebar-nav li {
-	margin-bottom: 2px;
+.sidebar-nav a:hover, .logout-btn:hover {
+    background-color: #2d3748;
+    color: #fff;
 }
-
-.sidebar-nav a {
-	display: flex;
-	align-items: center; /* 아이콘과 텍스트의 세로 중앙 정렬 */
-	padding: 15px 20px;
-	color: #cbd5e0;
-	text-decoration: none;
-	
-	/* 💡 마우스 올렸을 때(Hover) 색상이 0.2초 동안 부드럽게 변하도록 애니메이션 처리 */
-	transition: background-color 0.2s, color 0.2s;
-}
-
-.sidebar-nav a i {
-	width: 30px;
-	font-size: 1.1rem;
-}
-
-/* ==========================================
-   [4] 마우스 오버(Hover) 및 현재 위치(Active) 효과
-   ========================================== */
-.sidebar-nav a:hover {
-	background-color: #2d3748; /* 마우스 올렸을 때 배경이 살짝 밝아짐 */
-	color: #fff;
-}
-
-/* 💡 현재 보고 있는 페이지 메뉴에 불이 들어오는 효과 (HTML의 th:classappend와 연동) */
 .sidebar-nav a.active {
-	background-color: #7c2d3c;
-	color: #fff;
-	border-radius: 4px;
-	margin: 0 10px; /* 좌우 살짝 여백을 줘서 둥근 네모 박스가 꽉 차지 않고 예쁘게 보이게 함 */
+    background-color: #7c2d3c;
+    color: #fff;
+    border-radius: 4px;
+    margin: 0 10px;
 }
 
-/* ==========================================
-   [5] 로그아웃 버튼 (바닥 강제 고정)
-   ========================================== */
+/* [3] 로그아웃 버튼 */
 .logout-btn {
-	/* 💡 여기가 핵심 마법 2단계! */
-	/* auto가 위쪽(top) 여백을 허용할 수 있는 최대치까지 쫙 밀어내서, 이 버튼을 바닥으로 처박아버림! */
-	margin-top: auto !important; 
-	
-	border-top: 1px solid #2d3748; /* 위에 있는 다른 메뉴들과 구분하는 선 */
-	padding-top: 10px !important;
-	margin-bottom: 20px; /* 맨 아래 바닥과 너무 딱 붙지 않게 20px 띄워줌 */
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-top: 1px solid #2d3748;
+    margin-top: auto !important;
+    text-align: left;
+    margin-bottom: 20px;
+    font-size: 1rem;
 }

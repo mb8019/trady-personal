@@ -1,9 +1,9 @@
-/* adminMain.css */
+/* Layout */
 body { 
     margin: 0; 
     padding: 0; 
     font-family: 'Segoe UI', sans-serif; 
-    background-color: #f7f9fa; /* 전체 배경색 (사진처럼 밝은 톤) */
+    background-color: #f7f9fa; 
 }
 
 .wrapper {
@@ -16,7 +16,6 @@ body {
     padding: 40px;
 }
 
-/* 제목 부분 */
 .content-header h1 {
     font-size: 24px;
     font-weight: bold;
@@ -25,14 +24,12 @@ body {
     margin-bottom: 30px;
 }
 
-/* 💡 핵심: 3단 그리드 레이아웃 */
 .dashboard-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr); /* 1:1:1 비율로 3칸 분할 */
+    grid-template-columns: repeat(3, 1fr);
     gap: 20px;
 }
 
-/* 각 컬럼 타이틀 */
 .col-title {
     font-size: 15px;
     font-weight: 600;
@@ -40,7 +37,6 @@ body {
     margin-bottom: 15px;
 }
 
-/* 하얀색 카드 박스 */
 .card-box {
     background: #fff;
     border: 1px solid #eaeaea;
@@ -52,18 +48,16 @@ body {
     box-sizing: border-box;
 }
 
-/* 항목 레이아웃 공통 */
+/* Stat Components */
 .stat-item {
     display: flex;
     align-items: center;
 }
 
-/* 아이콘 왼쪽, 텍스트 오른쪽 정렬 (1열 용) */
 .flex-start {
     justify-content: flex-start;
 }
 
-/* 아이콘+라벨 왼쪽, 숫자 오른쪽 끝 정렬 (2, 3열 용) */
 .flex-between {
     justify-content: space-between;
 }
@@ -73,14 +67,12 @@ body {
     align-items: center;
 }
 
-/* 텍스트 묶음 (1열) */
 .stat-text-group {
     display: flex;
     flex-direction: column;
     justify-content: center;
 }
 
-/* 통계 라벨 텍스트 */
 .stat-label {
     font-size: 14px;
     color: #555;
@@ -89,21 +81,19 @@ body {
 .mb-15 { margin-bottom: 15px; }
 .pb-0 { padding-bottom: 0; }
 
-/* 💡 사진의 둥근 아이콘 배경 처리 */
 .icon-circle {
     width: 45px;
     height: 45px;
-    background-color: #fdf3f4; /* 아주 옅은 핑크/회색 배경 */
+    background-color: #fdf3f4;
     border-radius: 50%;
     display: flex;
     justify-content: center;
     align-items: center;
-    color: #901e2e; /* 짙은 마룬색(버건디) 아이콘 */
+    color: #901e2e;
     font-size: 18px;
     margin-right: 15px;
 }
 
-/* 숫자 폰트 크기 및 색상 */
 .stat-value {
     font-size: 16px;
     color: #333;
@@ -112,20 +102,20 @@ body {
 
 .point-num {
     font-size: 24px;
-    color: #901e2e; /* 사진과 동일한 빨간색 포인트 컬러 */
+    color: #901e2e;
     margin-right: 2px;
 }
 
-/* 구분선 */
 .divider {
     border: none;
     border-top: 1px solid #f0f0f0;
     margin: 25px 0;
     width: 100%;
 }
+
 .mt-auto { margin-top: auto; }
 
-/* 2열 하단: 회원 상태별 비율 영역 */
+/* Ratio Section */
 .ratio-grid {
     display: flex;
     justify-content: space-between;

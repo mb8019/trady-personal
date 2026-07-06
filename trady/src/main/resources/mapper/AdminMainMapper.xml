@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.spring.adminMain.dao.AdminMainMapper">
+
+    <select id="countPendingInquiry" resultType="int">
+        SELECT COUNT(*) FROM INQUIRIES WHERE STATUS = 0
+    </select>
+
+    <select id="countPendingReport" resultType="int">
+        SELECT COUNT(*) FROM REPORTS WHERE STATUS = 0
+    </select>
+
+    <select id="countTodayNewMembers" resultType="int">
+        SELECT COUNT(*) FROM USERS WHERE ROLE = 'ROLE_USER' AND TRUNC(CREATED_AT) = TRUNC(SYSDATE)
+    </select>
+
+    <select id="countTotalMembers" resultType="int">
+        SELECT COUNT(*) FROM USERS WHERE ROLE = 'ROLE_USER'
+    </select>
+
+    <select id="countNormalMembers" resultType="int">
+        SELECT COUNT(*) FROM USERS WHERE ROLE = 'ROLE_USER' AND STATUS = 1
+    </select>
+
+    <select id="countSuspendedMembers" resultType="int">
+        SELECT COUNT(*) FROM USERS WHERE ROLE = 'ROLE_USER' AND STATUS = 2
+    </select>
+
+    <select id="countWithdrawnMembers" resultType="int">
+        SELECT COUNT(*) FROM USERS WHERE ROLE = 'ROLE_USER' AND STATUS = 9
+    </select>
+
+    <select id="countTodayNewProducts" resultType="int">
+        SELECT COUNT(*) FROM ITEMS WHERE TRUNC(CREATED_AT) = TRUNC(SYSDATE)
+    </select>
+
+    <select id="getCategoryStats" resultType="map">
+        <![CDATA[
+        SELECT * FROM (
+            SELECT c.NAME, COUNT(i.CATE_NUM) AS CNT 
+            FROM CATEGORIES c 
+            LEFT JOIN ITEMS i ON c.CATE_NUM = i.CATE_NUM 
+            GROUP BY c.NAME 
+            ORDER BY CNT DESC
+        ) WHERE ROWNUM <= 5
+        ]]>
+    </select>
+
+</mapper>

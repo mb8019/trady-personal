@@ -1,38 +1,51 @@
 <div th:fragment="adminSidebar(activeMenu)" class="admin-sidebar">
-	<a href="/adminMain" class="brand-link"><span>Trady</span> Admin</a>
+    <a href="/adminMain" class="brand-link"><span>Trady</span> Admin</a>
 
-	<nav class="sidebar-nav">
-		
-		<ul class="menu-list">
-			<li><a href="/adminMain"
-				th:classappend="${activeMenu == 'dashboard'} ? 'active'"> <i
-					class="fa-solid fa-border-all"></i> <span>통합 대시보드</span></a></li>
-			<li><a href="/admin/member"
-				th:classappend="${activeMenu == 'member'} ? 'active'"> <i
-					class="fa-solid fa-user"></i> <span>회원 관리</span>
-			</a></li>
-			<li><a href="#"
-				th:classappend="${activeMenu == 'product'} ? 'active'"> <i
-					class="fa-solid fa-cube"></i> <span>상품 관리</span></a></li>
-			<li><a href="#"
-				th:classappend="${activeMenu == 'board'} ? 'active'"> <i
-					class="fa-solid fa-file-lines"></i> <span>게시글 관리</span></a></li>
-			<li><a href="#"
-				th:classappend="${activeMenu == 'report'} ? 'active'"> <i
-					class="fa-solid fa-triangle-exclamation"></i> <span>신고/제재 관리</span></a></li>
-			<li><a href="#"
-				th:classappend="${activeMenu == 'category'} ? 'active'"> <i
-					class="fa-solid fa-layer-group"></i> <span>카테고리 관리</span></a></li>
-			<li><a href="#"
-				th:classappend="${activeMenu == 'cs'} ? 'active'"> <i
-					class="fa-solid fa-headset"></i> <span>고객 센터</span></a></li>
-		</ul>
+    <nav class="sidebar-nav">
+        <ul class="menu-list">
+            <li><a href="/adminMain"
+                   th:classappend="${activeMenu == 'dashboard'} ? 'active'"
+                   th:attr="aria-current=${activeMenu == 'dashboard' ? 'page' : null}">
+                   <i class="fa-solid fa-border-all"></i> <span>통합 대시보드</span></a></li>
+            
+            <li><a href="/admin/member"
+                   th:classappend="${activeMenu == 'member'} ? 'active'"
+                   th:attr="aria-current=${activeMenu == 'member' ? 'page' : null}">
+                   <i class="fa-solid fa-user"></i> <span>회원 관리</span></a></li>
+            
+            <li><a href="#"
+                   th:classappend="${activeMenu == 'product'} ? 'active'"
+                   th:attr="aria-current=${activeMenu == 'product' ? 'page' : null}">
+                   <i class="fa-solid fa-cube"></i> <span>상품 관리</span></a></li>
+            
+            <li><a href="#"
+                   th:classappend="${activeMenu == 'board'} ? 'active'"
+                   th:attr="aria-current=${activeMenu == 'board' ? 'page' : null}">
+                   <i class="fa-solid fa-file-lines"></i> <span>게시글 관리</span></a></li>
+            
+            <li><a href="#"
+                   th:classappend="${activeMenu == 'report'} ? 'active'"
+                   th:attr="aria-current=${activeMenu == 'report' ? 'page' : null}">
+                   <i class="fa-solid fa-triangle-exclamation"></i> <span>신고/제재 관리</span></a></li>
+            
+            <li><a href="#"
+                   th:classappend="${activeMenu == 'category'} ? 'active'"
+                   th:attr="aria-current=${activeMenu == 'category' ? 'page' : null}">
+                   <i class="fa-solid fa-layer-group"></i> <span>카테고리 관리</span></a></li>
+            
+            <li><a href="#"
+                   th:classappend="${activeMenu == 'cs'} ? 'active'"
+                   th:attr="aria-current=${activeMenu == 'cs' ? 'page' : null}">
+                   <i class="fa-solid fa-headset"></i> <span>고객 센터</span></a></li>
+        </ul>
 
-		<div class="sidebar-footer">
-			<a href="/logout" class="logout-btn"> 
-				<i class="fa-solid fa-right-from-bracket"></i> <span>로그아웃</span>
-			</a>
-		</div>
-
-	</nav>
+        <div class="sidebar-footer">
+            <form th:action="@{/logout}" method="post" style="display: contents;">
+                <button type="submit" class="logout-btn">
+                    <i class="fa-solid fa-right-from-bracket"></i> <span>로그아웃</span>
+                </button>
+            </form>
+        </div>
+    </nav>
 </div>
+문제 없는지 검토좀

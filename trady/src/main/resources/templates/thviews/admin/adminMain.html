@@ -13,8 +13,6 @@
 
 <script th:inline="javascript">
 	/*<![CDATA[*/
-	// 컨트롤러가 넘겨준 List<Map> 형태의 categoryStats 데이터를 JS가 인식할 수 있는 JSON 배열 형식으로 자동 변환해줌.
-	// window 객체에 담아서, 나중에 defer로 실행되는 adminMain.js 파일이 이 변수를 꺼내 씀!
 	window.serverCategoryStats = /*[[${categoryStats}]]*/ []; 
 	/*]]>*/
 </script>
@@ -152,5 +150,5 @@
 		</div>
 	</div>
 
-	</body>
+</body>
 </html>

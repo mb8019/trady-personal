@@ -47,7 +47,7 @@ spring:
 
 mybatis: #mybatis 설정
   type-aliases-package: kr.spring.**.vo 
-  mapper-locations: classpath:kr/spring/**/dao/*.xml 
+  mapper-locations: classpath:mapper/*.xml 
   
 logging: #로그 지정
   level:

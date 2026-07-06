@@ -7,7 +7,6 @@
         <id property="boardNum" column="BOARD_NUM"/>
         <result property="userNum" column="USER_NUM"/>
         <result property="type" column="TYPE"/>
-        <result property="category" column="CATEGORY"/>
         <result property="title" column="TITLE"/>
         <result property="photo" column="PHOTO"/>
         <result property="content" column="CONTENT"/>
@@ -41,9 +40,9 @@
         <selectKey keyProperty="boardNum" resultType="long" order="BEFORE">
             SELECT SEQ_BOARDS.NEXTVAL FROM DUAL
         </selectKey>
-        INSERT INTO BOARDS (BOARD_NUM, USER_NUM, TYPE, CATEGORY, TITLE, PHOTO, CONTENT,
+        INSERT INTO BOARDS (BOARD_NUM, USER_NUM, TYPE, TITLE, PHOTO, CONTENT,
                             VIEW_COUNT, CREATED_AT, IS_DELETED)
-        VALUES (#{boardNum}, #{userNum}, #{type}, #{category}, #{title}, #{photo}, #{content},
+        VALUES (#{boardNum}, #{userNum}, #{type}, #{title}, #{photo}, #{content},
                 0, SYSDATE, 0)
     </insert>
 

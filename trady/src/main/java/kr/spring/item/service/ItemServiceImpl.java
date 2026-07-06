@@ -77,7 +77,7 @@ public class ItemServiceImpl implements ItemService {
     public List<ItemVO> wishList(Long userNum) {
         return itemMapper.findWishItems(userNum);
     }
-
+  
     @Override
     public List<CategoryVO> categories() {
         return itemMapper.findCategories();

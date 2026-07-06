@@ -18,7 +18,7 @@ public interface ItemMapper {
     int updateStatus(@Param("itemNum") Long itemNum, @Param("status") int status);
     int increaseView(Long itemNum);
     int softDelete(Long itemNum);
-
+  
     // 이미지
     int insertImage(ItemImageVO image);
     List<ItemImageVO> findImages(Long itemNum);

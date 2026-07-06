@@ -9,7 +9,7 @@ import lombok.Data;
 /**
  * 상품 이미지 (ITEM_IMAGE)
  * IS_THUMB: Y/N (대표 이미지 여부)
- */
+ */  
 @Data
 public class ItemImageVO {
     private Long imageNum;   // IMAGE_NUM (PK)

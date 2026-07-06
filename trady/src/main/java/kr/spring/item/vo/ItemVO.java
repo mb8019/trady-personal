@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 상품 (ITEMS)
  * STATUS: 1 판매중 / 2 예약중 / 3 거래완료
- */
+ */  
 @Data
 public class ItemVO {
     private Long itemNum;        // ITEM_NUM (PK)

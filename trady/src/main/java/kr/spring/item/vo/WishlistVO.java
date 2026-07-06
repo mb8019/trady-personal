@@ -15,3 +15,4 @@ public class WishlistVO {
     private Long userNum;  // USER_NUM (FK USERS)
     private Long itemNum;  // ITEM_NUM (FK ITEMS)
 }
+  

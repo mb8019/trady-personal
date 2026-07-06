@@ -18,7 +18,7 @@ public interface ItemService {
     // 찜
     boolean toggleWish(Long userNum, Long itemNum);
     List<ItemVO> wishList(Long userNum);
-
+  
     // 카테고리
     List<CategoryVO> categories();
 

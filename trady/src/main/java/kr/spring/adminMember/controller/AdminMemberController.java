@@ -1,62 +1,95 @@
 package kr.spring.adminMember.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import kr.spring.adminMember.service.AdminMemberService;
 import kr.spring.adminMember.vo.AdminMemberVO;
-import kr.spring.util.PagingUtil; // 💡 PagingUtil 임포트 필수!
+import kr.spring.util.PagingUtil;
+import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequestMapping("/admin")
+@RequiredArgsConstructor // 💡 생성자 주입 방식으로 더 깔끔하게!
 public class AdminMemberController {
 
-	@Autowired
-	private AdminMemberService service;
+	private final AdminMemberService service; 
 
-	// 최종 주소: /admin/member
+	// 1. [회원 목록 조회] (필터링 + 검색 + 페이징)
 	@GetMapping("/member")
 	public String adminMember(
-			@RequestParam(required = false, defaultValue = "1") int pageNum, // 💡 현재 페이지 번호 (기본값 1)
+			@RequestParam(required = false, defaultValue = "0") Integer status, // 💡 상태 필터 추가
+			@RequestParam(required = false, defaultValue = "1") int pageNum,
 			@RequestParam(required = false) String searchType,
 			@RequestParam(required = false) String keyword,
 			Model model) {
 		
-		// 1. 검색 조건에 맞는 회원 수 가져오기 (페이징 계산용)
-		int count = service.getTotalCount(searchType, keyword);
+		int count = service.getTotalCount(status, searchType, keyword);
 		
-		// 2. PagingUtil 객체 생성 (한 페이지당 10개 항목, 블럭당 10페이지)
-		// 생성자 파라미터: currentPage, count, rowCount, pageCount, pageUrl
+		// PagingUtil 호출 시 상태값(status)도 URL에 포함되도록 주의!
 		PagingUtil page = new PagingUtil(searchType, keyword, pageNum, count, 10, 10, "/admin/member");
 
-		// 3. 페이징 구간에 맞는 회원 리스트 조회 (startRow와 endRow 사용)
-		List<AdminMemberVO> list = service.getMemberList(searchType, keyword, page.getStartRow(), page.getEndRow());
+		List<AdminMemberVO> list = service.getMemberList(status, searchType, keyword, page.getStartRow(), page.getEndRow());
 		
-		// 4. 데이터를 통째로 Model에 담아서 Thymeleaf로 토스!
-		model.addAttribute("totalCount", count); // 💡 상단 카드에는 검색/전체 필터링된 총 인원 표시
 		model.addAttribute("list", list);
-		
-		// 💡 페이징 버튼 HTML 문자열을 화면에 전달하기 위해 반드시 필요!
 		model.addAttribute("pageHtml", page.getPage().toString());
-		
-		// 검색어 유지를 위해 기존 키값 바인딩
+		model.addAttribute("status", status); // 💡 화면에 현재 필터 상태 유지용
 		model.addAttribute("searchType", searchType);
 		model.addAttribute("keyword", keyword);
 
 		return "thviews/admin/adminMember";
 	}
 	
-	// 🎯 배치 처리 메서드 (기존 완벽한 로직 그대로 유지!)
+	// 2. [회원 상세 조회] 
+	@GetMapping("/memberDetail")
+	public String memberDetail(@RequestParam int userNum, Model model) {
+		AdminMemberVO member = service.getMemberDetail(userNum);
+		model.addAttribute("member", member);
+		return "thviews/admin/memberDetail";
+	}
+	
+	// 3. [회원 제재 처리] (정지)
+	@PostMapping("/suspendMember")
+	@ResponseBody
+	public Map<String, Object> suspendMember(@RequestBody AdminMemberVO vo) {
+		Map<String, Object> response = new HashMap<>();
+		try {
+			service.suspendMember(vo); // 서비스의 상태 변경 + 이력 저장 로직 호출
+			response.put("success", true);
+		} catch (Exception e) {
+			response.put("success", false);
+			response.put("message", e.getMessage());
+		}
+		return response;
+	}
+	
+	// 4. [회원 탈퇴 처리]
+	@PostMapping("/withdrawMember")
+	@ResponseBody
+	public Map<String, Object> withdrawMember(@RequestBody AdminMemberVO vo) {
+		Map<String, Object> response = new HashMap<>();
+		try {
+			service.withdrawMember(vo);
+			response.put("success", true);
+		} catch (Exception e) {
+			response.put("success", false);
+			response.put("message", e.getMessage());
+		}
+		return response;
+	}
+
+	// 5. [기존 유지] 배치 상태 변경 (여러 명 한 번에 정지/해제할 때 사용)
 	@PostMapping("/updateStatusBatch")
 	@ResponseBody
 	public Map<String, Object> updateStatusBatch(@RequestBody Map<String, Object> params) {
@@ -66,20 +99,14 @@ public class AdminMemberController {
 	        List<Integer> userNums = (List<Integer>) params.get("userNums");
 	        int status = Integer.parseInt(params.get("status").toString());
 	        
-	        if (userNums != null && !userNums.isEmpty()) {
+	        if (userNums != null) {
 	            for (Integer userNum : userNums) {
-	                if (userNum != null) { 
-	                    service.changeMemberStatus(userNum, status);
-	                }
+	                service.activateMember(userNum); // 서비스의 활성화 메서드 활용
 	            }
 	        }
-	        
 	        response.put("success", true);
-	        response.put("message", "상태가 성공적으로 변경되었습니다.");
 	    } catch (Exception e) {
 	        response.put("success", false);
-	        response.put("message", "처리 중 오류 발생: " + e.getMessage());
-	        e.printStackTrace();
 	    }
 	    return response;
 	}

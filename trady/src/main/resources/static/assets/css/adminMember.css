@@ -1,14 +1,12 @@
 @charset "UTF-8";
 
 /* ---------------- 회원관리 전용 CSS ---------------- */
-/* ---------------- 회원관리 전용 CSS ---------------- */
 body {
 	background-color: #f8f9fa;
 	margin: 0;
 	font-family: 'Noto Sans KR', sans-serif;
 }
 
-/* 👇 이 부분(wrapper와 content)을 이렇게 수정해 봐! 👇 */
 .wrapper {
 	display: flex;
 	min-height: 100vh;
@@ -16,12 +14,11 @@ body {
 }
 
 .content {
-	flex: 1; /* 사이드바를 제외한 나머지 우측 공간을 꽉 채우라는 마법의 명령어 */
+	flex: 1; /* 사이드바를 제외한 나머지 우측 공간을 꽉 채움 */
 	padding: 40px;
 	width: 100%;
-	box-sizing: border-box; /* 패딩 때문에 영역이 삐져나가는 걸 막아줌 */
+	box-sizing: border-box;
 }
-/* 👆 -------------------------------------------- 👆 */
 
 /* 상단 헤더 & 브레드크럼 */
 .header-area {
@@ -104,6 +101,7 @@ body {
 	gap: 10px;
 }
 
+/* 💡 검색 박스 개선: 셀렉트박스 2개도 자연스럽게 배치됨 */
 .search-box {
 	display: flex;
 	background: #fff;
@@ -116,8 +114,9 @@ body {
 	border: none;
 	padding: 10px;
 	background: #f9f9f9;
-	border-right: 1px solid #ddd;
+	border-right: 1px solid #ddd; /* 드롭다운끼리 구분선 */
 	outline: none;
+	cursor: pointer;
 }
 
 .search-box input {
@@ -135,6 +134,7 @@ body {
 	color: #666;
 }
 
+/* 💡 버튼 그룹 스타일 */
 .button-group {
 	display: flex;
 	gap: 10px;
@@ -147,15 +147,14 @@ body {
 	font-weight: bold;
 	cursor: pointer;
 	color: #fff;
+	transition: opacity 0.2s;
 }
 
-.btn-secondary {
-	background-color: #6c757d;
-}
+.btn:hover { opacity: 0.9; }
 
-.btn-danger {
-	background-color: #800020;
-} /* 버건디 */
+.btn-success { background-color: #28a745; }
+.btn-secondary { background-color: #7a7a7a; }
+.btn-danger { background-color: #800020; } /* 버건디 */
 
 /* 테이블 스타일 */
 .table-container {
@@ -184,9 +183,7 @@ th, td {
 	border-bottom: 1px solid #eee;
 }
 
-tbody tr:hover {
-	background-color: #fafafa;
-}
+tbody tr:hover { background-color: #fafafa; }
 
 /* 상태 뱃지 */
 .badge {
@@ -196,23 +193,9 @@ tbody tr:hover {
 	font-weight: bold;
 }
 
-.badge-normal {
-	background-color: #e6f8ec;
-	color: #28a745;
-	border: 1px solid #c3e6cb;
-}
-
-.badge-suspended {
-	background-color: #fff3cd;
-	color: #ff8c00;
-	border: 1px solid #ffeeba;
-}
-
-.badge-withdrawn {
-	background-color: #e2e3e5;
-	color: #6c757d;
-	border: 1px solid #d6d8db;
-}
+.badge-normal { background-color: #e6f8ec; color: #28a745; border: 1px solid #c3e6cb; }
+.badge-suspended { background-color: #fff3cd; color: #ff8c00; border: 1px solid #ffeeba; }
+.badge-withdrawn { background-color: #e2e3e5; color: #6c757d; border: 1px solid #d6d8db; }
 
 /* 관리 버튼 */
 .btn-detail {
@@ -225,9 +208,7 @@ tbody tr:hover {
 	color: #333;
 }
 
-.btn-detail:hover {
-	background-color: #f1f1f1;
-}
+.btn-detail:hover { background-color: #f1f1f1; }
 
 .more-btn {
 	color: #888;
@@ -236,29 +217,17 @@ tbody tr:hover {
 	cursor: pointer;
 	margin-left: 10px;
 }
-/* ---------------- 추가된 기능 CSS ---------------- */
 
-/* 1. 새로운 버튼 색상 추가 (정상 복구, 정지 회색) */
-.btn-success {
-	background-color: #28a745;
-}
-
-.btn-secondary {
-	background-color: #7a7a7a; /* 화면 정의서와 동일한 짙은 회색 */
-}
-
-/* 2. 검색 초기화 버튼 */
+/* 검색 초기화 버튼 */
 .search-box .btn-reset {
 	background-color: #f8f9fa;
 	border-left: 1px solid #ddd;
 	color: #6c757d;
 }
 
-.search-box .btn-reset:hover {
-	background-color: #e2e3e5;
-}
+.search-box .btn-reset:hover { background-color: #e2e3e5; }
 
-/* 3. 페이징 버튼 스타일 (Figma 디자인 일치) */
+/* 페이징 버튼 스타일 */
 .pagination-container {
 	text-align: center;
 	margin-top: 30px;
@@ -278,10 +247,8 @@ tbody tr:hover {
 	transition: all 0.2s;
 }
 
-.pagination-container a:hover {
-	background-color: #f1f1f1;
-}
-/* 자바(PagingUtil)에서 넘어온 빨간색 글씨를 버건디색 배경으로 강제 덮어쓰기 */
+.pagination-container a:hover { background-color: #f1f1f1; }
+
 .pagination-container b span {
 	background-color: #800020 !important;
 	color: #fff !important;

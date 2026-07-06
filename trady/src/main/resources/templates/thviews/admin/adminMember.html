@@ -50,13 +50,20 @@
 					</div>
 
 					<form action="/admin/member" method="get" class="search-box">
+						<select name="status">
+							<option value="0" th:selected="${status == 0}">전체 상태</option>
+							<option value="1" th:selected="${status == 1}">정상</option>
+							<option value="2" th:selected="${status == 2}">정지</option>
+							<option value="9" th:selected="${status == 9}">탈퇴</option>
+						</select> 
+						
 						<select name="searchType">
-							<option value="nickname"
-								th:selected="${searchType == 'nickname'}">회원 닉네임</option>
+							<option value="nickname" th:selected="${searchType == 'nickname'}">회원 닉네임</option>
 							<option value="id" th:selected="${searchType == 'id'}">아이디</option>
 							<option value="email" th:selected="${searchType == 'email'}">이메일</option>
-						</select> <input type="text" name="keyword" th:value="${keyword}"
-							placeholder="검색어를 입력하세요">
+						</select> 
+						<input type="text" name="keyword" th:value="${keyword}" placeholder="검색어를 입력하세요">
+						
 						<button type="submit">
 							<i class="fa-solid fa-magnifying-glass"></i>
 						</button>
@@ -77,7 +84,6 @@
 							<th>닉네임</th>
 							<th>이메일</th>
 							<th>가입일</th>
-							<th>최근 로그인</th>
 							<th>포인트</th>
 							<th>상태</th>
 							<th>관리</th>
@@ -85,28 +91,23 @@
 					</thead>
 					<tbody>
 						<tr th:if="${not #lists.isEmpty(list)}" th:each="member : ${list}">
-							<td><input type="checkbox" class="member-checkbox"
-								th:value="${member.userNum}"></td>
+							<td><input type="checkbox" class="member-checkbox" th:value="${member.userNum}"></td>
 							<td th:text="${member.userNum}">0</td>
 							<td th:text="${member.nickname}">nickname</td>
 							<td th:text="${member.email}">email@example.com</td>
 							<td th:text="${member.createdAt}">2026-07-02</td>
-							<td>-</td>
 							<td th:text="${member.point} + 'P'">0P</td>
-							<td th:switch="${member.status}"><span th:case="1"
-								class="badge badge-normal">정상</span> <span th:case="2"
-								class="badge badge-suspended">정지</span> <span th:case="9"
-								class="badge badge-withdrawn">탈퇴</span></td>
+							<td th:switch="${member.status}">
+								<span th:case="1" class="badge badge-normal">정상</span> 
+								<span th:case="2" class="badge badge-suspended">정지</span> 
+								<span th:case="9" class="badge badge-withdrawn">탈퇴</span>
+							</td>
 							<td>
-								<button class="btn-detail">상세보기</button>
-								<button class="more-btn">
-									<i class="fa-solid fa-ellipsis-vertical"></i>
-								</button>
+								<button class="btn-detail" th:onclick="|location.href='/admin/memberDetail?userNum=${member.userNum}'|">상세보기</button>
 							</td>
 						</tr>
 						<tr th:unless="${not #lists.isEmpty(list)}">
-							<td colspan="9" style="text-align: center; padding: 20px;">조회된
-								회원이 없습니다.</td>
+							<td colspan="8" style="text-align: center; padding: 20px;">조회된 회원이 없습니다.</td>
 						</tr>
 					</tbody>
 				</table>

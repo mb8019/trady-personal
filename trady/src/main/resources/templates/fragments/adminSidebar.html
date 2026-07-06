@@ -2,33 +2,37 @@
 	<a href="/adminMain" class="brand-link"><span>Trady</span> Admin</a>
 
 	<nav class="sidebar-nav">
-		<ul>
+		
+		<ul class="menu-list">
 			<li><a href="/adminMain"
-				th:classappend="${activeMenu == 'dashboard'} ? 'active' : ''"> <i
+				th:classappend="${activeMenu == 'dashboard'} ? 'active'"> <i
 					class="fa-solid fa-border-all"></i> <span>통합 대시보드</span></a></li>
 			<li><a href="/admin/member"
-				th:classappend="${activeMenu == 'member'} ? 'active' : ''"> <i
+				th:classappend="${activeMenu == 'member'} ? 'active'"> <i
 					class="fa-solid fa-user"></i> <span>회원 관리</span>
 			</a></li>
 			<li><a href="#"
-				th:classappend="${activeMenu == 'product'} ? 'active' : ''"> <i
+				th:classappend="${activeMenu == 'product'} ? 'active'"> <i
 					class="fa-solid fa-cube"></i> <span>상품 관리</span></a></li>
 			<li><a href="#"
-				th:classappend="${activeMenu == 'board'} ? 'active' : ''"> <i
+				th:classappend="${activeMenu == 'board'} ? 'active'"> <i
 					class="fa-solid fa-file-lines"></i> <span>게시글 관리</span></a></li>
 			<li><a href="#"
-				th:classappend="${activeMenu == 'report'} ? 'active' : ''"> <i
+				th:classappend="${activeMenu == 'report'} ? 'active'"> <i
 					class="fa-solid fa-triangle-exclamation"></i> <span>신고/제재 관리</span></a></li>
 			<li><a href="#"
-				th:classappend="${activeMenu == 'category'} ? 'active' : ''"> <i
+				th:classappend="${activeMenu == 'category'} ? 'active'"> <i
 					class="fa-solid fa-layer-group"></i> <span>카테고리 관리</span></a></li>
 			<li><a href="#"
-				th:classappend="${activeMenu == 'cs'} ? 'active' : ''"> <i
+				th:classappend="${activeMenu == 'cs'} ? 'active'"> <i
 					class="fa-solid fa-headset"></i> <span>고객 센터</span></a></li>
-
-			<li class="logout-btn"><a href="/logout"> <i
-					class="fa-solid fa-right-from-bracket"></i> <span>로그아웃</span>
-			</a></li>
 		</ul>
+
+		<div class="sidebar-footer">
+			<a href="/logout" class="logout-btn"> 
+				<i class="fa-solid fa-right-from-bracket"></i> <span>로그아웃</span>
+			</a>
+		</div>
+
 	</nav>
 </div>

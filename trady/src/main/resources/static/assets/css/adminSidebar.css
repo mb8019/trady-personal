@@ -1,15 +1,21 @@
-/* 사이드바 전체 레이아웃 */
+/* ==========================================
+   [1] 사이드바 전체 뼈대 (Flex 컨테이너)
+   ========================================== */
 .admin-sidebar {
 	width: 250px;
-	min-height: 100vh;
+	min-height: 100vh; /* 화면의 세로 길이(100vh)를 무조건 꽉 채우도록 설정 */
 	background-color: #1a202c;
 	color: #a0aec0;
+	
+	/* 💡 사이드바 전체를 세로 방향(column)으로 요소를 배치하는 Flexbox로 만듦 */
 	display: flex;
 	flex-direction: column;
-	flex-shrink: 0;
+	flex-shrink: 0; /* 브라우저 창이 좁아져도 사이드바 넓이는 안 찌그러지게 고정! */
 }
 
-/* 로고 영역 */
+/* ==========================================
+   [2] 상단 로고 영역
+   ========================================== */
 .brand-link {
 	display: block;
 	padding: 25px 20px;
@@ -17,27 +23,32 @@
 	color: #fff;
 	text-decoration: none;
 	font-weight: bold;
-	border-bottom: 1px solid #2d3748;
+	border-bottom: 1px solid #2d3748; /* 로고와 메뉴 사이 구분선 */
 	text-align: center;
 }
 
 .brand-link span {
-	color: #e53e3e;
+	color: #e53e3e; /* 'Trady' 글자에만 들어가는 포인트 컬러 */
 }
 
-/* 메뉴 영역 */
+/* ==========================================
+   [3] 네비게이션 및 메뉴 리스트 영역
+   ========================================== */
 .sidebar-nav {
 	padding-top: 10px;
-	flex: 1; /* 💡 부모의 남은 세로 공간을 모두 차지하도록 변경 */
+	flex: 1; /* 💡 로고가 차지하고 남은 아래쪽 세로 공간을 모조리 흡수(팽창)함 */
 	display: flex;
 	flex-direction: column;
 }
 
 .sidebar-nav ul {
-	list-style: none;
+	list-style: none; /* 기본 점(bullet) 모양 제거 */
 	padding: 0;
 	margin: 0;
-	flex: 1; /* 💡 ul도 남은 세로 공간을 모두 차지하도록 변경 */
+	
+	/* 💡 여기가 핵심 마법 1단계! */
+	/* ul 자체를 꽉 차는 Flexbox로 만들어서, 안쪽의 li들을 자유자재로 조종할 준비를 함 */
+	flex: 1; 
 	display: flex;
 	flex-direction: column;
 }
@@ -48,12 +59,13 @@
 
 .sidebar-nav a {
 	display: flex;
-	align-items: center;
+	align-items: center; /* 아이콘과 텍스트의 세로 중앙 정렬 */
 	padding: 15px 20px;
 	color: #cbd5e0;
 	text-decoration: none;
+	
+	/* 💡 마우스 올렸을 때(Hover) 색상이 0.2초 동안 부드럽게 변하도록 애니메이션 처리 */
 	transition: background-color 0.2s, color 0.2s;
-	/* 💡 부드러운 Hover 전환 효과 */
 }
 
 .sidebar-nav a i {
@@ -61,24 +73,31 @@
 	font-size: 1.1rem;
 }
 
-/* 호버 및 액티브 효과 (기존 시중 웹 표준 스타일 그대로 유지) */
+/* ==========================================
+   [4] 마우스 오버(Hover) 및 현재 위치(Active) 효과
+   ========================================== */
 .sidebar-nav a:hover {
-	background-color: #2d3748; /* 마우스 올렸을 때 살짝 밝아지는 효과 */
+	background-color: #2d3748; /* 마우스 올렸을 때 배경이 살짝 밝아짐 */
 	color: #fff;
 }
 
+/* 💡 현재 보고 있는 페이지 메뉴에 불이 들어오는 효과 (HTML의 th:classappend와 연동) */
 .sidebar-nav a.active {
 	background-color: #7c2d3c;
 	color: #fff;
 	border-radius: 4px;
-	margin: 0 10px;
+	margin: 0 10px; /* 좌우 살짝 여백을 줘서 둥근 네모 박스가 꽉 차지 않고 예쁘게 보이게 함 */
 }
 
-/* 로그아웃 버튼 (하단 고정 스타일) */
+/* ==========================================
+   [5] 로그아웃 버튼 (바닥 강제 고정)
+   ========================================== */
 .logout-btn {
-	margin-top: auto !important;
-	/* 💡 flex 컨테이너 내부에서 자신을 맨 아래로 밀어내는 핵심 코드 */
-	border-top: 1px solid #2d3748;
+	/* 💡 여기가 핵심 마법 2단계! */
+	/* auto가 위쪽(top) 여백을 허용할 수 있는 최대치까지 쫙 밀어내서, 이 버튼을 바닥으로 처박아버림! */
+	margin-top: auto !important; 
+	
+	border-top: 1px solid #2d3748; /* 위에 있는 다른 메뉴들과 구분하는 선 */
 	padding-top: 10px !important;
-	margin-bottom: 20px; /* 맨 아래 바닥과 살짝 여백 주기 */
+	margin-bottom: 20px; /* 맨 아래 바닥과 너무 딱 붙지 않게 20px 띄워줌 */
 }

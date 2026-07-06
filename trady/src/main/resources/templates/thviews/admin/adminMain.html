@@ -4,17 +4,25 @@
 <meta charset="UTF-8">
 <title>Trady Admin</title>
 
-<link rel="stylesheet"
-	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 <link rel="stylesheet" href="/assets/css/adminSidebar.css">
 <link rel="stylesheet" href="/assets/css/adminMain.css">
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+<script src="/assets/js/adminMain.js" defer></script>
+
+<script th:inline="javascript">
+	/*<![CDATA[*/
+	// 컨트롤러가 넘겨준 List<Map> 형태의 categoryStats 데이터를 JS가 인식할 수 있는 JSON 배열 형식으로 자동 변환해줌.
+	// window 객체에 담아서, 나중에 defer로 실행되는 adminMain.js 파일이 이 변수를 꺼내 씀!
+	window.serverCategoryStats = /*[[${categoryStats}]]*/ []; 
+	/*]]>*/
+</script>
 </head>
 <body>
 
 	<div class="wrapper">
-		<div
-			th:replace="~{fragments/adminSidebar :: adminSidebar('dashboard')}"></div>
+		<div th:replace="~{fragments/adminSidebar :: adminSidebar('dashboard')}"></div>
 
 		<div class="content">
 			<div class="content-header">
@@ -86,31 +94,31 @@
 						<hr class="divider">
 
 						<div class="ratio-section">
-	<div class="stat-label mb-15">사이트 전체 회원 상태별 비율</div>
-	<div class="ratio-grid">
-		<div class="ratio-item">
-			<div class="stat-value">
-				<span class="point-num" th:text="${normalCount}">0</span> 명
-				<span style="font-size: 0.65em; color: #666;" th:text="'(' + ${normalRatio} + '%)'">(0%)</span>
-			</div>
-			<div class="ratio-name">정상</div>
-		</div>
-		<div class="ratio-item">
-			<div class="stat-value">
-				<span class="point-num" th:text="${suspendedCount}">0</span> 명
-				<span style="font-size: 0.65em; color: #666;" th:text="'(' + ${suspendedRatio} + '%)'">(0%)</span>
-			</div>
-			<div class="ratio-name">정지</div>
-		</div>
-		<div class="ratio-item no-border">
-			<div class="stat-value">
-				<span class="point-num" th:text="${withdrawnCount}">0</span> 명
-				<span style="font-size: 0.65em; color: #666;" th:text="'(' + ${withdrawnRatio} + '%)'">(0%)</span>
-			</div>
-			<div class="ratio-name">탈퇴</div>
-		</div>
-	</div>
-</div>
+							<div class="stat-label mb-15">사이트 전체 회원 상태별 비율</div>
+							<div class="ratio-grid">
+								<div class="ratio-item">
+									<div class="stat-value">
+										<span class="point-num" th:text="${normalCount}">0</span> 명
+										<span style="font-size: 0.65em; color: #666;" th:text="'(' + ${normalRatio} + '%)'">(0%)</span>
+									</div>
+									<div class="ratio-name">정상</div>
+								</div>
+								<div class="ratio-item">
+									<div class="stat-value">
+										<span class="point-num" th:text="${suspendedCount}">0</span> 명
+										<span style="font-size: 0.65em; color: #666;" th:text="'(' + ${suspendedRatio} + '%)'">(0%)</span>
+									</div>
+									<div class="ratio-name">정지</div>
+								</div>
+								<div class="ratio-item no-border">
+									<div class="stat-value">
+										<span class="point-num" th:text="${withdrawnCount}">0</span> 명
+										<span style="font-size: 0.65em; color: #666;" th:text="'(' + ${withdrawnRatio} + '%)'">(0%)</span>
+									</div>
+									<div class="ratio-name">탈퇴</div>
+								</div>
+							</div>
+						</div>
 					</div>
 				</div>
 
@@ -134,8 +142,7 @@
 								<div class="stat-label">오늘 신규 등록 상품 개수</div>
 							</div>
 							<div class="stat-value">
-								<span class="point-num" th:text="${todayProductCount}">0</span>
-								개
+								<span class="point-num" th:text="${todayProductCount}">0</span> 개
 							</div>
 						</div>
 					</div>
@@ -145,14 +152,5 @@
 		</div>
 	</div>
 
-	<script th:inline="javascript">
-		/*<![CDATA[*/
-		// window 객체에 담아서 외부 JS 파일에서도 접근할 수 있게 만듦
-		window.serverCategoryStats = /*[[${categoryStats}]]*/ []; 
-		/*]]>*/
-	</script>
-
-	<script src="/assets/js/adminMain.js"></script>
-
-</body>
+	</body>
 </html>

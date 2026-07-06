@@ -147,20 +147,3 @@ body {
     color: #777;
     margin-top: 10px;
 }
-
-/* 3열 하단: 차트 플레이스홀더 (사진의 점선 박스 구현) */
-.chart-placeholder {
-    height: 180px;
-    background-color: #f8f9fa;
-    border-radius: 8px;
-    display: flex;
-}
-
-.chart-line {
-    flex: 1;
-    border-right: 1px dashed #dcdcdc;
-}
-
-.chart-line.no-border {
-    border-right: none;
-}

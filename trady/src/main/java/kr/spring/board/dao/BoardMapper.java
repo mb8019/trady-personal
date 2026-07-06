@@ -11,6 +11,7 @@ import java.util.List;
 @Mapper
 public interface BoardMapper {
     List<BoardVO> findList(@Param("type") String type);
+    List<BoardVO> findMyPosts(@Param("userNum") Long userNum);
     BoardVO findByNum(Long boardNum);
     int insert(BoardVO board);
     int update(BoardVO board);

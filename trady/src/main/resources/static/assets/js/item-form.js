@@ -23,6 +23,32 @@ tradyInitHeader('market');
   }
   renderCats();
 
+  // 거래 지역 드롭다운 (시/도 → 시·군·구), regions.js 사용
+  var regionSel = document.getElementById('fRegionSido');
+  var guSel = document.getElementById('fRegionGu');
+  if(regionSel && guSel && window.TRADY_REGIONS){
+    Object.keys(window.TRADY_REGIONS).forEach(function(sido){
+      var o=document.createElement('option'); o.value=sido; o.textContent=sido; regionSel.appendChild(o);
+    });
+    function fillGu(sido, selected){
+      guSel.innerHTML='<option value="">시·군·구 선택</option>';
+      (window.TRADY_REGIONS[sido]||[]).forEach(function(gu){
+        var o=document.createElement('option'); o.value=gu; o.textContent=gu;
+        if(gu===selected) o.selected=true;
+        guSel.appendChild(o);
+      });
+    }
+    regionSel.addEventListener('change', function(){ fillGu(regionSel.value); });
+    window.__fillGu = fillGu;
+  }
+  function getRegion(){
+    if(regionSel && guSel){
+      var s=regionSel.value, g=guSel.value;
+      return s ? (g ? s+' '+g : s) : '';
+    }
+    return '';
+  }
+
   // 이미지 업로드
   var imgInput = document.getElementById('imgInput');
   imgInput.addEventListener('change', function(e){
@@ -51,7 +77,12 @@ tradyInitHeader('market');
     document.title = 'Trady — 상품 수정';
     document.getElementById('fTitle').value = item.title;
     document.getElementById('fPrice').value = item.price;
-    document.getElementById('fRegion').value = item.loc;
+    // 지역 미리채움 (예: "서울 마포구" → 시/도=서울, 구=마포구)
+    if(regionSel && item.loc){
+      var parts = String(item.loc).split(' ');
+      regionSel.value = parts[0] || '';
+      if(window.__fillGu) window.__fillGu(parts[0], parts.slice(1).join(' '));
+    }
     if(item.img){ form.images=[item.img]; renderImages(); }
     // 거래 상태 선택 추가
     var statusWrap = document.createElement('div');
@@ -83,12 +114,44 @@ tradyInitHeader('market');
     e.preventDefault();
     var title=document.getElementById('fTitle').value.trim();
     var price=document.getElementById('fPrice').value.replace(/[^0-9]/g,'');
+    var region=getRegion();
+    var content=(document.getElementById('fContent')||{}).value || '';
     var miss=[];
     if(!title) miss.push('제목'); if(!form.category) miss.push('카테고리'); if(!price) miss.push('가격');
     var err=document.getElementById('formErr');
     if(miss.length){ err.innerHTML='<div class="form-err">'+miss.join(', ')+' 항목을 입력해 주세요</div>'; return; }
     err.innerHTML='';
-    alert((editing?'수정':'등록')+'되었습니다. (데모 — 실제로는 서버에 저장)');
-    location.href = editing ? 'mypage.html?tab=listings' : 'item-list.html?cat='+encodeURIComponent(form.category);
+
+    var submitBtn = document.querySelector('#itemForm button[type=submit]');
+    if(submitBtn) submitBtn.disabled = true;
+
+    var statusCode = { '판매중':1, '예약중':2, '거래완료':3 }[form.status] || 1;
+
+    if(editing){
+      // 수정: PUT /api/items/{id}
+      fetch('/api/items/'+editId, {
+        method:'PUT', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ title:title, content:content, price:Number(price), region:region,
+                               cateName:form.category, status:statusCode })
+      }).then(function(r){ return r.text(); })
+        .then(function(){ location.href='mypage.html?tab=listings'; })
+        .catch(function(){ if(submitBtn) submitBtn.disabled=false; err.innerHTML='<div class="form-err">저장 중 오류가 발생했습니다.</div>'; });
+    } else {
+      // 등록: POST /api/items (SELLER_NUM 은 서버가 로그인 사용자로 설정)
+      fetch('/api/items', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ title:title, content:content, price:Number(price), region:region,
+                               cateName:form.category, thumbnail: form.images[0] || null })
+      }).then(function(r){ return r.json().catch(function(){ return {ok:r.ok}; }); })
+        .then(function(res){
+          if(res && res.ok){
+            location.href = res.itemNum ? ('item-detail.html?id='+res.itemNum) : ('item-list.html?cat='+encodeURIComponent(form.category));
+          } else {
+            if(submitBtn) submitBtn.disabled=false;
+            err.innerHTML='<div class="form-err">'+((res&&res.msg)||'등록에 실패했습니다. 로그인 상태를 확인해 주세요.')+'</div>';
+          }
+        })
+        .catch(function(){ if(submitBtn) submitBtn.disabled=false; err.innerHTML='<div class="form-err">등록 중 오류가 발생했습니다.</div>'; });
+    }
   });
 })();

@@ -1,18 +1,22 @@
 package kr.spring.member.service;
 
 import kr.spring.member.dao.MemberMapper;
+import kr.spring.member.dao.MyPageMapper;
 import kr.spring.member.vo.MemberVO;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @RequiredArgsConstructor
 public class MemberServiceImpl implements MemberService {
- 
+
     private final MemberMapper memberMapper;
     private final PasswordEncoder passwordEncoder;
+    private final MyPageMapper mypageMapper;
 
     @Override
     public MemberVO selectMemberByUserId(String userId) {
@@ -56,4 +60,11 @@ public class MemberServiceImpl implements MemberService {
 		
 		return false;
 	}
-}
+
+	
+	  @Override
+	    public void updatePhoto(Long userNum, String filename) {
+	        mypageMapper.updatePhoto(userNum, filename);
+	    }
+	}
+

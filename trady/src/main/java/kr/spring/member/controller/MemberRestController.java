@@ -2,10 +2,16 @@ package kr.spring.member.controller;
 
 import kr.spring.member.service.MemberService;
 import kr.spring.member.vo.MemberVO;
+import kr.spring.member.vo.PrincipalDetails;
+import kr.spring.util.FileUtil;
 
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import jakarta.servlet.http.HttpServletRequest;
 import kr.spring.member.service.MemberServiceImpl;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -84,4 +90,27 @@ public class MemberRestController {
     	return map;
     }
     
+    
+    //프로필 사진 업데이트
+    @PostMapping("/updatePhoto")
+    @ResponseBody
+    public Map<String,Object> updatePhoto(
+            MultipartFile photo,
+            HttpServletRequest request,
+            @AuthenticationPrincipal PrincipalDetails principal)
+            throws Exception {
+
+        String filename = FileUtil.createFile(request, photo);
+
+        memberService.updatePhoto(
+                principal.getMemberVO().getUserNum(),
+                filename);
+
+        Map<String,Object> map = new HashMap<>();
+        map.put("result","success");
+        return map;
+    }
+   
 }
+    
+    

@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="/assets/css/header.css">
 <link rel="stylesheet" href="/assets/css/footer.css">
 <link rel="stylesheet" href="/assets/css/mypage.css">
+<meta name="csrf-header" th:content="${_csrf.headerName}">
+<meta name="csrf-token" th:content="${_csrf.token}">
 </head>
 <body>
 <div class="page">
@@ -32,6 +34,7 @@
   </main>
   <div th:replace="~{fragments/footer :: siteFooter}"></div>
 </div>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="/assets/js/regions.js"></script>
 <script src="/assets/js/common.js"></script>
 <script src="/assets/js/mypage.js"></script>

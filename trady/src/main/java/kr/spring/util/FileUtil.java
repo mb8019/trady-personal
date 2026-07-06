@@ -101,4 +101,8 @@ public class FileUtil {
 		}
 		return readbyte;
 	}
+	
+	
+	
+	
 }

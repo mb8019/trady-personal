@@ -107,22 +107,49 @@
                     </div>
 
                     <div class="field full">
-                        <label for="region">거래 지역</label>
-                        <select id="region" name="region" th:field="*{region}">
-                            <option value="">지역을 선택하세요</option>
-                            <option value="서울특별시">서울특별시</option>
-                            <option value="경기도">경기도</option>
-                            <option value="인천광역시">인천광역시</option>
-                            <option value="부산광역시">부산광역시</option>
-                            <option value="광주광역시">광주광역시</option>
-                        </select>
+	                       <label for="sido">거래 지역</label>
+	                       
+	                       <div class="region-row">
+	                       	<select id="sido">
+	                       		<option value="">시/도 선택</option>
+	                       	</select>
+	                       	<select id="gugun">
+	                       		<option value="">시/군/구 선택</option>
+	                       	</select>
+	                       </div>
+                       	  <input type="hidden" id="region" name="region" th:field="*{region}">
+                       	  <p id="messageRegion" class="message"></p>
                     </div>
                 </div>
 
-                <div class="agree-box">
-                    <label><input type="checkbox" id="agreeRequired"> 이용약관과 개인정보 처리방침에 동의합니다.</label>
-                    <label><input type="checkbox" id="agreeMarketing" name="agreeMarketing"> 거래 알림 및 이벤트 소식을 받을게요.</label>
-                </div>
+               <div class="agree-box">
+    <label>
+        <input type="checkbox" id="agreeAll">
+        전체 동의
+    </label>
+
+    <label>
+        <input type="checkbox" class="agree required-agree" id="agreeTerms">
+        이용약관 동의 <span class="required">(필수)</span>
+    </label>
+
+    <label>
+        <input type="checkbox" class="agree required-agree" id="agreePrivacy">
+        개인정보 수집 및 이용 동의 <span class="required">(필수)</span>
+    </label>
+
+    <label>
+        <input type="checkbox" class="agree required-agree" id="agreeLocation">
+        위치기반 서비스 이용 동의 <span class="required">(필수)</span>
+    </label>
+
+    <label>
+        <input type="checkbox" class="agree" id="agreeMarketing" name="agreeMarketing">
+        거래 알림 및 이벤트 소식 수신 동의 <span>(선택)</span>
+    </label>
+
+    <p id="messageAgree" class="message"></p>
+</div>
 
                 <button type="submit" class="submit-btn">회원가입 완료</button>
                 <p class="bottom-text">이미 계정이 있으신가요? <a href="/member/login">로그인하기</a></p>
@@ -133,6 +160,7 @@
 </div>
 <th:block layout:fragment="pageScript">
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script th:src="@{/assets/js/regions.js}"></script>
     <script th:src="@{/assets/js/register.js}" src="../assets/js/register.js"></script>
 </th:block>
 </body>

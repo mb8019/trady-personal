@@ -155,7 +155,56 @@ $(function () {
         });
 
     });
+	
+	//지역 select 세팅
+	const $sido = $('#sido');
+	const $gugun = $('#gugun');
+	const $region = $('#region');
+	
+	TradyRegions.sidos().forEach(function(sido){
+		$sido.append(`<option value="${sido}">${sido}</option>`);
+	});
+	
+	$sido.on('change', function(){
+		const sido = $(this).val();
+		
+		$gugun.empty().append('<option value="">시/군/구 선택</option>');
+		$region.val('');
+		
+		if(!sido) return;
+		
+		TradyRegions.gus(sido).forEach(function(gugun){
+			$gugun.append(`<option value="${gugun}">${gugun}</option>`);
+		});
+		
+	});
+	
+	$gugun.on('change',function(){
+		
+		const sido = $sido.val();
+		const gugun = $(this).val();
+		
+		if(sido && gugun){
+			$region.val(sido + ' ' +gugun);
+			$('#messageRegion').text('');
+		}else{
+			$region.val('');
+		}
+	})
 
+	//전체 동의
+	$('#agreeAll').change(function(){
+		$('.agree').prop('checked',$(this).prop('checked'));
+		$('#messageAgree').text('');
+		
+	});
+	
+	//개별 체크 변경 시 전체 동의 상태 맞추기
+	$('.agree').change(function(){
+		const allChecked = $('.agree').length === $('.agree:checked').length;
+		$('#agreeAll').prop('checked', allChecked);
+		$('#messageAgree').text('');
+	})
 	//==========================
 	  // 이메일 중복확인
 	  //==========================
@@ -352,8 +401,18 @@ $(function () {
             return;
         }
 		
-	
+		if($('#region').val().trim()==''){
+			$('#messageRegion').css('color','red').text('거래 지역을 선택하세요.');
+			
+			$('#sido').focus();
+			return;
+		}
 		
+		if($('.required-agree:checked').length !== $('.required-agree').length){
+			$('#messageAgree').css('color','red').text('필수 약관에 모두 동의해주세요');
+			$('.required-agree').not(':checked').first().focus();
+			return;
+		}
 
         $.ajax({
 

@@ -224,7 +224,31 @@ $(function () {
 					});
 		$('#phone').on('input',function(){
 					$('#messagePhone').text('');
-														})
+														});
+	//휴대폰 번호 자동 하이픈
+		$('#phone').on('input',function(){
+				
+			//숫자만 남기기
+			let phone = $(this).val().replace(/[^0-9]/g, '');
+			
+			//최대 11자리
+			if(phone.length > 11){
+				phone = phone.substring(0,11);
+			}
+			//하이픈 자동 추가
+			if(phone.length < 4){
+				phone = phone;
+			}else if(phone.length < 8){
+				phone = phone.replace(/(\d{3})(\d+)/,'$1-$2');
+			}else{
+				phone = phone.replace(/(\d{3})(\d{4})(\d+)/,'$1-$2-$3');
+			}
+			
+			$(this).val(phone);
+			
+		})
+														
+														
     //==========================
     // 회원가입
     //==========================
@@ -327,6 +351,9 @@ $(function () {
             $('#phone').focus();
             return;
         }
+		
+	
+		
 
         $.ajax({
 

@@ -27,7 +27,7 @@ public class BoardController {
 
     @GetMapping("/board-write.html")
     public String write() { return "thviews/board/board-write"; }
-
+  
     /* ===== 데이터 API ===== */
     @GetMapping("/api/boards")
     @ResponseBody

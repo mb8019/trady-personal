@@ -65,6 +65,28 @@ public class ItemController {
         return itemService.detail(itemNum);
     }
 
+    /** 내 판매 상품 (마이페이지) — 로그인 사용자의 SELLER_NUM 으로 조회 */
+    @GetMapping("/api/items/mine")
+    @ResponseBody
+    public List<ItemVO> apiMyItems(Principal principal) {
+        if (principal == null) return java.util.Collections.emptyList();
+        Long userNum = itemService.findUserNumById(principal.getName());
+        if (userNum == null) return java.util.Collections.emptyList();
+        Map<String, Object> p = new HashMap<>();
+        p.put("seller", userNum);
+        return itemService.list(p);
+    }
+
+    /** 찜한 상품 (마이페이지) */
+    @GetMapping("/api/items/wish")
+    @ResponseBody
+    public List<ItemVO> apiWishList(Principal principal) {
+        if (principal == null) return java.util.Collections.emptyList();
+        Long userNum = itemService.findUserNumById(principal.getName());
+        if (userNum == null) return java.util.Collections.emptyList();
+        return itemService.wishList(userNum);
+    }
+
     @PostMapping("/api/items")
     @ResponseBody
     public Map<String, Object> apiRegister(@RequestBody ItemVO item, Principal principal) {

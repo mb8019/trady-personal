@@ -1,4 +1,4 @@
- 	package kr.spring.board.vo;
+package kr.spring.board.vo;
 
 import kr.spring.board.vo.*;
 import kr.spring.board.dao.*;
@@ -16,6 +16,7 @@ public class BoardVO {
     private Long boardNum;       // BOARD_NUM (PK)
     private Long userNum;        // USER_NUM (FK USERS)
     private String type;         // TYPE (NOTICE / FREE)
+    private String category;     // CATEGORY (자유게시판/정보공유/거래후기/동네질문/나눔) — 커뮤니티 세부 분류
     private String title;        // TITLE
     private String photo;        // PHOTO
     private String content;      // CONTENT (CLOB)

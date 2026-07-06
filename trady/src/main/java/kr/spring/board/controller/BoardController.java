@@ -44,7 +44,18 @@ public class BoardController {
     @PostMapping("/api/boards")
     @ResponseBody
     public String apiWrite(@RequestBody BoardVO board) {
+        // 커뮤니티 글은 TYPE=FREE 로 고정 (NOTICE 는 관리자 공지)
+        if (board.getType() == null || board.getType().isEmpty()) board.setType("FREE");
+        // TODO(보안): userNum 은 세션/인증 사용자에서 설정하는 것을 권장
+        //   예) board.setUserNum(loginMember.getUserNum());
         boardService.write(board);
+        return "ok";
+    }
+
+    @DeleteMapping("/api/boards/{boardNum}")
+    @ResponseBody
+    public String apiDelete(@PathVariable Long boardNum) {
+        boardService.remove(boardNum);   // IS_DELETED = 1 (소프트 삭제)
         return "ok";
     }
 

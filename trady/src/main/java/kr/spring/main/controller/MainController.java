@@ -1,10 +1,6 @@
 package kr.spring.main.controller;
 
 import jakarta.servlet.http.HttpSession;
-import kr.spring.member.vo.PrincipalDetails;
-import kr.spring.member.vo.UserRole;
-
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -16,15 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class MainController {
 
     @GetMapping({"/", "/index.html"})
-    public String index(@AuthenticationPrincipal 
-            PrincipalDetails principal) {
-    	if(principal!=null && 
-				principal.getMemberVO().getRole()
-				  .equals(UserRole.ADMIN.getValue())) {
-			return "redirect:/adminMain";
-		}
-    	
-    	return "thviews/main/index"; }
+    public String index() { return "thviews/main/index"; }
 
     @GetMapping("/event.html")
     public String event() { return "thviews/main/event"; }

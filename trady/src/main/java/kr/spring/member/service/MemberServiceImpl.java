@@ -16,7 +16,7 @@ public class MemberServiceImpl implements MemberService {
 
     private final MemberMapper memberMapper;
     private final PasswordEncoder passwordEncoder;
-    private final MyPageMapper mypageMapper;
+    private final MyPageMapper myPageMapper;
 
     @Override
     public MemberVO selectMemberByUserId(String userId) {
@@ -64,7 +64,12 @@ public class MemberServiceImpl implements MemberService {
 	
 	  @Override
 	    public void updatePhoto(Long userNum, String filename) {
-	        mypageMapper.updatePhoto(userNum, filename);
+	        myPageMapper.updatePhoto(userNum, filename);
 	    }
+
+	  @Override
+	  public MemberVO selectMemberForMyPage(Long userNum) {
+	      return myPageMapper.selectMemberForMyPage(userNum);
+	  }
 	}
 

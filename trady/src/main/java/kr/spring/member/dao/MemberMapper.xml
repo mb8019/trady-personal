@@ -16,10 +16,11 @@
         <result property="role" column="ROLE"/>
         <result property="status" column="STATUS"/>
         <result property="createdAt" column="CREATED_AT"/>
+        <result property="photo" column="PHOTO"/>
     </resultMap>
 
     <select id="selectMemberByUserId" parameterType="string" resultMap="memberMap">
-        SELECT USER_NUM, USER_ID, PASSWORD, USER_NAME, NICKNAME, EMAIL, PHONE, ROLE, STATUS, CREATED_AT
+        SELECT USER_NUM, USER_ID, PASSWORD, USER_NAME, NICKNAME, EMAIL, PHONE, ROLE, STATUS, CREATED_AT, PHOTO
         FROM USERS 
         WHERE USER_ID = #{userId}
     </select>

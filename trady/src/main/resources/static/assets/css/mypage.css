@@ -133,3 +133,127 @@
     height: 100%;
     object-fit: cover;
 }
+/*사이드 바 프로필사진 */
+.side-avatar{
+    width:46px;
+    height:46px;
+    border-radius:50%;
+    overflow:hidden;
+}
+
+.side-avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+/*프로필 변경 사진 미리보기*/
+   .preview-img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    border-radius:50%;
+}
+
+/* ===== 프로필 사진 변경 모달 ===== */
+
+.photo-modal-box.modern{
+    width:380px;
+    padding:34px;
+    border-radius:26px;
+    background:#fff;
+    text-align:center;
+    position:relative;
+    box-shadow:0 24px 70px rgba(42,33,34,.22);
+}
+
+.modal-close{
+    position:absolute;
+    top:16px;
+    right:18px;
+    width:34px;
+    height:34px;
+    border:none;
+    border-radius:50%;
+    background:#f7f1f3;
+    color:#8b7b81;
+    font-size:22px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.modal-close:hover{
+    background:#ead8de;
+}
+
+.modal-badge{
+    display:inline-block;
+    padding:6px 14px;
+    border-radius:999px;
+    background:#fdecef;
+    color:#D62F54;
+    font-size:12px;
+    font-weight:800;
+    margin-bottom:12px;
+}
+
+.modal-desc{
+    margin-top:8px;
+    margin-bottom:18px;
+    font-size:13px;
+    color:#9b8d91;
+    line-height:1.5;
+}
+
+.photo-preview{
+    width:140px;
+    height:140px;
+    margin:24px auto;
+    border-radius:50%;
+    overflow:hidden;
+    background:#f6ebee;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:3px solid #f2d9e2;
+}
+
+.photo-preview img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.photo-actions{
+    display:flex;
+    gap:12px;
+}
+
+.btn-light,
+.btn-primary{
+    flex:1;
+    height:46px;
+    border:none;
+    border-radius:14px;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.btn-light{
+    background:#f6eef1;
+    color:#7b233d;
+}
+
+.btn-light:hover{
+    background:#eedde3;
+}
+
+.btn-primary{
+    background:#D62F54;
+    color:#fff;
+}
+
+.btn-primary:hover{
+    background:#b92747;
+}

@@ -20,7 +20,13 @@
   <main class="with-sidebar">
     <aside class="sidebar">
       <div class="mp-profile">
-        <div class="avatar" style="width:46px;height:46px"></div>
+        <div class="avatar side-avatar" id="sideAvatar">
+    <img th:if="${member.photo != null}"
+         th:src="@{/assets/upload/{file}(file=${member.photo})}"
+         alt="프로필 사진">
+
+    <span th:if="${member.photo == null}"></span>
+</div>
         <div><div class="nm" id="sideName">홍길동</div><div class="rt"><span style="color:#F0A500">★</span>4.3</div></div>
       </div>
       <div id="mpNav"></div>
@@ -37,6 +43,18 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="/assets/js/regions.js"></script>
 <script src="/assets/js/common.js"></script>
+
+<script th:inline="javascript">
+    window.TRADY_DATA.user = {
+        userNum: /*[[${member.userNum}]]*/ null,
+        name: /*[[${member.userName}]]*/ '',
+        nickname: /*[[${member.nickname}]]*/ '',
+        email: /*[[${member.email}]]*/ '',
+        phone: /*[[${member.phone}]]*/ '',
+        photo: /*[[${member.photo}]]*/ null
+    };
+</script>
+
 <script src="/assets/js/mypage.js"></script>
 </body>
 </html>

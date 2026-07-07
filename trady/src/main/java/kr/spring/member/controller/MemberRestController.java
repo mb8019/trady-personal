@@ -108,6 +108,7 @@ public class MemberRestController {
 
         Map<String,Object> map = new HashMap<>();
         map.put("result","success");
+        map.put("photo", filename);
         return map;
     }
    

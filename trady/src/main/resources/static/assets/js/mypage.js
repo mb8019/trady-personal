@@ -47,8 +47,14 @@ tradyInitHeader('mypage');
     else if(tab==='settings'){ c.innerHTML = viewSettings(); bindSettings(); }
   }
 
+  
+	  
   function viewProfile(){
-      var likedCount = d.items.filter(function(p){return window.tradyLikes[p.id];}).length;
+      
+	var profileImage = d.user.photo
+	        ? '<img src="/assets/upload/' + d.user.photo + '" class="profile-img-preview">'
+	        : userSvg().replace('width="18" height="18"', 'width="40" height="40"');
+	var likedCount = d.items.filter(function(p){return window.tradyLikes[p.id];}).length;
       var stat = [
           ['판매중', myListings.filter(function(p){return p.status==='판매중';}).length, '#1F9D6B'],
           ['거래완료', trades.filter(function(t){return t.status==='거래완료';}).length + myListings.filter(function(p){return p.status==='거래완료';}).length, '#2a2122'],
@@ -58,9 +64,9 @@ tradyInitHeader('mypage');
 
       return '<div class="prof-card">' +
           '<div class="pavatar-wrap">' +
-              '<div class="pavatar" id="profileImageBox">' +
-                  userSvg().replace('width="18" height="18"', 'width="40" height="40"') +
-              '</div>' +
+		  '<div class="pavatar" id="profileImageBox">' +
+		      profileImage +
+		  '</div>' +
               '<button type="button" class="profile-edit-btn" id="profileEditBtn">✎</button>' +
           '</div>' +
 
@@ -70,16 +76,24 @@ tradyInitHeader('mypage');
               '<div class="pbar-wrap"><div class="pbar-top"><span style="color:#8a8082">평점</span><span class="v"><span style="color:#e3dadd">★</span> <span style="color:#b0a6a8;font-weight:600">평가 없음</span></span></div><div class="pbar"><i style="width:0"></i></div></div>' +
           '</div>' +
 
-          '<div class="photo-modal hidden" id="photoModal">' +
-              '<div class="photo-modal-box">' +
-                  '<h3>프로필 사진 변경</h3>' +
-                  '<div class="photo-preview" id="photoPreview">사진 미리보기</div>' +
-                  '<input type="file" id="profileUpload" accept="image/*" style="display:none">' +
-                  '<button type="button" id="choosePhotoBtn">사진 선택</button>' +
-                  '<button type="button" id="savePhotoBtn">변경확정</button>' +
-                  '<button type="button" id="closePhotoBtn">취소</button>' +
-              '</div>' +
-          '</div>' +
+		  '<div class="photo-modal hidden" id="photoModal">' +
+		      '<div class="photo-modal-box modern">' +
+		          '<button type="button" class="modal-close" id="closePhotoBtn">×</button>' +
+
+		          
+		          '<h3>프로필 사진 변경</h3>' +
+		          '<p class="modal-desc">현재 사진을 확인하고 새 이미지를 선택해 주세요.</p>' +
+
+		          '<div class="photo-preview" id="photoPreview">사진 미리보기</div>' +
+
+		          '<input type="file" id="profileUpload" accept="image/*" style="display:none">' +
+
+		          '<div class="photo-actions">' +
+		              '<button type="button" id="choosePhotoBtn" class="btn-light">사진 선택</button>' +
+		              '<button type="button" id="savePhotoBtn" class="btn-primary">변경 확정</button>' +
+		          '</div>' +
+		      '</div>' +
+		  '</div>' +
       '</div>' +
 
       '<div class="stats">' +
@@ -185,9 +199,17 @@ tradyInitHeader('mypage');
   function bindProfile(){
       var selectedFile = null;
 
-      document.getElementById('profileEditBtn').onclick = function(){
-          document.getElementById('photoModal').classList.remove('hidden');
-      };
+	  document.getElementById('profileEditBtn').onclick = function(){
+
+	      if(d.user.photo){
+	          photoPreview.innerHTML =
+	              '<img src="/assets/upload/' + d.user.photo + '" class="preview-img">';
+	      }else{
+	          photoPreview.innerHTML = '사진 미리보기';
+	      }
+
+	      photoModal.classList.remove('hidden');
+	  }
 
       document.getElementById('closePhotoBtn').onclick = function(){
           selectedFile = null;
@@ -244,51 +266,41 @@ tradyInitHeader('mypage');
           .then(function(res){
               return res.json();
           })
-          .then(function(param){
-              if(param.result == 'success'){
-                  alert('프로필 사진이 변경되었습니다.');
+		  .then(function(param){
+		      if(param.result == 'success'){
 
-                  var img = document.querySelector('#photoPreview img').src;
-                  document.getElementById('profileImageBox').innerHTML =
-                      '<img src="' + img + '" class="profile-img-preview">';
+		          d.user.photo = param.photo;
+				
+		          alert('프로필 사진이 변경되었습니다.');
+				  $('#profileImageBox').html(
+				         '<img src="/assets/upload/' + param.photo + '" class="profile-img-preview">'
+				     );
 
-                  document.getElementById('photoModal').classList.add('hidden');
-              }else{
-                  alert('프로필 사진 변경 실패');
-              }
-          });
+				     $('.avatar').first().html(
+				         '<img src="/assets/upload/' + param.photo + '" class="header-profile-img">'
+				     );
+
+				     $('#photoModal').addClass('hidden');
+				  $('#sideAvatar').html(
+				      '<img src="/assets/upload/' + param.photo + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">'
+				  );
+				  
+		          document.getElementById('photoModal').classList.add('hidden');
+
+				  $('#headerAvatar').html(
+				             '<img src="/assets/upload/' + param.photo + '" class="header-profile-img">'
+				         );
+				  
+		          render();
+
+		      }else{
+		          alert('프로필 사진 변경 실패');
+		      }
+		  });
       };
   }
   
-  //프로필 사진 업데이트
-  $('#profileUpload').change(function(){
-      const file = this.files[0];
-      if(!file) return;
-
-      const formData = new FormData();
-      formData.append('photo', file);
-
-      const token = $('meta[name="csrf-token"]').attr('content');
-      const header = $('meta[name="csrf-header"]').attr('content');
-
-      $.ajax({
-          url: '/member/updatePhoto',
-          type: 'post',
-          data: formData,
-          processData: false,
-          contentType: false,
-          beforeSend: function(xhr){
-              xhr.setRequestHeader(header, token);
-          },
-          dataType: 'json',
-          success: function(param){
-              if(param.result == 'success'){
-                  alert('프로필 사진이 변경되었습니다.');
-                  location.reload();
-              }
-          }
-      });
-  });
+  
   
   
   

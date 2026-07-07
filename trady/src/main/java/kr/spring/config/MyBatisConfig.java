@@ -9,6 +9,6 @@ import org.springframework.context.annotation.Configuration;
  * (기존 프로젝트에 이미 @MapperScan 이 있으면 이 클래스는 생략하세요.)
  */
 @Configuration
-@MapperScan("kr.spring")
+@MapperScan("kr.spring.**.dao")
 public class MyBatisConfig {
 }

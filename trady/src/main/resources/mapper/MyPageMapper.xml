@@ -24,4 +24,18 @@
     SET PHOTO = #{photo}
     WHERE USER_NUM = #{userNum}
 </update>
+
+<select id="selectMemberForMyPage"
+        parameterType="long"
+        resultType="kr.spring.member.vo.MemberVO">
+    SELECT USER_NUM   AS userNum,
+           USER_ID    AS userId,
+           USER_NAME  AS userName,
+           NICKNAME   AS nickname,
+           EMAIL      AS email,
+           PHONE      AS phone,
+           PHOTO      AS photo
+    FROM USERS
+    WHERE USER_NUM = #{userNum}
+</select>
 </mapper>

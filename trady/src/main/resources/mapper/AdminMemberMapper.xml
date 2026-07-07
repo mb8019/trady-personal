@@ -2,31 +2,50 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kr.spring.adminMember.dao.AdminMemberMapper">
 
-    <select id="selectMemberList" parameterType="kr.spring.adminMember.vo.AdminMemberSearchVO" resultType="kr.spring.adminMember.vo.AdminMemberVO">
-        SELECT 
-            user_num, user_id, user_name, nickname, email, phone, role, 
-            photo, address1, address2, region, status, created_at, point
-        FROM USERS
+    <sql id="memberSearch">
         <where>
-            <if test="status != null">
-                AND status = #{status}
+            <if test="search.keyword != null and search.keyword != ''">
+                <if test="search.searchType == 'id'">
+                    user_id LIKE '%' || #{search.keyword} || '%'
+                </if>
+                <if test="search.searchType == 'name'">
+                    user_name LIKE '%' || #{search.keyword} || '%'
+                </if>
+                <if test="search.searchType == 'nickname'">
+                    nickname LIKE '%' || #{search.keyword} || '%'
+                </if>
             </if>
-            
-            <if test="keyword != null and keyword != ''">
-                <choose>
-                    <when test="searchType == 'id'">
-                        AND user_id LIKE '%' || #{keyword} || '%'
-                    </when>
-                    <when test="searchType == 'name'">
-                        AND user_name LIKE '%' || #{keyword} || '%'
-                    </when>
-                    <when test="searchType == 'nickname'">
-                        AND nickname LIKE '%' || #{keyword} || '%'
-                    </when>
-                </choose>
+            <if test="search.status != null">
+                AND status = #{search.status}
             </if>
         </where>
-        ORDER BY created_at DESC
+    </sql>
+
+    <select id="selectMemberCount" resultType="int">
+        SELECT COUNT(*) 
+        FROM USERS
+        <include refid="memberSearch"/>
+    </select>
+
+    <select id="selectMemberList" resultType="kr.spring.adminMember.vo.AdminMemberVO">
+        SELECT * FROM (
+            SELECT a.*, ROWNUM rnum FROM (
+                SELECT 
+                    user_num, 
+                    nickname, 
+                    email, 
+                    TO_CHAR(created_at, 'YYYY-MM-DD') AS createdAt, 
+                    TO_CHAR(last_login, 'YYYY-MM-DD HH24:MI') AS lastLogin, 
+                    point, 
+                    status
+                FROM USERS
+                <include refid="memberSearch"/>
+                ORDER BY created_at DESC
+            ) a
+        )
+        <![CDATA[
+        WHERE rnum >= #{page.startRow} AND rnum <= #{page.endRow}
+        ]]>
     </select>
 
 </mapper>

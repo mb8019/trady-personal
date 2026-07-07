@@ -1,42 +1,288 @@
-/* 검색창 및 버튼 영역 */
-.member-header-actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
+/* 상단 헤더 및 브레드크럼 */
+.page-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 25px;
 }
 
-.search-container {
-    display: flex;
-    gap: 10px;
+.page-header h1 {
+	font-size: 22px;
+	font-weight: bold;
+	color: #1a1a1a;
+	margin: 0;
 }
 
+.breadcrumb {
+	font-size: 13px;
+	color: #666;
+}
+
+/* 상단 컨트롤 패널 (Flexbox 활용) */
+.member-top-panel {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-end;
+	margin-bottom: 20px;
+}
+
+/* 좌측 요약 카드 */
+.summary-card {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	background: #fff;
+	padding: 20px 25px;
+	border-radius: 8px;
+	border: 1px solid #eee;
+	width: 250px;
+	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+}
+
+.summary-info .summary-title {
+	display: block;
+	font-size: 13px;
+	color: #666;
+	margin-bottom: 5px;
+}
+
+.summary-count strong {
+	font-size: 28px;
+	color: #901e2e; /* Trady 메인 컬러 */
+}
+
+.summary-count {
+	font-size: 14px;
+	color: #666;
+}
+
+.summary-icon {
+	width: 40px;
+	height: 40px;
+	background-color: #ffe8ec;
+	color: #901e2e;
+	border-radius: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 18px;
+}
+
+/* 우측 검색 및 액션 버튼 */
+.control-actions {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 15px;
+}
+
+.search-form {
+	display: flex;
+	gap: 10px;
+}
+
+.search-select {
+	padding: 8px 30px 8px 15px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	outline: none;
+	color: #333;
+	background: #fff;
+}
+
+.search-input-box {
+	display: flex;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	background: #fff;
+	overflow: hidden;
+	width: 250px;
+}
+
+.search-input-box input {
+	flex: 1;
+	border: none;
+	padding: 8px 15px;
+	outline: none;
+}
+
+.search-input-box .search-icon-btn {
+	background: none;
+	border: none;
+	padding: 0 15px;
+	color: #999;
+	cursor: pointer;
+}
+
+/* 버튼 스타일 */
 .action-btns {
-    display: flex;
-    gap: 10px;
+	display: flex;
+	gap: 10px;
 }
 
-.btn-gray { background: #718096; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; }
-.btn-danger { background: #901e2e; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; }
-
-/* 상태 뱃지 스타일 */
-.status-badge {
-    padding: 4px 10px;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: bold;
+.btn-gray {
+	background: #8e95a5;
+	color: white;
+	padding: 10px 20px;
+	border: none;
+	border-radius: 4px;
+	font-weight: 500;
+	cursor: pointer;
 }
-.status-1 { background: #e6fffa; color: #38a169; } /* 정상 - 초록 */
-.status-2 { background: #fffaf0; color: #dd6b20; } /* 정지 - 주황 */
-.status-9 { background: #f7fafc; color: #718096; } /* 탈퇴 - 회색 */
 
-/* 테이블 스타일 */
+.btn-danger {
+	background: #901e2e;
+	color: white;
+	padding: 10px 20px;
+	border: none;
+	border-radius: 4px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+/* 테이블 컨테이너 및 디자인 */
+.table-container {
+	background: #fff;
+	border-radius: 8px;
+	border: 1px solid #eee;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+	overflow: hidden;
+}
+
 .member-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-    border-radius: 8px;
-    overflow: hidden;
+	width: 100%;
+	border-collapse: collapse;
+	text-align: center;
+	font-size: 13px;
 }
-.member-table th { background: #f8f9fa; padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
-.member-table td { padding: 15px; border-bottom: 1px solid #eee; }
+
+.member-table th {
+	background: #fbfbfc;
+	padding: 15px 10px;
+	color: #444;
+	font-weight: 600;
+	border-bottom: 1px solid #eee;
+}
+
+.member-table td {
+	padding: 15px 10px;
+	color: #333;
+	border-bottom: 1px solid #eee;
+	vertical-align: middle;
+}
+
+.member-table tbody tr:hover {
+	background-color: #fafbfc;
+}
+
+/* 상태 뱃지 스타일 (시안과 완벽 동일한 파스텔 톤) */
+.status-badge {
+	padding: 5px 12px;
+	border-radius: 12px;
+	font-size: 12px;
+	font-weight: bold;
+	display: inline-block;
+	min-width: 50px;
+}
+
+.status-1 {
+	background: #eef9f0;
+	color: #2e8b57;
+} /* 정상 - 연두 */
+.status-2 {
+	background: #fff4e6;
+	color: #e67e22;
+} /* 정지 - 주황 */
+.status-9 {
+	background: #f2f4f6;
+	color: #8b95a1;
+} /* 탈퇴 - 회색 */
+
+/* 관리 액션 버튼 (상세보기 + 더보기 아이콘) */
+.manage-action {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+}
+
+.btn-detail {
+	background: #fff;
+	border: 1px solid #ddd;
+	padding: 5px 12px;
+	border-radius: 4px;
+	font-size: 12px;
+	color: #555;
+	cursor: pointer;
+}
+
+.btn-detail:hover {
+	background: #f5f5f5;
+}
+
+.btn-more {
+	background: none;
+	border: none;
+	color: #aaa;
+	cursor: pointer;
+	padding: 5px;
+}
+
+/* 페이지네이션 */
+.pagination-wrapper {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 20px;
+	border-top: 1px solid #eee;
+}
+
+.pagination {
+	display: flex;
+	gap: 5px;
+	margin: 0 auto;
+}
+
+.pagination a {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	color: #555;
+	text-decoration: none;
+	font-size: 13px;
+}
+
+.pagination a.active {
+	background: #901e2e;
+	color: #fff;
+	border-color: #901e2e;
+}
+
+.list-count-select {
+	padding: 6px 10px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	color: #555;
+	outline: none;
+}
+/* 초기화 버튼 스타일 */
+.btn-reset {
+	background: #f1f3f5;
+	color: #495057;
+	border: 1px solid #ced4da;
+	border-radius: 4px;
+	padding: 0 15px;
+	font-size: 13px;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	gap: 5px;
+}
+
+.btn-reset:hover {
+	background: #e9ecef;
+}

@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <title>회원 관리 | Trady Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/adminSidebar.css">
     <link rel="stylesheet" href="/assets/css/adminMember.css">
+    <script defer src="/assets/js/adminMember.js"></script>
 </head>
 <body>
 
@@ -12,76 +14,103 @@
     <div th:replace="~{fragments/adminSidebar :: adminSidebar('member')}"></div>
 
     <div class="content">
-        <h1>회원 관리</h1>
+        <div class="page-header">
+            <h1>회원 관리</h1>
+            <div class="breadcrumb">홈 > 회원 관리</div>
+        </div>
 
-        <div class="member-header-actions">
-            <div class="member-count">
-                <strong>전체 회원 수: </strong> 
-                <span th:text="${list != null ? #lists.size(list) : 0} + '명'">0명</span>
-            </div>
-            
-            <div class="search-container">
-                <form th:action="@{/admin/member}" method="get">
-                    <select name="status">
-                        <option value="" th:selected="${searchVO.status == null}">전체 상태</option>
-                        <option value="1" th:selected="${searchVO.status == 1}">정상</option>
-                        <option value="2" th:selected="${searchVO.status == 2}">정지</option>
-                        <option value="9" th:selected="${searchVO.status == 9}">탈퇴</option>
-                    </select>
-                    
-                    <select name="searchType">
-                        <option value="id" th:selected="${searchVO.searchType == 'id'}">아이디</option>
-                        <option value="name" th:selected="${searchVO.searchType == 'name'}">이름</option>
-                        <option value="nickname" th:selected="${searchVO.searchType == 'nickname'}">닉네임</option>
-                    </select>
-                    
-                    <input type="text" name="keyword" th:value="${searchVO.keyword}" placeholder="검색어를 입력하세요">
-                    <button type="submit">검색</button>
-                </form>
+        <div class="member-top-panel">
+            <div class="summary-card">
+                <div class="summary-info">
+                    <span class="summary-title">전체 회원 수</span>
+                    <div class="summary-count">
+                        <strong th:text="${count}">0</strong>명
+                    </div>
+                </div>
+                <div class="summary-icon">
+                    <i class="fa-regular fa-user"></i>
+                </div>
             </div>
 
-            <div class="action-btns">
-                <button class="btn-gray">정지 처리</button>
-                <button class="btn-danger">강제 탈퇴</button>
+            <div class="control-actions">
+                <form th:action="@{/admin/member}" method="get" class="search-form">
+    				<select name="searchType" class="search-select">
+        				<option value="nickname" th:selected="${searchVO.searchType == 'nickname'}">회원 닉네임</option>
+			        	<option value="id" th:selected="${searchVO.searchType == 'id'}">아이디</option>
+        				<option value="name" th:selected="${searchVO.searchType == 'name'}">이름</option>
+    				</select>
+    
+    				<div class="search-input-box">
+        				<input type="text" name="keyword" th:value="${searchVO.keyword}" placeholder="검색어를 입력하세요">
+        				<button type="submit" class="search-icon-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+    				</div>
+    	
+    				<button type="button" class="btn-reset" onclick="location.href='/admin/member'">
+       					<i class="fa-solid fa-rotate-right"></i> 초기화
+			    	</button>
+				</form>
+
+                <div class="action-btns">
+                    <button type="button" class="btn-gray">정지 처리</button>
+                    <button type="button" class="btn-danger">강제 탈퇴</button>
+                </div>
             </div>
         </div>
 
-        <table class="member-table">
-            <thead>
-                <tr>
-                    <th><input type="checkbox"></th>
-                    <th>회원 번호</th>
-                    <th>닉네임</th>
-                    <th>이메일</th>
-                    <th>가입일</th>
-                    <th>포인트</th>
-                    <th>상태</th>
-                    <th>관리</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:if="${#lists.isEmpty(list)}">
-                    <td colspan="8" style="text-align:center; padding: 50px;">조회된 회원 정보가 없습니다.</td>
-                </tr>
-                <tr th:each="member : ${list}">
-                    <td><input type="checkbox"></td>
-                    <td th:text="${member.userNum}">0</td>
-                    <td th:text="${member.nickname}">닉네임</td>
-                    <td th:text="${member.email}">email@example.com</td>
-                    <td th:text="${member.createdAt}">YYYY-MM-DD</td>
-                    <td th:text="${#numbers.formatInteger(member.point, 0, 'COMMA') + 'P'}">0P</td>
-                    <td>
-                        <span class="status-badge" 
-                              th:classappend="'status-' + ${member.status}"
-                              th:text="${member.status == 1 ? '정상' : (member.status == 2 ? '정지' : '탈퇴')}">
-                        </span>
-                    </td>
-                    <td>
-                        <button class="btn-detail">상세보기</button>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="table-container">
+            <table class="member-table">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;"><input type="checkbox" id="checkAll"></th>
+                        <th>회원 번호</th>
+                        <th>닉네임</th>
+                        <th>이메일</th>
+                        <th>가입일</th>
+                        <th>최근 로그인</th> 
+                        <th>포인트</th>
+                        <th>상태</th>
+                        <th>관리</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${#lists.isEmpty(list)}">
+                        <td colspan="9" class="empty-state">조회된 회원 정보가 없습니다.</td>
+                    </tr>
+                    <tr th:each="member : ${list}">
+                        <td><input type="checkbox" class="check-item" th:value="${member.userNum}"></td>
+                        <td th:text="${member.userNum}">10001</td>
+                        <td th:text="${member.nickname}">행복한토끼</td>
+                        <td th:text="${member.email}">email@example.com</td>
+                        <td th:text="${member.createdAt}">2024-06-18</td>
+                        
+                        <td th:text="${member.lastLogin}">2024-06-18 14:25</td> 
+                        
+                        <td th:text="${#numbers.formatInteger(member.point, 0, 'COMMA') + 'P'}">12,450P</td>
+                        <td>
+                            <span class="status-badge" 
+                                  th:classappend="'status-' + ${member.status}"
+                                  th:text="${member.status == 1 ? '정상' : (member.status == 2 ? '정지' : '탈퇴')}">정상</span>
+                        </td>
+                        <td>
+                            <div class="manage-action">
+                                <button class="btn-detail">상세보기</button>
+                                <button class="btn-more"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="pagination-wrapper">
+                <div class="pagination" th:utext="${page}">
+                    </div>
+                
+                <select class="list-count-select">
+                    <option>10개씩 보기</option>
+                    <option>20개씩 보기</option>
+                </select>
+            </div>
+        </div>
     </div>
 </div>
 

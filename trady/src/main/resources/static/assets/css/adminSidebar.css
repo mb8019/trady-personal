@@ -1,100 +1,146 @@
-/* [1] 레이아웃 및 전체 설정 */
-body { 
-    margin: 0; 
-    padding: 0; 
-    font-family: 'Segoe UI', sans-serif; 
-    background-color: #f7f9fa; 
+/* [1] 전역 설정 */
+* {
+	box-sizing: border-box; /* 패딩/보더가 너비에 포함되도록 강제 */
+	margin: 0;
+	padding: 0;
 }
 
+body {
+	font-family: 'Segoe UI', sans-serif;
+	background-color: #f7f9fa;
+	overflow-x: hidden; /* 전체 화면 가로 스크롤 방지 */
+}
+
+/* [2] 메인 레이아웃 */
 .wrapper {
-    display: flex;
-    min-height: 100vh;
+	display: flex;
+	min-height: 100vh;
+	width: 100%;
 }
 
+/* [3] 사이드바 - 절대 변하지 않는 너비 */
+.admin-sidebar {
+	width: 250px;
+	flex-shrink: 0; /* [필수] 사이드바 너비 고정 */
+	background-color: #1a202c;
+	color: #a0aec0;
+	display: flex;
+	flex-direction: column;
+}
+
+/* [4] 콘텐츠 영역 - 사이드바를 제외한 나머지 공간 */
 .content {
-    flex: 1;
-    padding: 40px;
+	flex: 1; /* [필수] 남은 공간을 꽉 채움 */
+	padding: 40px;
+	min-width: 0; /* [핵심] 내부 요소가 삐져나가는 것 방지 */
+	overflow-x: auto; /* 내용이 너무 크면 가로 스크롤 허용 */
 }
 
 .content-header h1 {
-    font-size: 24px;
-    font-weight: bold;
-    color: #222;
-    margin-top: 0;
-    margin-bottom: 30px;
+	font-size: 24px;
+	font-weight: bold;
+	color: #222;
+	margin-bottom: 30px;
 }
 
-/* [2] 사이드바 뼈대 */
-.admin-sidebar {
-    width: 250px;
-    min-height: 100vh;
-    background-color: #1a202c;
-    color: #a0aec0;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
+/* [5] 대시보드 카드 영역 */
+.dashboard-container {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 20px;
+	width: 100%; /* 부모 너비 안에서만 존재 */
 }
 
+.dashboard-card {
+	flex: 1;
+	min-width: 300px; /* 카드가 너무 작아지면 다음 줄로 넘어감 */
+	background: #fff;
+	padding: 20px;
+	border-radius: 8px;
+	border: 1px solid #e2e8f0;
+	/* [보안] 내용이 넘치지 않게 방어 */
+	overflow: hidden;
+}
+
+/* [6] 대시보드 내부 요소 강제 방어 (중요!) */
+.dashboard-card img, .dashboard-card canvas, .dashboard-card table {
+	max-width: 100% !important; /* 부모 카드 너비를 절대 넘지 않음 */
+	height: auto !important;
+}
+
+/* [7] 사이드바 디자인 및 active 완벽 방어 */
 .brand-link {
-    display: block;
-    padding: 25px 20px;
-    font-size: 1.5rem;
-    color: #fff;
-    text-decoration: none;
-    font-weight: bold;
-    border-bottom: 1px solid #2d3748;
-    text-align: center;
+	display: block;
+	padding: 25px 20px;
+	font-size: 1.5rem;
+	color: #fff;
+	text-decoration: none;
+	font-weight: bold;
+	border-bottom: 1px solid #2d3748;
+	text-align: center;
 }
-.brand-link span { color: #e53e3e; }
+
+.brand-link span {
+	color: #e53e3e;
+}
 
 .sidebar-nav {
-    padding-top: 10px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
-.sidebar-nav .menu-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
+	padding-top: 10px;
+	flex: 1;
+	display: flex;
+	flex-direction: column;
 }
 
-.sidebar-nav a, .logout-btn {
-    display: flex;
-    align-items: center;
-    padding: 15px 20px;
-    color: #cbd5e0;
-    text-decoration: none;
-    transition: background-color 0.2s, color 0.2s;
-    width: 100%;
+.sidebar-nav .menu-list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	flex: 1;
+	display: flex;
+	flex-direction: column;
 }
+
+/* a 태그의 100% width 강제를 없애서 자연스럽게 채워지게 함 */
+.sidebar-nav a, .logout-btn {
+	display: flex;
+	align-items: center;
+	padding: 15px 20px;
+	color: #cbd5e0;
+	text-decoration: none;
+	transition: background-color 0.2s;
+}
+
+/* [추가/수정됨] 아이콘 크기 및 간격 완벽 세팅 */
 .sidebar-nav a i, .logout-btn i {
-    width: 30px;
-    font-size: 1.1rem;
+	width: 30px;
+	font-size: 1.1rem;
+	margin-right: 12px; /* 글자와 아이콘 사이의 간격 벌리기 */
+	text-align: center; /* 30px 공간 안에서 아이콘 중앙 정렬 */
 }
 
 .sidebar-nav a:hover, .logout-btn:hover {
-    background-color: #2d3748;
-    color: #fff;
-}
-.sidebar-nav a.active {
-    background-color: #7c2d3c;
-    color: #fff;
-    border-radius: 4px;
-    margin: 0 10px;
+	background-color: #2d3748;
+	color: #fff;
 }
 
-/* [3] 로그아웃 버튼 */
+/* 여기서 범인 검거! (마진 20px 만큼 너비에서 빼줌) */
+.sidebar-nav a.active {
+	background-color: #7c2d3c;
+	color: #fff;
+	border-radius: 4px;
+	margin: 0 10px;
+	width: calc(100% - 20px);
+}
+
 .logout-btn {
-    background: none;
-    border: none;
-    cursor: pointer;
-    border-top: 1px solid #2d3748;
-    margin-top: auto !important;
-    text-align: left;
-    margin-bottom: 20px;
-    font-size: 1rem;
+	background: none;
+	border: none;
+	cursor: pointer;
+	border-top: 1px solid #2d3748;
+	margin-top: auto !important;
+	text-align: left;
+	margin-bottom: 20px;
+	font-size: 1rem;
+	color: #cbd5e0;
+	width: 100%; /* 로그아웃은 마진이 없으니 100% 줘도 됨 */
 }

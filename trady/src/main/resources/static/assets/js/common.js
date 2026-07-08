@@ -11,11 +11,11 @@ window.TRADY_DATA = {
   // 상품 목록 (ITEMS) — 실제 DB 연동 전까지 비어 있음. 등록 시 채워집니다.
   items: [],
   categories: {
-    '전자기기':['스마트폰','노트북·PC','태블릿','카메라','음향기기','게임기','생활가전'],
-    '의류·패션':['남성의류','여성의류','신발','가방·지갑','패션잡화'],
-    '가구·인테리어':['소파','침대','책상·식탁','수납·정리','주방용품','조명'],
-    '스포츠·레저':['자전거','캠핑','헬스','구기·라켓','골프','낚시'],
-    '도서·취미':['도서','음반','피규어·키덜트','보드게임','악기'],
+    '전자제품':['스마트폰','노트북·PC','태블릿','카메라','음향기기','게임기','생활가전'],
+    '의류':['남성의류','여성의류','신발','가방·지갑','패션잡화'],
+    '가구/인테리어':['소파','침대','책상·식탁','수납·정리','주방용품','조명'],
+    '스포츠/레저':['자전거','캠핑','헬스','구기·라켓','골프','낚시'],
+    '도서':['도서','음반','피규어·키덜트','보드게임','악기'],
     '자동차':['국산차','수입차','오토바이','자동차용품']
   },
   priceRanges:[
@@ -174,6 +174,28 @@ function buildCatMenu(){
 /* ---------- 초기화 ----------
    Thymeleaf fragment 가 헤더/푸터를 서버 렌더하므로 주입하지 않고 이벤트만 연결.
    active: 현재 탭 강조 (home/market/community/chat/mypage) */
+/* ===== 안읽음 배지 갱신 (카카오톡식) =====
+   - 알림: TRADY_DATA.notifications 중 안읽음(!read) 개수
+   - 채팅: localStorage 'trady_chat_unread' (chat.js가 갱신). 없으면 0.
+   숫자 0이면 배지를 감춤. 다른 페이지에서도 tradyUpdateBadges() 호출 가능. */
+function tradyUpdateBadges(){
+  function setBadge(el, n, dot){
+    if(!el) return;
+    if(n > 0){
+      el.textContent = dot ? '' : (n > 99 ? '99+' : String(n));
+      el.classList.remove('hidden');
+    } else {
+      el.classList.add('hidden');
+    }
+  }
+  var notifs = (window.TRADY_DATA && window.TRADY_DATA.notifications) || [];
+  var notifUnread = notifs.filter(function(n){ return !n.read; }).length;
+  var chatUnread = 0;
+  try { chatUnread = parseInt(localStorage.getItem('trady_chat_unread') || '0', 10) || 0; } catch(e){}
+  setBadge(document.getElementById('notifDot'), notifUnread, true);   // 벨: 점만
+  setBadge(document.getElementById('chatBadge'), chatUnread, false);  // 채팅: 숫자
+}
+
 function tradyInitHeader(active){
   // #site-header 가 있으면(정적 HTML 방식) 주입, 없으면(Thymeleaf) 건너뜀
   var h = document.getElementById('site-header');
@@ -201,6 +223,9 @@ function tradyInitHeader(active){
       });
     }
   } catch(e){}
+
+  // ===== 안읽음 배지 (카카오톡식): 0이면 숨김 =====
+  tradyUpdateBadges();
 
   function toggle(id){
     var menus = ['notifMenu','userMenu','regionMenu','catMenu'];
@@ -336,11 +361,16 @@ function tradyReport(type, targetNum, targetName){
       if(!tName){ tradyToast('신고 대상을 입력해 주세요.'); return; }
     }
     var payload = { targetType: t, targetNum: (targetNum!=null?Number(targetNum):null), targetName: tName, reasonCode: reason, detail: detail };
-    try{
-      fetch('/api/reports', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) }).catch(function(){});
-    }catch(e){}
-    close();
-    tradyToast('신고가 접수되었습니다. 검토 후 조치할게요.');
+    var submitBtn = document.getElementById('rptSubmit');
+    if(submitBtn) submitBtn.disabled = true;
+    fetch('/api/reports', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) })
+      .then(function(r){ return r.json().catch(function(){ return { ok: r.ok }; }); })
+      .then(function(res){
+        close();
+        if(res && res.ok === false){ tradyToast(res.msg || '신고 접수에 실패했습니다.'); }
+        else { tradyToast('신고가 접수되었습니다. 검토 후 조치할게요.'); }
+      })
+      .catch(function(){ close(); tradyToast('신고 접수 중 오류가 발생했습니다.'); });
   };
 }
 

@@ -1,77 +1,183 @@
-/* ===== 채팅(chat) 스크립트 ===== */
+/* ===== 채팅(chat) 스크립트 =====
+   GET/POST /api/chat/rooms, /api/chat/rooms/{roomNum}/messages 로 실제 DB 연동.
+   자동 응답(더미) 없음 — 상대방은 실제 로그인한 다른 사용자여야 메시지가 옵니다.
+   실시간 소켓이 없으므로 짧은 주기 폴링으로 상대 메시지/안읽음을 반영합니다. */
 tradyInitHeader('chat');
 
 (function(){
-  var rooms = {};
-  var threads = {};
-  var replies = {};
-  var cur = null, filter='전체';
-  var order = [];
+  var login = window.TRADY_LOGIN || {};
+  var myNum = login.userNum;
 
-  function lastOf(id){ var a=threads[id]||[]; for(var i=a.length-1;i>=0;i--) if(a[i].f!=='sys') return a[i].t; return ''; }
+  if(myNum == null){
+    alert('로그인 후 이용 가능합니다.');
+    location.href = '/member/login';
+    return;
+  }
 
+  var rooms = [];          // 서버가 준 방 목록 원본
+  var cur = null;          // 현재 선택된 roomNum
+  var filter = '전체';
+  var msgCache = [];       // 현재 방 메시지 캐시
+  var listTimer = null, roomTimer = null;
+
+  function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function won(n){ return Number(n||0).toLocaleString()+'원'; }
+  function nowTime(ts){
+    var d = ts ? new Date(ts) : new Date();
+    var h=d.getHours(), ap=h<12?'오전':'오후'; h=h%12||12;
+    return ap+' '+h+':'+String(d.getMinutes()).padStart(2,'0');
+  }
+  function roomOf(id){ for(var i=0;i<rooms.length;i++) if(String(rooms[i].roomNum)===String(id)) return rooms[i]; return null; }
+
+  /* ===== 방 목록 ===== */
   function renderFilters(){
     document.getElementById('chatFilters').innerHTML = ['전체','안 읽음','판매','구매'].map(function(f){
       return '<button class="cf'+(filter===f?' on':'')+'" data-f="'+f+'">'+f+'</button>';
     }).join('');
-    document.querySelectorAll('[data-f]').forEach(function(b){ b.onclick=function(){ filter=b.getAttribute('data-f'); renderRooms(); renderFilters(); }; });
+    document.querySelectorAll('[data-f]').forEach(function(b){ b.onclick=function(){ filter=b.getAttribute('data-f'); renderFilters(); renderRooms(); }; });
   }
-  function renderRooms(){
-    var list = order.filter(function(id){
-      var r=rooms[id];
-      if(filter==='안 읽음') return r.unread>0;
-      if(filter==='판매') return r.role==='sell';
-      if(filter==='구매') return r.role==='buy';
+
+  function visibleRooms(){
+    return rooms.filter(function(r){
+      var role = String(r.sellerNum)===String(myNum) ? 'sell' : 'buy';
+      if(filter==='안 읽음') return (r.unreadCount||0) > 0;
+      if(filter==='판매') return role==='sell';
+      if(filter==='구매') return role==='buy';
       return true;
     });
+  }
+
+  function renderRooms(){
+    var list = visibleRooms();
+    var box = document.getElementById('chatRooms');
     if(!list.length){
-      document.getElementById('chatRooms').innerHTML = '<div class="empty" style="margin:10px"><div class="ico">💬</div><div class="t">진행 중인 채팅이 없어요</div><div class="s">관심 상품에서 채팅을 시작해 보세요</div></div>';
+      box.innerHTML = '<div class="empty" style="margin:10px"><div class="ico">💬</div><div class="t">진행 중인 채팅이 없어요</div><div class="s">관심 상품에서 채팅을 시작해 보세요</div></div>';
       return;
     }
-    document.getElementById('chatRooms').innerHTML = list.map(function(id){
-      var r=rooms[id], on=id===cur;
-      return '<div class="room'+(on?' on':'')+'" data-room="'+id+'"><div class="ravatar '+r.th+'" style="font-size:22px">'+r.icon+'</div>'+
-        '<div style="flex:1;min-width:0"><div class="rtop"><span class="rname">'+r.name+'</span><span class="rregion">'+r.region+'</span><span class="rtime">'+r.time+'</span></div>'+
-        '<div class="rlast"><span>'+lastOf(id)+'</span>'+(!on&&r.unread>0?'<span class="runread">'+r.unread+'</span>':'')+'</div></div></div>';
+    box.innerHTML = list.map(function(r){
+      var on = String(r.roomNum)===String(cur);
+      var unread = (!on && r.unreadCount>0) ? '<span class="runread">'+r.unreadCount+'</span>' : '';
+      return '<div class="room'+(on?' on':'')+'" data-room="'+r.roomNum+'"><div class="ravatar th-elec" style="font-size:22px">'+userSvg()+'</div>'+
+        '<div style="flex:1;min-width:0"><div class="rtop"><span class="rname">'+esc(r.opponentName||'상대')+'</span><span class="rtime">'+(r.updatedAt?fmtDate(r.updatedAt):'')+'</span></div>'+
+        '<div class="rlast"><span>'+esc(r.lastMessage||'대화를 시작해 보세요')+'</span>'+unread+'</div></div></div>';
     }).join('');
-    document.querySelectorAll('[data-room]').forEach(function(el){ el.onclick=function(){ cur=el.getAttribute('data-room'); renderRoom(); renderRooms(); }; });
+    document.querySelectorAll('[data-room]').forEach(function(el){
+      el.onclick = function(){ selectRoom(el.getAttribute('data-room')); };
+    });
   }
-  function renderRoom(){
-    var r=rooms[cur];
+
+  function fmtDate(ts){
+    var d=new Date(ts); if(isNaN(d)) return '';
+    var now=new Date();
+    if(d.toDateString()===now.toDateString()) return nowTime(ts);
+    return (d.getMonth()+1)+'월 '+d.getDate()+'일';
+  }
+
+  function syncBadge(){
+    var total=0; rooms.forEach(function(r){ total += (r.unreadCount||0); });
+    try { localStorage.setItem('trady_chat_unread', String(total)); } catch(e){}
+    if(typeof tradyUpdateBadges==='function') tradyUpdateBadges();
+  }
+
+  function loadRooms(preserveSelection){
+    return fetch('/api/chat/rooms?userNum='+myNum)
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(list){
+        rooms = list||[];
+        syncBadge();
+        renderRooms();
+        if(!preserveSelection && cur==null && rooms.length){ selectRoom(rooms[0].roomNum); }
+        else if(cur!=null && !roomOf(cur)){ cur=null; renderRoom(); }
+      })
+      .catch(function(){ /* 네트워크 오류 시 조용히 무시 (폴링) */ });
+  }
+
+  /* ===== 대화방 ===== */
+  function selectRoom(roomNum){
+    cur = String(roomNum);
+    renderRooms();
+    loadMessages(true);
+    if(roomTimer) clearInterval(roomTimer);
+    roomTimer = setInterval(function(){ loadMessages(false); }, 4000);
+  }
+
+  function renderRoomShell(){
+    var r = roomOf(cur);
     if(!r){
       document.getElementById('chatRoom').innerHTML = '<div class="empty" style="margin:auto"><div class="ico">💬</div><div class="t">채팅을 선택해 주세요</div></div>';
       return;
     }
-    var msgs = threads[cur].map(function(m){
-      if(m.f==='sys') return '<div class="msg sys"><div class="msg-sys">'+m.t+'</div></div>';
-      var unread = m.f==='me'&&m.read===false ? '<span class="msg-unread">1</span>':'';
-      return '<div class="msg '+m.f+'"><div class="msg-line"><div class="bubble">'+m.t+'</div><div class="msg-meta">'+unread+'<span class="msg-time">'+(m.tm||'')+'</span></div></div></div>';
-    }).join('');
     document.getElementById('chatRoom').innerHTML =
-      '<div class="cr-head"><div class="avatar" style="width:40px;height:40px;font-size:20px" >'+userSvg()+'</div>'+
-        '<div><div style="display:flex;align-items:center;gap:7px"><span class="nm">'+r.name+'</span><span class="rate">'+r.rate+'</span></div><div class="rg">'+r.region+'</div></div></div>'+
-      '<div class="cr-prod"><div class="pimg '+r.th+'">'+r.icon+'</div><div class="pinfo"><div style="display:flex;align-items:center;gap:8px"><span class="status-badge st-sold">판매중</span><span class="ptitle">'+r.product+'</span></div><div class="pprice">'+r.price+'</div></div>'+
-        '<a class="btn btn-ghost" href="item-detail.html?id=1" style="padding:9px 16px;font-size:13px;border-radius:10px">상품 보기</a></div>'+
-      '<div class="cr-msgs" id="crMsgs"><div class="cr-date"><span>2026년 6월 25일</span></div>'+msgs+'</div>'+
-      '<div class="cr-quick">'+['네고 가능한가요?','직거래 가능할까요?','택배 되나요?','지금 거래 가능해요'].map(function(q){return '<button class="qchip" data-q="'+q+'">'+q+'</button>';}).join('')+'</div>'+
-      '<div class="cr-input"><div class="box"><input id="crInput" placeholder="메시지를 입력하세요"></div><button class="send" id="crSend">전송</button></div>';
-    scrollDown();
+      '<div class="cr-head"><div class="avatar" style="width:40px;height:40px;font-size:20px">'+userSvg()+'</div>'+
+        '<div><div style="display:flex;align-items:center;gap:7px"><span class="nm">'+esc(r.opponentName||'상대')+'</span></div></div></div>'+
+      '<div class="cr-prod"><div class="pimg th-elec">📦</div><div class="pinfo"><div style="display:flex;align-items:center;gap:8px"><span class="ptitle">'+esc(r.itemTitle||'삭제된 상품')+'</span></div><div class="pprice">'+(r.itemPrice!=null?won(r.itemPrice):'')+'</div></div>'+
+        (r.itemNum? '<a class="btn btn-ghost" href="/item-detail.html?id='+r.itemNum+'" style="padding:9px 16px;font-size:13px;border-radius:10px">상품 보기</a>' : '')+'</div>'+
+      '<div class="cr-msgs" id="crMsgs"></div>'+
+      '<div class="cr-input"><div class="box"><input id="crInput" placeholder="메시지를 입력하세요" autocomplete="off"></div><button class="send" id="crSend">전송</button></div>';
     document.getElementById('crSend').onclick = send;
     document.getElementById('crInput').onkeydown = function(e){ if(e.key==='Enter'){ e.preventDefault(); send(); } };
-    document.querySelectorAll('[data-q]').forEach(function(b){ b.onclick=function(){ sendText(b.getAttribute('data-q')); }; });
   }
-  function scrollDown(){ var el=document.getElementById('crMsgs'); if(el) el.scrollTop=el.scrollHeight; }
-  function nowTime(){ var d=new Date(),h=d.getHours(),ap=h<12?'오전':'오후'; h=h%12||12; return ap+' '+h+':'+String(d.getMinutes()).padStart(2,'0'); }
-  function send(){ var i=document.getElementById('crInput'); var t=i.value.trim(); if(!t) return; sendText(t); i.value=''; }
-  function sendText(t){
-    var msg={f:'me',t:t,tm:nowTime(),read:false};
-    threads[cur].push(msg); renderRoom();
-    // 카카오톡식 읽음 처리 + 자동 답장
-    setTimeout(function(){
-      msg.read=true;
-      threads[cur].push({f:'them',t:replies[cur]||'넵 확인했습니다!',tm:nowTime()});
-      renderRoom(); renderRooms();
-    }, 2400);
+
+  function renderRoom(){ renderRoomShell(); renderMessages(); }
+
+  function renderMessages(){
+    var wrap = document.getElementById('crMsgs');
+    if(!wrap) return;
+    if(!msgCache.length){
+      wrap.innerHTML = '<div class="msg sys"><div class="msg-sys">채팅이 시작되었어요. 안전한 거래를 위해 무리한 가격 할인이나 선입금은 주의해 주세요.</div></div>';
+      return;
+    }
+    var atBottom = (wrap.scrollTop + wrap.clientHeight) >= (wrap.scrollHeight - 20);
+    wrap.innerHTML = msgCache.map(function(m){
+      var mine = String(m.senderNum)===String(myNum);
+      var unread = (mine && m.isRead==='N') ? '<span class="msg-unread">1</span>' : '';
+      return '<div class="msg '+(mine?'me':'them')+'"><div class="msg-line"><div class="bubble">'+esc(m.content)+'</div>'+
+        '<div class="msg-meta">'+unread+'<span class="msg-time">'+nowTime(m.createdAt)+'</span></div></div></div>';
+    }).join('');
+    if(atBottom || msgCache._justSent) wrap.scrollTop = wrap.scrollHeight;
+    msgCache._justSent = false;
   }
-  renderFilters(); renderRooms(); renderRoom();
+
+  function loadMessages(scrollToBottom){
+    if(cur==null) return;
+    return fetch('/api/chat/rooms/'+cur+'/messages?userNum='+myNum)
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(list){
+        msgCache = list||[];
+        if(scrollToBottom) msgCache._justSent = true;
+        renderRoom();
+        loadRooms(true);   // 목록의 안읽음/마지막 메시지 동기화
+      })
+      .catch(function(){});
+  }
+
+  function send(){
+    var input = document.getElementById('crInput');
+    var text = input.value.trim();
+    if(!text || cur==null) return;
+    input.value='';
+    var sendBtn = document.getElementById('crSend');
+    if(sendBtn) sendBtn.disabled = true;
+    fetch('/api/chat/rooms/'+cur+'/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ content: text })
+    }).then(function(r){ return r.json().catch(function(){ return {ok:false}; }); })
+      .then(function(res){
+        if(!res || res.ok===false){ tradyToast((res&&res.msg)||'전송에 실패했습니다.'); input.value=text; return; }
+        msgCache._justSent=true; loadMessages(true);
+      })
+      .catch(function(){ tradyToast('전송에 실패했습니다.'); input.value=text; })
+      .finally(function(){ if(sendBtn) sendBtn.disabled=false; });
+  }
+
+  /* ===== 시작 ===== */
+  renderFilters();
+  renderRoom();
+  loadRooms(false).then(function(){
+    // 상품 상세 "채팅하기" 에서 ?room= 으로 들어온 경우 해당 방을 바로 선택
+    var q = new URLSearchParams(location.search).get('room');
+    if(q && roomOf(q)) selectRoom(q);
+  });
+  if(listTimer) clearInterval(listTimer);
+  listTimer = setInterval(function(){ loadRooms(true); }, 6000);
 })();

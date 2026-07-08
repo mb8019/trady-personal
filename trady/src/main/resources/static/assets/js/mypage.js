@@ -21,6 +21,16 @@ tradyInitHeader('mypage');
   var reviews = [];
   var notif = { chat:true, deal:true, marketing:false };
   var tradeFilter='all', reviewScore=5;
+  var wishItems = [];
+
+  // ItemVO → 카드용 정규화
+  var CAT_ICON = {'전자제품':['th-elec','📱'],'의류':['th-fashion','👕'],'가구/인테리어':['th-furniture','🛋️'],'스포츠/레저':['th-sports','⚽'],'도서':['th-hobby','📚'],'자동차':['th-car','🚗']};
+  var STATUS_LABEL = {1:'판매중',2:'예약중',3:'거래완료'};
+  function mMajorOf(sub){ var C=d.categories||{}; for(var m in C){ if((C[m]||[]).indexOf(sub)>=0) return m; } return null; }
+  function mIcon(c){ var mj=mMajorOf(c)||c; return CAT_ICON[mj]||['th-elec','📦']; }
+  function normItem(v){ var ic=mIcon(v.cateName); return { id:v.itemNum, title:v.title||'', price:v.price||0, th:ic[0], icon:(v.thumbnail?'':ic[1]), thumbnail:v.thumbnail||'', status:STATUS_LABEL[v.status]||'판매중' }; }
+  function loadMine(){ fetch('/api/items/mine').then(function(r){return r.ok?r.json():[];}).then(function(l){ myListings=(l||[]).map(normItem); if(tab==='listings'||tab==='profile') render(); }).catch(function(){ myListings=[]; }); }
+  function loadWish(){ fetch('/api/items/wish').then(function(r){return r.ok?r.json():[];}).then(function(l){ wishItems=(l||[]).map(normItem); if(tab==='wishlist'||tab==='profile') render(); }).catch(function(){ wishItems=[]; }); }
 
   function renderNav(){
     document.getElementById('mpNav').innerHTML = navDefs.map(function(a){
@@ -36,10 +46,7 @@ tradyInitHeader('mypage');
     document.getElementById('mpTitle').textContent = meta[tab][0];
     document.getElementById('mpSub').textContent = meta[tab][1];
     var c = document.getElementById('mpContent');
-    if(tab==='profile')	 {
-	    c.innerHTML = viewProfile();
-	    bindProfile();
-	}
+    if(tab==='profile') c.innerHTML = viewProfile();
     else if(tab==='listings') c.innerHTML = viewListings();
     else if(tab==='trades'){ c.innerHTML = viewTrades(); bindTrades(); }
     else if(tab==='wishlist') c.innerHTML = viewWishlist();
@@ -47,60 +54,16 @@ tradyInitHeader('mypage');
     else if(tab==='settings'){ c.innerHTML = viewSettings(); bindSettings(); }
   }
 
-  
-	  
   function viewProfile(){
-      
-	var profileImage = d.user.photo
-	        ? '<img src="/assets/upload/' + d.user.photo + '" class="profile-img-preview">'
-	        : userSvg().replace('width="18" height="18"', 'width="40" height="40"');
-	var likedCount = d.items.filter(function(p){return window.tradyLikes[p.id];}).length;
-      var stat = [
-          ['판매중', myListings.filter(function(p){return p.status==='판매중';}).length, '#1F9D6B'],
-          ['거래완료', trades.filter(function(t){return t.status==='거래완료';}).length + myListings.filter(function(p){return p.status==='거래완료';}).length, '#2a2122'],
-          ['찜한 상품', likedCount, '#D62F54'],
-          ['받은 후기', reviews.length, '#2a2122']
-      ];
-
-      return '<div class="prof-card">' +
-          '<div class="pavatar-wrap">' +
-		  '<div class="pavatar" id="profileImageBox">' +
-		      profileImage +
-		  '</div>' +
-              '<button type="button" class="profile-edit-btn" id="profileEditBtn">✎</button>' +
-          '</div>' +
-
-          '<div style="flex:1">' +
-              '<div class="pname"><b>' + d.user.name + '</b><span>@' + d.user.nickname + '</span></div>' +
-              '<div class="pfollow"><span><b style="color:#2a2122">0</b> 팔로워</span><span><b style="color:#2a2122">0</b> 팔로잉</span></div>' +
-              '<div class="pbar-wrap"><div class="pbar-top"><span style="color:#8a8082">평점</span><span class="v"><span style="color:#e3dadd">★</span> <span style="color:#b0a6a8;font-weight:600">평가 없음</span></span></div><div class="pbar"><i style="width:0"></i></div></div>' +
-          '</div>' +
-
-		  '<div class="photo-modal hidden" id="photoModal">' +
-		      '<div class="photo-modal-box modern">' +
-		          '<button type="button" class="modal-close" id="closePhotoBtn">×</button>' +
-
-		          
-		          '<h3>프로필 사진 변경</h3>' +
-		          '<p class="modal-desc">현재 사진을 확인하고 새 이미지를 선택해 주세요.</p>' +
-
-		          '<div class="photo-preview" id="photoPreview">사진 미리보기</div>' +
-
-		          '<input type="file" id="profileUpload" accept="image/*" style="display:none">' +
-
-		          '<div class="photo-actions">' +
-		              '<button type="button" id="choosePhotoBtn" class="btn-light">사진 선택</button>' +
-		              '<button type="button" id="savePhotoBtn" class="btn-primary">변경 확정</button>' +
-		          '</div>' +
-		      '</div>' +
-		  '</div>' +
-      '</div>' +
-
-      '<div class="stats">' +
-          stat.map(function(s){
-              return '<div class="stat"><div class="l">' + s[0] + '</div><div class="v" style="color:' + s[2] + '">' + s[1] + '</div></div>';
-          }).join('') +
-      '</div>';
+    var likedCount = wishItems.length;
+    var stat = [['판매중',myListings.filter(function(p){return p.status==='판매중';}).length,'#1F9D6B'],
+      ['거래완료',trades.filter(function(t){return t.status==='거래완료';}).length+myListings.filter(function(p){return p.status==='거래완료';}).length,'#2a2122'],
+      ['찜한 상품',likedCount,'#D62F54'],['받은 후기',reviews.length,'#2a2122']];
+    return '<div class="prof-card"><div class="pavatar">'+userSvg().replace('width="18" height="18"','width="40" height="40"')+'</div>'+
+      '<div style="flex:1"><div class="pname"><b>'+d.user.name+'</b><span>@'+d.user.nickname+'</span></div>'+
+      '<div class="pfollow"><span><b style="color:#2a2122">0</b> 팔로워</span><span><b style="color:#2a2122">0</b> 팔로잉</span></div>'+
+      '<div class="pbar-wrap"><div class="pbar-top"><span style="color:#8a8082">평점</span><span class="v"><span style="color:#e3dadd">★</span> <span style="color:#b0a6a8;font-weight:600">평가 없음</span></span></div><div class="pbar"><i style="width:0"></i></div></div></div></div>'+
+      '<div class="stats">'+stat.map(function(s){return '<div class="stat"><div class="l">'+s[0]+'</div><div class="v" style="color:'+s[2]+'">'+s[1]+'</div></div>';}).join('')+'</div>';
   }
   function viewListings(){
     return '<div class="mp-grid3">'+myListings.map(function(p){
@@ -110,7 +73,7 @@ tradyInitHeader('mypage');
         '<div class="li-body"><div class="t">'+p.title+'</div><div class="p">'+T.won(p.price)+'</div></div></div>';
     }).join('')+'</div>';
   }
-  window.mpDelete = function(e,id){ e.stopPropagation(); if(confirm('이 글을 삭제할까요?')){ myListings=myListings.filter(function(p){return p.id!==id;}); render(); } };
+  window.mpDelete = function(e,id){ e.stopPropagation(); if(confirm('이 상품을 삭제할까요?')){ fetch('/api/items/'+id,{method:'DELETE'}).then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(){ myListings=myListings.filter(function(p){return p.id!==id;}); render(); }).catch(function(){ alert('삭제 실패'); }); } };
 
   function viewTrades(){
     var tabs=[['all','전체'],['buy','구매'],['sell','판매']];
@@ -128,10 +91,11 @@ tradyInitHeader('mypage');
   function bindTrades(){ document.querySelectorAll('[data-tf]').forEach(function(b){ b.onclick=function(){ tradeFilter=b.getAttribute('data-tf'); render(); }; }); }
 
   function viewWishlist(){
-    var liked = d.items.filter(function(p){return window.tradyLikes[p.id];});
-    if(liked.length===0) return '<div class="empty"><div class="ico">🤍</div><div class="t">아직 찜한 상품이 없어요</div><div class="s">마음에 드는 상품에 ♥를 눌러보세요</div><a class="btn btn-primary" href="item-list.html" style="margin-top:18px;padding:11px 22px">상품 둘러보기</a></div>';
+    var liked = wishItems;
+    if(liked.length===0) return '<div class="empty"><div class="ico">🤍</div><div class="t">아직 찜한 상품이 없어요</div><div class="s">마음에 드는 상품에 ♥를 눌러보세요</div><a class="btn btn-primary" href="/item-list.html" style="margin-top:18px;padding:11px 22px">상품 둘러보기</a></div>';
     return '<div class="mp-grid3">'+liked.map(function(p){
-      return '<div class="li-card" onclick="location.href=\'item-detail.html?id='+p.id+'\'"><div class="li-thumb '+p.th+'"><span class="emoji">'+p.icon+'</span></div><div class="li-body"><div class="t">'+p.title+'</div><div class="p">'+T.won(p.price)+'</div></div></div>';
+      var thumb = p.thumbnail ? '<div class="li-thumb" style="background:url('+p.thumbnail+') center/cover no-repeat"></div>' : '<div class="li-thumb '+p.th+'"><span class="emoji">'+p.icon+'</span></div>';
+      return '<div class="li-card" onclick="location.href=\'/item-detail.html?id='+p.id+'\'">'+thumb+'<div class="li-body"><div class="t">'+p.title+'</div><div class="p">'+T.won(p.price)+'</div></div></div>';
     }).join('')+'</div>';
   }
 
@@ -196,119 +160,6 @@ tradyInitHeader('mypage');
     };
   }
 
-  function bindProfile(){
-      var selectedFile = null;
-
-	  document.getElementById('profileEditBtn').onclick = function(){
-
-	      if(d.user.photo){
-	          photoPreview.innerHTML =
-	              '<img src="/assets/upload/' + d.user.photo + '" class="preview-img">';
-	      }else{
-	          photoPreview.innerHTML = '사진 미리보기';
-	      }
-
-	      photoModal.classList.remove('hidden');
-	  }
-
-      document.getElementById('closePhotoBtn').onclick = function(){
-          selectedFile = null;
-          document.getElementById('photoModal').classList.add('hidden');
-          document.getElementById('photoPreview').innerHTML = '사진 미리보기';
-      };
-
-      document.getElementById('choosePhotoBtn').onclick = function(){
-          document.getElementById('profileUpload').click();
-      };
-
-      document.getElementById('profileUpload').onchange = function(){
-          selectedFile = this.files[0];
-
-          if(!selectedFile) return;
-
-          var reader = new FileReader();
-
-          reader.onload = function(e){
-              document.getElementById('photoPreview').innerHTML =
-                  '<img src="' + e.target.result + '">';
-          };
-
-          reader.readAsDataURL(selectedFile);
-      };
-
-      document.getElementById('savePhotoBtn').onclick = function(){
-          if(!selectedFile){
-              alert('변경할 사진을 선택하세요.');
-              return;
-          }
-
-          var formData = new FormData();
-          formData.append('photo', selectedFile);
-
-		  var tokenMeta = document.querySelector('meta[name="csrf-token"]');
-		  var headerMeta = document.querySelector('meta[name="csrf-header"]');
-
-		  if (!tokenMeta || !headerMeta) {
-		      alert('CSRF 토큰 정보가 없습니다.');
-		      return;
-		  }
-
-		  var token = tokenMeta.content;
-		  var header = headerMeta.content;
-
-          fetch('/member/updatePhoto', {
-              method: 'POST',
-              headers: {
-                  [header]: token
-              },
-              body: formData
-          })
-          .then(function(res){
-              return res.json();
-          })
-		  .then(function(param){
-		      if(param.result == 'success'){
-
-		          d.user.photo = param.photo;
-				
-		          alert('프로필 사진이 변경되었습니다.');
-				  $('#profileImageBox').html(
-				         '<img src="/assets/upload/' + param.photo + '" class="profile-img-preview">'
-				     );
-
-				     $('.avatar').first().html(
-				         '<img src="/assets/upload/' + param.photo + '" class="header-profile-img">'
-				     );
-
-				     $('#photoModal').addClass('hidden');
-				  $('#sideAvatar').html(
-				      '<img src="/assets/upload/' + param.photo + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">'
-				  );
-				  
-		          document.getElementById('photoModal').classList.add('hidden');
-
-				  $('#headerAvatar').html(
-				             '<img src="/assets/upload/' + param.photo + '" class="header-profile-img">'
-				         );
-				  
-		          render();
-
-		      }else{
-		          alert('프로필 사진 변경 실패');
-		      }
-		  });
-      };
-  }
-  
-  
-  
-  
-  
-  
-  
+  loadMine(); loadWish();
   render();
-  
-  
-  
-  
 })();

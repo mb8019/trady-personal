@@ -1,10 +1,9 @@
 /* ===== Trady 공통 스타일 (common.css) ===== */
 /* 디자인 시스템: Pretendard / Primary #D62F54 / Maroon #8E2042 / 배경 #FAF8F9 */
-/* 헤더/푸터 스타일은 header.css / footer.css 로 분리 — 각 페이지 <head>에서 개별 <link>로 로드 */  
-@import url("header.css");
-@import url("footer.css");
+/* 헤더/푸터 스타일은 header.css / footer.css 로 분리 — 각 페이지 <head>에서 개별 <link>로 로드 */
+
 :root{
-  --primary:#D62F54;  
+  --primary:#D62F54;
   --primary-dark:#c0264a;
   --maroon:#8E2042;
   --bg:#FAF8F9;
@@ -20,7 +19,7 @@
   --reserved:#E8722B; /* 예약중 */
   --done:#9a9092;   /* 거래완료 */
 }
- 
+
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
 body{
@@ -71,7 +70,8 @@ main{flex:1;}
 .card-body{padding:13px 15px 15px;}
 .card-title{font-size:14px;color:var(--ink-2);line-height:1.45;height:40px;overflow:hidden;}
 .card-price{font-size:18px;font-weight:800;margin-top:7px;}
-.card-meta{display:flex;align-items:center;justify-content:space-between;margin-top:11px;border-top:1px solid var(--line-soft);padding-top:10px;font-size:12px;color:var(--muted);}
+.card-meta{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:11px;border-top:1px solid var(--line-soft);padding-top:10px;font-size:12px;color:var(--muted);}
+.card-meta .cm-stat{color:#c08b97;font-weight:600;}
 .badge{position:absolute;top:10px;left:10px;color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;}
 .like-btn{position:absolute;top:8px;right:8px;width:34px;height:34px;border:none;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:#cdbfc3;box-shadow:0 2px 6px rgba(0,0,0,.08);}
 .like-btn.on{color:var(--primary);}
@@ -116,3 +116,32 @@ textarea.input{resize:vertical;line-height:1.6;}
 .empty .s{font-size:13.5px;color:var(--muted-2);margin-top:6px;}
 
 /* 헤더/푸터 스타일은 header.css / footer.css 참고 (상단 @import) */
+
+/* ===== 신고 모달 ===== */
+.rpt-overlay{position:fixed;inset:0;background:rgba(30,10,16,.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;}
+.rpt-modal{width:100%;max-width:460px;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(80,20,40,.3);}
+.rpt-head{display:flex;align-items:flex-start;justify-content:space-between;padding:22px 24px 16px;border-bottom:1px solid #f4eef0;}
+.rpt-kicker{font-size:12.5px;font-weight:700;color:#D62F54;}
+.rpt-title{font-size:17px;font-weight:800;color:#2a2122;margin-top:5px;}
+.rpt-title b{color:#8E2042;}
+.rpt-x{width:32px;height:32px;border:none;background:#f6eef1;border-radius:9px;font-size:20px;color:#8a8082;cursor:pointer;line-height:1;flex-shrink:0;}
+.rpt-x:hover{background:#efe1e6;color:#2a2122;}
+.rpt-body{padding:20px 24px;}
+.rpt-label{font-size:14px;font-weight:700;color:#2a2122;margin-bottom:10px;}
+.rpt-reasons{display:flex;flex-direction:column;gap:8px;}
+.rpt-reason{display:flex;align-items:center;gap:11px;padding:12px 15px;border:1.5px solid #ecdee2;border-radius:11px;cursor:pointer;font-size:14.5px;color:#3a3133;transition:border-color .12s,background .12s;}
+.rpt-reason:hover{border-color:#e2b8c3;}
+.rpt-reason input{accent-color:#D62F54;width:17px;height:17px;flex-shrink:0;}
+.rpt-reason:has(input:checked){border-color:#D62F54;background:#fdf2f5;font-weight:600;}
+.rpt-textarea{width:100%;border:1.5px solid #ecdee2;border-radius:12px;padding:13px 15px;font-size:14.5px;outline:none;color:#2a2122;resize:vertical;line-height:1.6;font-family:inherit;box-sizing:border-box;}
+.rpt-textarea:focus{border-color:#D62F54;}
+.rpt-hint{font-size:12.5px;color:#a3939a;line-height:1.6;margin-top:12px;}
+.rpt-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px 22px;}
+
+/* 신고 버튼 (공용) */
+.report-btn{display:inline-flex;align-items:center;gap:5px;background:none;border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:#a3939a;padding:6px 8px;border-radius:8px;}
+.report-btn:hover{color:#D62F54;background:#fdf2f5;}
+
+/* 토스트 */
+.rpt-toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:#2a2122;color:#fff;font-size:14px;font-weight:600;padding:14px 22px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:300;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;}
+.rpt-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}

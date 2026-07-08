@@ -39,11 +39,19 @@
          WHERE r.ROOM_NUM = #{roomNum}
     </select>
 
-    <!-- 방 없으면 생성, 있으면 기존 방 번호 반환 (간단 버전: 호출 측에서 분기 권장) -->
-    <select id="findOrCreateRoom" parameterType="kr.spring.chat.vo.ChatRoomVO" resultType="long">
+    <!-- 이 상품 + 이 구매자 조합의 기존 방 조회 -->
+    <select id="findRoomByItemAndBuyer" resultType="long">
         SELECT ROOM_NUM FROM CHAT_ROOMS
          WHERE ITEM_NUM = #{itemNum} AND BUYER_NUM = #{buyerNum} AND IS_DELETED = 0
     </select>
+
+    <insert id="insertRoom" parameterType="kr.spring.chat.vo.ChatRoomVO">
+        <selectKey keyProperty="roomNum" resultType="long" order="BEFORE">
+            SELECT SEQ_CHAT_ROOMS.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO CHAT_ROOMS (ROOM_NUM, ITEM_NUM, SELLER_NUM, BUYER_NUM, LAST_MESSAGE, UPDATED_AT, IS_DELETED)
+        VALUES (#{roomNum}, #{itemNum}, #{sellerNum}, #{buyerNum}, NULL, SYSDATE, 0)
+    </insert>
 
     <update id="updateLastMessage">
         UPDATE CHAT_ROOMS SET LAST_MESSAGE = #{lastMessage}, UPDATED_AT = SYSDATE
@@ -69,5 +77,10 @@
         UPDATE CHAT_MESSAGES SET IS_READ = 'Y'
          WHERE ROOM_NUM = #{roomNum} AND SENDER_NUM != #{userNum} AND IS_READ = 'N'
     </update>
+
+    <!-- 등록 보조 -->
+    <select id="findUserNumById" resultType="long">
+        SELECT USER_NUM FROM USERS WHERE USER_ID = #{userId}
+    </select>
 
 </mapper>

@@ -28,10 +28,19 @@ public class ItemController {
     public String list() { return "thviews/item/item-list"; }
 
     @GetMapping("/item-detail.html")
-    public String detail() { return "thviews/item/item-detail"; }
+    public String detail(Principal principal, org.springframework.ui.Model model) {
+        // 로그인 사용자의 실제 USER_NUM 을 서버에서 확정해 화면에 내려줌 (인증 객체 구조에 의존하지 않음)
+        Long loginUserNum = principal != null ? itemService.findUserNumById(principal.getName()) : null;
+        model.addAttribute("loginUserNum", loginUserNum);
+        return "thviews/item/item-detail";
+    }
 
     @GetMapping("/item-write.html")
-    public String write() { return "thviews/item/item-write"; }
+    public String write(Principal principal) {
+        // 비로그인 접근 차단 (직접 URL 접근 대비 — 서버 측 최종 방어)
+        if (principal == null) return "redirect:/member/login";
+        return "thviews/item/item-write";
+    }
 
     @GetMapping("/item-update.html")
     public String update() { return "thviews/item/item-update"; }
@@ -57,7 +66,7 @@ public class ItemController {
         p.put("priceMin", priceMin); p.put("priceMax", priceMax);
         p.put("q", q); p.put("sort", sort);
         return itemService.list(p);
-    }  
+    }
 
     @GetMapping("/api/items/{itemNum}")
     @ResponseBody

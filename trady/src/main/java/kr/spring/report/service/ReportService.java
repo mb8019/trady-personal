@@ -32,4 +32,8 @@ public class ReportService {
     public void process(Long reportNum) {
         reportMapper.updateStatus(reportNum, 1);   // 처리완료
     }
+
+    public Long findUserNumById(String userId) {
+        return reportMapper.findUserNumById(userId);
+    }
 }

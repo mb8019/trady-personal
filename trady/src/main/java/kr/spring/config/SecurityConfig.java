@@ -60,6 +60,7 @@ public class SecurityConfig{
 	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {	
 		return http
 				// URL 접근 권한 설정
+				.csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
 				.authorizeHttpRequests(authorize-> authorize
 						//롤 설정을 먼저 하고 permitAll()를 호출해야 정상적으로 롤이 지정됨
 						// /admin/**: ROLE_ADMIN 권한 필요 지정

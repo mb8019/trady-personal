@@ -26,7 +26,8 @@ public class ItemServiceImpl implements ItemService {
     public ItemVO detail(Long itemNum) {
         itemMapper.increaseView(itemNum);          // 조회수 +1
         ItemVO item = itemMapper.findByNum(itemNum);
-        if (item != null) item.setImages(itemMapper.findImages(itemNum));
+        // ITEM_IMAGE 테이블에 IMAGE_URL 컬럼이 없어(설계서 원본 스키마) 이미지 목록은 아직 조회하지 않음.
+        // 이미지 URL을 저장하려면 ITEM_IMAGE 에 컬럼 추가 후 findImages 호출을 다시 켜세요.
         return item;
     }
 
@@ -34,12 +35,14 @@ public class ItemServiceImpl implements ItemService {
     @Transactional
     public Long register(ItemVO item) {
         itemMapper.insert(item);                    // useGeneratedKeys 로 itemNum 채움
-        if (item.getImages() != null) {
-            for (ItemImageVO img : item.getImages()) {
-                img.setItemNum(item.getItemNum());
-                itemMapper.insertImage(img);
-            }
-        }
+        // ITEM_IMAGE 테이블에 IMAGE_URL 컬럼이 없어(설계서 원본 스키마) 이미지 저장은 아직 하지 않음.
+        // 컬럼 추가 후 아래 주석을 해제하세요.
+        // if (item.getImages() != null) {
+        //     for (ItemImageVO img : item.getImages()) {
+        //         img.setItemNum(item.getItemNum());
+        //         itemMapper.insertImage(img);
+        //     }
+        // }
         return item.getItemNum();
     }
 
@@ -77,7 +80,7 @@ public class ItemServiceImpl implements ItemService {
     public List<ItemVO> wishList(Long userNum) {
         return itemMapper.findWishItems(userNum);
     }
-  
+
     @Override
     public List<CategoryVO> categories() {
         return itemMapper.findCategories();

@@ -37,4 +37,9 @@
         UPDATE REPORTS SET STATUS = #{status} WHERE REPORT_NUM = #{reportNum}
     </update>
 
+    <!-- 등록 보조 -->
+    <select id="findUserNumById" resultType="long">
+        SELECT USER_NUM FROM USERS WHERE USER_ID = #{userId}
+    </select>
+
 </mapper>

@@ -1,47 +1,94 @@
-/* ===== 상품 상세(item-detail) 스크립트 ===== */
+/* ===== 상품 상세(item-detail) 스크립트 =====
+   GET /api/items/{id} 로 DB 조회 (서버가 조회수 +1). 내 상품이면 수정/삭제. */
 tradyInitHeader('market');
 
 (function(){
-  var d = window.TRADY_DATA, T = window.TRADY;
-  var id = Number(T.param('id')) || 1;
-  var p = d.items.filter(function(x){return x.id===id;})[0] || d.items[0];
-  if(!p){
-    document.getElementById('detail').innerHTML = '<div class="empty" style="margin:40px auto;grid-column:1/-1"><div class="ico">📦</div><div class="t">상품을 찾을 수 없어요</div><div class="s">삭제되었거나 존재하지 않는 상품입니다</div></div>';
-    return;
+  var d = window.TRADY_DATA, T = window.TRADY, login = window.TRADY_LOGIN || {};
+  var id = T.param('id');
+  var box = document.getElementById('detail');
+  var CAT_ICON = {
+    '전자제품':['th-elec','📱'], '의류':['th-fashion','👕'], '가구/인테리어':['th-furniture','🛋️'],
+    '스포츠/레저':['th-sports','⚽'], '도서':['th-hobby','📚'], '자동차':['th-car','🚗']
+  };
+  var STATUS = {1:['판매중','#1F9D6B'],2:['예약중','#E8722B'],3:['거래완료','#9a9092']};
+
+  if(!id){ notFound(); return; }
+
+  function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function nl2br(s){ return esc(s).replace(/\n/g,'<br>'); }
+  function majorOf(sub){ var C=d.categories||{}; for(var m in C){ if((C[m]||[]).indexOf(sub)>=0) return m; } return null; }
+  function iconFor(c){ var mj=majorOf(c)||c; return CAT_ICON[mj]||['th-elec','📦']; }
+  function fmtTime(ts){ if(!ts) return '방금'; var dt=new Date(ts); if(isNaN(dt)) return ts;
+    var diff=(Date.now()-dt.getTime())/1000;
+    if(diff<3600) return Math.floor(diff/60)+'분 전'; if(diff<86400) return Math.floor(diff/3600)+'시간 전';
+    return (dt.getMonth()+1)+'월 '+dt.getDate()+'일'; }
+  function notFound(){ box.innerHTML = '<div class="empty" style="margin:40px auto;grid-column:1/-1"><div class="ico">📦</div><div class="t">상품을 찾을 수 없어요</div><div class="s">삭제되었거나 존재하지 않는 상품입니다</div></div>'; }
+
+  function render(v){
+    var ic = iconFor(v.cateName);
+    var mine = login.userNum != null && v.sellerNum != null && String(login.userNum)===String(v.sellerNum);
+    var st = STATUS[v.status] || STATUS[1];
+    var liked = !!window.tradyLikes[v.itemNum];
+    var img = v.thumbnail
+      ? '<div class="detail-img" style="background:url('+v.thumbnail+') center/cover no-repeat"><span class="label">'+esc(v.cateName||'')+'</span></div>'
+      : '<div class="detail-img '+ic[0]+'"><span class="emoji">'+ic[1]+'</span><span class="label">'+esc(v.cateName||'')+'</span></div>';
+
+    var actions = mine
+      ? '<div class="d-actions"><a class="btn btn-ghost" href="/item-update.html?id='+v.itemNum+'" style="flex:1;height:52px;display:flex;align-items:center;justify-content:center;text-decoration:none">수정하기</a>'+
+        '<button class="btn btn-danger-ghost" id="dDelete" style="flex:1;height:52px">삭제하기</button></div>'
+      : '<div class="d-actions"><button class="d-like'+(liked?' on':'')+'" id="dLike">♥</button>'+
+        '<button class="d-chat" id="dChat">채팅하기</button></div>';
+
+    var reportOrOwner = mine ? '' :
+      '<div style="margin-top:18px;text-align:right"><button class="report-btn" id="dReport">🚨 이 판매글 신고</button></div>';
+
+    box.innerHTML = img +
+      '<div>'+
+        '<div style="display:flex;align-items:center;gap:9px"><div class="d-cat">'+esc((majorOf(v.cateName)? majorOf(v.cateName)+' › ':'')+(v.cateName||'중고거래'))+'</div>'+
+          '<span style="font-size:12px;font-weight:700;padding:3px 11px;border-radius:999px;color:#fff;background:'+st[1]+'">'+st[0]+'</span></div>'+
+        '<h1 class="d-title">'+esc(v.title)+'</h1>'+
+        '<div class="d-meta">'+esc(v.region||'지역 미정')+' · '+fmtTime(v.createdAt)+' · 조회 '+(v.viewCount||0).toLocaleString()+'</div>'+
+        '<div class="d-price">'+T.won(v.price||0)+'</div>'+
+        '<div class="d-divider"></div>'+
+        '<a class="d-seller" href="/seller.html?name='+encodeURIComponent(v.sellerName||'')+'">'+
+          '<div class="avatar" style="width:48px;height:48px">'+userSvg()+'</div>'+
+          '<div style="flex:1"><div class="nm">'+esc(v.sellerName||'판매자')+'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c3b4b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></div><div class="rg">'+esc(v.region||'')+'</div></div>'+
+        '</a>'+
+        actions +
+        '<div class="d-desc-h">상품 설명</div><p class="d-desc">'+nl2br(v.content)+'</p>'+
+        reportOrOwner +
+      '</div>';
+
+    if(mine){
+      document.getElementById('dDelete').onclick = function(){
+        if(!confirm("'"+v.title+"' 상품을 삭제할까요?")) return;
+        fetch('/api/items/'+v.itemNum, { method:'DELETE' })
+          .then(function(r){ if(!r.ok) throw 0; return r.text(); })
+          .then(function(){ tradyToast('삭제되었습니다.'); setTimeout(function(){ location.href='/mypage.html?tab=listings'; },600); })
+          .catch(function(){ tradyToast('삭제 실패'); });
+      };
+    } else {
+      document.getElementById('dLike').onclick = function(){ window.tradyLikes[v.itemNum]=!window.tradyLikes[v.itemNum]; this.classList.toggle('on', !!window.tradyLikes[v.itemNum]); };
+      document.getElementById('dReport').onclick = function(){ tradyReport('ITEMS', v.itemNum, v.title); };
+      document.getElementById('dChat').onclick = function(){
+        if(login.userNum == null){ alert('로그인 후 이용 가능합니다.'); location.href='/member/login'; return; }
+        var btn=this; btn.disabled=true;
+        // 이 상품(판매자)과의 채팅방을 찾거나 새로 생성 → 실제 채팅방으로 이동 (더미 응답 없음, 실제 상대 유저와 대화)
+        fetch('/api/chat/rooms', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ itemNum:v.itemNum, sellerNum:v.sellerNum })
+        }).then(function(r){ return r.json().catch(function(){ return {ok:false}; }); })
+          .then(function(res){
+            if(res && res.ok && res.roomNum){ location.href='/chat.html?room='+res.roomNum; }
+            else { btn.disabled=false; tradyToast((res&&res.msg)||'채팅방을 열 수 없습니다.'); }
+          })
+          .catch(function(){ btn.disabled=false; tradyToast('채팅방을 여는 중 오류가 발생했습니다.'); });
+      };
+    }
   }
 
-  // 조회수 증가 (세션 메모리)
-  window.tradyViews = window.tradyViews || {};
-  window.tradyViews[id] = (window.tradyViews[id]||0) + 1;
-  var views = p.views + window.tradyViews[id];
-
-  var liked = !!window.tradyLikes[id];
-  var desc = '판매자가 작성한 상세 설명이 들어가는 영역입니다.\n실제 거래 시 상품 상태와 구성품을 꼭 확인하세요. 직거래 또는 택배 거래 모두 가능합니다.';
-
-  document.getElementById('detail').innerHTML =
-    '<div class="detail-img '+p.th+'"><span class="emoji">'+p.icon+'</span><span class="label">'+p.sub+'</span></div>'+
-    '<div>'+
-      '<div class="d-cat">'+p.cat+' › '+p.sub+'</div>'+
-      '<h1 class="d-title">'+p.title+'</h1>'+
-      '<div class="d-meta">'+p.loc+' · '+p.time+' · 조회 '+views.toLocaleString()+'</div>'+
-      '<div class="d-price">'+T.won(p.price)+'</div>'+
-      '<div class="d-divider"></div>'+
-      '<a class="d-seller" href="seller.html?name='+encodeURIComponent(p.seller)+'">'+
-        '<div class="avatar" style="width:48px;height:48px">'+userSvg()+'</div>'+
-        '<div style="flex:1"><div class="nm">'+p.seller+'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c3b4b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></div><div class="rg">'+p.loc+'</div></div>'+
-        '<div class="rate"><div class="lb">평점</div><div class="v"><span style="color:#F0A500">★</span>4.2</div></div>'+
-      '</a>'+
-      '<div class="d-actions">'+
-        '<button class="d-like'+(liked?' on':'')+'" id="dLike">♥</button>'+
-        '<a class="d-chat" href="chat.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">채팅하기</a>'+
-      '</div>'+
-      '<div class="d-desc-h">상품 설명</div><p class="d-desc">'+desc+'</p>'+
-      '<div style="margin-top:18px;text-align:right"><button class="report-btn" id="dReport">🚨 이 판매글 신고</button></div>'+
-    '</div>';
-
-  document.getElementById('dLike').onclick = function(){
-    window.tradyLikes[id] = !window.tradyLikes[id];
-    this.classList.toggle('on', !!window.tradyLikes[id]);
-  };
-  document.getElementById('dReport').onclick = function(){ tradyReport('ITEMS', id, p.title); };
+  fetch('/api/items/'+id)
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(v){ if(!v || !v.itemNum){ notFound(); return; } render(v); })
+    .catch(function(){ notFound(); });
 })();

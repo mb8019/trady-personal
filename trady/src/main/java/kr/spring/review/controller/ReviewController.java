@@ -7,7 +7,10 @@ import kr.spring.review.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import java.security.Principal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 거래 후기 컨트롤러
@@ -33,8 +36,29 @@ public class ReviewController {
 
     @PostMapping("/api/reviews")
     @ResponseBody
-    public String apiWrite(@RequestBody ReviewVO review) {
+    public Map<String, Object> apiWrite(@RequestBody ReviewVO review, Principal principal) {
+        Map<String, Object> res = new HashMap<>();
+        if (principal == null) {
+            res.put("ok", false);
+            res.put("msg", "로그인이 필요합니다.");
+            return res;
+        }
+        // 작성자 = 로그인 사용자 (클라이언트 값 신뢰하지 않음)
+        Long buyerNum = reviewService.findUserNumById(principal.getName());
+        if (buyerNum == null) {
+            res.put("ok", false);
+            res.put("msg", "회원 정보를 찾을 수 없습니다.");
+            return res;
+        }
+        // 본인에게는 후기 작성 불가
+        if (review.getTargetNum() != null && review.getTargetNum().equals(buyerNum)) {
+            res.put("ok", false);
+            res.put("msg", "본인에게는 거래 후기를 작성할 수 없습니다.");
+            return res;
+        }
+        review.setBuyerNum(buyerNum);
         reviewService.write(review);
-        return "ok";
+        res.put("ok", true);
+        return res;
     }
 }

@@ -14,4 +14,7 @@ public interface ReportMapper {
     ReportVO findByNum(Long reportNum);
     int insert(ReportVO report);
     int updateStatus(@Param("reportNum") Long reportNum, @Param("status") int status);
+
+    // 등록 보조
+    Long findUserNumById(@Param("userId") String userId);
 }

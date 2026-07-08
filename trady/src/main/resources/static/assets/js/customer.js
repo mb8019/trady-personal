@@ -1,5 +1,7 @@
 /* ===== 고객센터 인터랙션 (customer.js) =====
    페이지에 존재하는 요소를 감지해 자동 동작. */
+tradyInitHeader('');
+
 (function () {
   var SS_KEY = 'trady_inquiries';
 
@@ -140,5 +142,7 @@
     renderInquiries();
     initInquiryWrite();
     renderInquiryDetail();
+    var csBtn = document.getElementById('csReport');
+    if (csBtn) csBtn.onclick = function () { tradyReport('GENERAL'); };
   });
 })();

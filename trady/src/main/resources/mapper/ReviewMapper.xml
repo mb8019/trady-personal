@@ -53,4 +53,9 @@
           FROM REVIEWS WHERE TARGET_NUM = #{targetNum} AND IS_DELETED = 0
     </select>
 
+    <!-- 등록 보조 -->
+    <select id="findUserNumById" resultType="long">
+        SELECT USER_NUM FROM USERS WHERE USER_ID = #{userId}
+    </select>
+
 </mapper>

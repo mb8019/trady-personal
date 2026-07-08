@@ -37,4 +37,8 @@ public class ReviewService {
         Double avg = reviewMapper.avgScore(targetNum);
         return avg == null ? 0d : avg;
     }
+
+    public Long findUserNumById(String userId) {
+        return reviewMapper.findUserNumById(userId);
+    }
 }

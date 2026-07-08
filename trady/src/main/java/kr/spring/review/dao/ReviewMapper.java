@@ -15,4 +15,7 @@ public interface ReviewMapper {
     int insert(ReviewVO review);
     int softDelete(Long reviewNum);
     Double avgScore(Long targetNum);              // 평점 평균
+
+    // 등록 보조
+    Long findUserNumById(@Param("userId") String userId);
 }

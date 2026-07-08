@@ -115,9 +115,9 @@ tradyInitHeader('market');
     var title=document.getElementById('fTitle').value.trim();
     var price=document.getElementById('fPrice').value.replace(/[^0-9]/g,'');
     var region=getRegion();
-    var content=(document.getElementById('fContent')||{}).value || '';
+    var content=(document.getElementById('fDesc')||{}).value || '';
     var miss=[];
-    if(!title) miss.push('제목'); if(!form.category) miss.push('카테고리'); if(!price) miss.push('가격');
+    if(!title) miss.push('제목'); if(!form.category) miss.push('카테고리'); if(!price) miss.push('가격'); if(!content.trim()) miss.push('상세 설명');
     var err=document.getElementById('formErr');
     if(miss.length){ err.innerHTML='<div class="form-err">'+miss.join(', ')+' 항목을 입력해 주세요</div>'; return; }
     err.innerHTML='';

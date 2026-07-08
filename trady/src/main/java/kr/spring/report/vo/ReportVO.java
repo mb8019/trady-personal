@@ -23,4 +23,7 @@ public class ReportVO {
     private int status;          // STATUS (0 WAIT / 1 DONE)
     private Timestamp createdAt; // CREATED_AT
     private String image;        // IMAGE
+
+    // 신고 대상 표시명(상품명/닉네임 등) — DB 컬럼 없음. 저장 시 DETAIL 앞에 병합됩니다.
+    private String targetName;
 }

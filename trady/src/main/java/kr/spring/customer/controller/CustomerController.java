@@ -6,6 +6,7 @@ import kr.spring.customer.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import java.security.Principal;
 import java.util.List;
 
 /**
@@ -24,14 +25,24 @@ public class CustomerController {
     @GetMapping("/faq-list.html")
     public String faqList() { return "thviews/customer/faq-list"; }
 
+    // 1:1 문의는 로그인 사용자만 이용 — 직접 URL 접근까지 서버에서 최종 차단
     @GetMapping("/inquiry-list.html")
-    public String inquiryList() { return "thviews/customer/inquiry-list"; }
+    public String inquiryList(Principal principal) {
+        if (principal == null) return "redirect:/member/login";
+        return "thviews/customer/inquiry-list";
+    }
 
     @GetMapping("/inquiry-write.html")
-    public String inquiryWrite() { return "thviews/customer/inquiry-write"; }
+    public String inquiryWrite(Principal principal) {
+        if (principal == null) return "redirect:/member/login";
+        return "thviews/customer/inquiry-write";
+    }
 
     @GetMapping("/inquiry-detail.html")
-    public String inquiryDetail() { return "thviews/customer/inquiry-detail"; }
+    public String inquiryDetail(Principal principal) {
+        if (principal == null) return "redirect:/member/login";
+        return "thviews/customer/inquiry-detail";
+    }
 
     /* ===== 데이터 API ===== */
 

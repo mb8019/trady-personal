@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -24,6 +23,12 @@
   <div th:replace="~{fragments/footer :: siteFooter}"></div>
 </div>
 <script src="/assets/js/regions.js"></script>
+<script th:inline="javascript">
+  window.TRADY_LOGIN = {
+    userNum:  /*[[${loginUserNum}]]*/ null,
+    nickname: ''
+  };
+</script>
 <script src="/assets/js/common.js"></script>
 <script src="/assets/js/item-detail.js"></script>
 </body>

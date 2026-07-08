@@ -1,6 +1,5 @@
-
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +29,8 @@
       <div style="display:flex;gap:7px;padding:8px 12px 2px">
         <button class="btn btn-maroon" id="priceApply" style="flex:1;padding:9px;font-size:13px;border-radius:9px">적용</button>
       </div>
-      <a class="btn btn-primary" href="item-write.html" style="margin-top:18px;width:100%;padding:13px">+ 상품 등록</a>
+      <a sec:authorize="isAuthenticated()" class="btn btn-primary" href="item-write.html" style="margin-top:18px;width:100%;padding:13px">+ 상품 등록</a>
+      <a sec:authorize="isAnonymous()" class="btn btn-primary" href="javascript:void(0)" onclick="alert('로그인 후 이용 가능합니다.'); location.href='/member/login';" style="margin-top:18px;width:100%;padding:13px">+ 상품 등록</a>
     </aside>
 
     <section style="flex:1;min-width:0">

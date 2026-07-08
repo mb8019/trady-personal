@@ -12,10 +12,14 @@ import java.util.List;
 public interface ChatMapper {
     List<ChatRoomVO> findRooms(Long userNum);
     ChatRoomVO findRoom(Long roomNum);
-    Long findOrCreateRoom(ChatRoomVO room);
+    Long findRoomByItemAndBuyer(@Param("itemNum") Long itemNum, @Param("buyerNum") Long buyerNum);
+    int insertRoom(ChatRoomVO room);
     int updateLastMessage(@Param("roomNum") Long roomNum, @Param("lastMessage") String lastMessage);
 
     List<ChatMessageVO> findMessages(Long roomNum);
     int insertMessage(ChatMessageVO message);
     int markRead(@Param("roomNum") Long roomNum, @Param("userNum") Long userNum);
+
+    // 등록 보조
+    Long findUserNumById(@Param("userId") String userId);
 }

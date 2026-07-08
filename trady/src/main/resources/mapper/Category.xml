@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.spring.category.dao.CategoryMapper">
+
+    <resultMap id="categoryMap" type="kr.spring.category.vo.CategoryVO">
+        <id property="cateNum" column="CATE_NUM"/>
+        <result property="name" column="NAME"/>
+        <result property="parentNum" column="PARENT_NUM"/>
+        <result property="sortOrder" column="SORT_ORDER"/>
+        <result property="parentName" column="PARENT_NAME"/>
+     
+    </resultMap>
+
+    <!-- 대분류 목록 -->
+    <select id="selectParentList" resultMap="categoryMap">
+        SELECT CATE_NUM,
+               NAME,
+               PARENT_NUM,
+               SORT_ORDER,
+               NULL AS PARENT_NAME
+             
+        FROM CATEGORIES
+        WHERE PARENT_NUM IS NULL
+        ORDER BY SORT_ORDER ASC, CATE_NUM ASC
+    </select>
+
+    <!-- 소분류 목록 -->
+    <select id="selectChildList" resultMap="categoryMap">
+        SELECT c.CATE_NUM,
+               c.NAME,
+               c.PARENT_NUM,
+               c.SORT_ORDER,
+               p.NAME AS PARENT_NAME
+              
+        FROM CATEGORIES c
+        JOIN CATEGORIES p
+          ON c.PARENT_NUM = p.CATE_NUM
+        WHERE c.PARENT_NUM IS NOT NULL
+        ORDER BY p.SORT_ORDER ASC,
+                 c.SORT_ORDER ASC,
+                 c.CATE_NUM ASC
+    </select>
+
+    <!-- 전체 목록 -->
+    <select id="selectCategoryList" resultMap="categoryMap">
+        SELECT c.CATE_NUM,
+               c.NAME,
+               c.PARENT_NUM,
+               c.SORT_ORDER,
+               p.NAME AS PARENT_NAME
+              
+        FROM CATEGORIES c
+        LEFT JOIN CATEGORIES p
+          ON c.PARENT_NUM = p.CATE_NUM
+        ORDER BY NVL(c.PARENT_NUM, c.CATE_NUM),
+                 c.PARENT_NUM NULLS FIRST,
+                 c.SORT_ORDER ASC
+    </select>
+
+    <!-- 상세 조회 -->
+    <select id="selectCategory" parameterType="long" resultMap="categoryMap">
+        SELECT c.CATE_NUM,
+               c.NAME,
+               c.PARENT_NUM,
+               c.SORT_ORDER,
+               p.NAME AS PARENT_NAME
+           
+        FROM CATEGORIES c
+        LEFT JOIN CATEGORIES p
+          ON c.PARENT_NUM = p.CATE_NUM
+        WHERE c.CATE_NUM = #{cateNum}
+    </select>
+
+    <!-- 등록 -->
+    <insert id="insertCategory" parameterType="kr.spring.category.vo.CategoryVO">
+        INSERT INTO CATEGORIES (
+            CATE_NUM,
+            NAME,
+            PARENT_NUM,
+            SORT_ORDER
+        ) VALUES (
+            CATEGORIES_SEQ.NEXTVAL,
+            #{name},
+            #{parentNum},
+            #{sortOrder}
+        )
+    </insert>
+
+    <!-- 수정 -->
+    <update id="updateCategory" parameterType="kr.spring.category.vo.CategoryVO">
+        UPDATE CATEGORIES
+        SET NAME = #{name},
+            PARENT_NUM = #{parentNum},
+            SORT_ORDER = #{sortOrder}
+        WHERE CATE_NUM = #{cateNum}
+    </update>
+
+    <!-- 삭제 -->
+    <delete id="deleteCategory" parameterType="long">
+        DELETE FROM CATEGORIES
+        WHERE CATE_NUM = #{cateNum}
+    </delete>
+
+    <!-- 하위 소분류 개수 -->
+    <select id="countChildCategory" parameterType="long" resultType="int">
+        SELECT COUNT(*)
+        FROM CATEGORIES
+        WHERE PARENT_NUM = #{cateNum}
+    </select>
+
+    <!-- 같은 부모 안에서 이름 중복 체크 -->
+    <select id="countCategoryName"
+            parameterType="kr.spring.category.vo.CategoryVO"
+            resultType="int">
+        SELECT COUNT(*)
+        FROM CATEGORIES
+        WHERE NAME = #{name}
+        <choose>
+            <when test="parentNum == null">
+                AND PARENT_NUM IS NULL
+            </when>
+            <otherwise>
+                AND PARENT_NUM = #{parentNum}
+            </otherwise>
+        </choose>
+    </select>
+
+</mapper>

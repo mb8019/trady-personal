@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>카테고리 관리 | Trady Admin</title>
+
+    <meta name="_csrf" th:content="${_csrf?.token}">
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/adminSidebar.css">
+    <link rel="stylesheet" href="/assets/css/adminCategory.css">
+</head>
+<body>
+
+<div class="wrapper">
+    <div th:replace="~{fragments/adminSidebar :: adminSidebar('category')}"></div>
+
+    <div class="content">
+
+        <div class="page-header">
+            <h1>카테고리 관리</h1>
+            <div class="breadcrumb">홈 &gt; 카테고리 관리</div>
+        </div>
+
+        <div class="category-summary">
+            <div class="summary-card">
+                <div>
+                    <span class="summary-title">대분류 수</span>
+                    <div class="summary-count">
+                        <strong th:text="${#lists.size(parentList)}">0</strong>개
+                    </div>
+                </div>
+                <div class="summary-icon">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div>
+                    <span class="summary-title">소분류 수</span>
+                    <div class="summary-count">
+                        <strong th:text="${#lists.size(childList)}">0</strong>개
+                    </div>
+                </div>
+                <div class="summary-icon">
+                    <i class="fa-solid fa-list"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-layout">
+
+            <!-- 대분류 등록 -->
+            <div class="category-box">
+                <h2>대분류 등록</h2>
+
+                <form th:action="@{/admin/category/write}" method="post" class="category-form">
+                    <input type="hidden" name="parentNum" value="">
+
+                    <label>카테고리명</label>
+                    <input type="text" name="name" placeholder="예: 전자제품" required>
+
+                    <label>노출순서</label>
+                    <input type="number" name="sortOrder" placeholder="예: 1" required>
+
+                    <button type="submit" class="btn-primary">대분류 등록</button>
+                </form>
+            </div>
+
+            <!-- 소분류 등록 -->
+            <div class="category-box">
+                <h2>소분류 등록</h2>
+
+                <form th:action="@{/admin/category/write}" method="post" class="category-form">
+                    <label>상위 카테고리</label>
+                    <select name="parentNum" required>
+                        <option value="">대분류 선택</option>
+                        <option th:each="parent : ${parentList}"
+                                th:value="${parent.cateNum}"
+                                th:text="${parent.name}">
+                            전자제품
+                        </option>
+                    </select>
+
+                    <label>카테고리명</label>
+                    <input type="text" name="name" placeholder="예: 스마트폰" required>
+
+                    <label>노출순서</label>
+                    <input type="number" name="sortOrder" placeholder="예: 1" required>
+
+                    <button type="submit" class="btn-primary">소분류 등록</button>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- 카테고리 목록 -->
+        <div class="table-container">
+            <table class="category-table">
+                <thead>
+                    <tr>
+                        <th>번호</th>
+                        <th>구분</th>
+                        <th>카테고리명</th>
+                        <th>상위 카테고리</th>
+                        <th>노출순서</th>
+                        <th>관리</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <!-- 대분류 -->
+                    <tr th:each="parent : ${parentList}">
+                        <td th:text="${parent.cateNum}">1</td>
+                        <td><span class="badge parent">대분류</span></td>
+                        <td th:text="${parent.name}">전자제품</td>
+                        <td>-</td>
+                        <td th:text="${parent.sortOrder}">1</td>
+                        <td>
+                            <button type="button"
+                                    class="btn-edit"
+                                    th:data-cate-num="${parent.cateNum}"
+                                    th:data-name="${parent.name}"
+                                    th:data-sort-order="${parent.sortOrder}"
+                                    th:data-parent-num="">
+                                수정
+                            </button>
+
+                            <form th:action="@{/admin/category/delete}" method="post" class="inline-form"
+                                  onsubmit="return confirm('삭제하시겠습니까? 하위 카테고리가 있으면 삭제할 수 없습니다.');">
+                                <input type="hidden" name="cateNum" th:value="${parent.cateNum}">
+                                <button type="submit" class="btn-delete">삭제</button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <!-- 소분류 -->
+                    <tr th:each="child : ${childList}">
+                        <td th:text="${child.cateNum}">10</td>
+                        <td><span class="badge child">소분류</span></td>
+                        <td th:text="${child.name}">스마트폰</td>
+                        <td th:text="${child.parentName}">전자제품</td>
+                        <td th:text="${child.sortOrder}">1</td>
+                        <td>
+                            <button type="button"
+                                    class="btn-edit"
+                                    th:data-cate-num="${child.cateNum}"
+                                    th:data-name="${child.name}"
+                                    th:data-sort-order="${child.sortOrder}"
+                                    th:data-parent-num="${child.parentNum}">
+                                수정
+                            </button>
+
+                            <form th:action="@{/admin/category/delete}" method="post" class="inline-form"
+                                  onsubmit="return confirm('삭제하시겠습니까?');">
+                                <input type="hidden" name="cateNum" th:value="${child.cateNum}">
+                                <button type="submit" class="btn-delete">삭제</button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(parentList) and #lists.isEmpty(childList)}">
+                        <td colspan="6" class="empty-state">등록된 카테고리가 없습니다.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<!-- 수정 모달 -->
+<div id="categoryModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3>카테고리 수정</h3>
+
+        <form th:action="@{/admin/category/update}" method="post">
+            <input type="hidden" name="cateNum" id="editCateNum">
+
+            <label>상위 카테고리</label>
+            <select name="parentNum" id="editParentNum">
+                <option value="">대분류</option>
+                <option th:each="parent : ${parentList}"
+                        th:value="${parent.cateNum}"
+                        th:text="${parent.name}">
+                    전자제품
+                </option>
+            </select>
+
+            <label>카테고리명</label>
+            <input type="text" name="name" id="editName" required>
+
+            <label>노출순서</label>
+            <input type="number" name="sortOrder" id="editSortOrder" required>
+
+            <div class="modal-btns">
+                <button type="button" id="modalClose" class="btn-cancel">취소</button>
+                <button type="submit" class="btn-submit">수정 완료</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/assets/js/adminCategory.js"></script>
+</body>
+</html>

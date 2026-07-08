@@ -1,5 +1,65 @@
 package kr.spring.category.service;
 
-public class CategoryServiceImpl {
+import java.util.List;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import kr.spring.category.dao.CategoryMapper;
+import kr.spring.admincategory.vo.AdminCategoryVO;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class CategoryServiceImpl implements CategoryService {
+
+    private final CategoryMapper categoryMapper;
+
+    @Override
+    public List<AdminCategoryVO> selectParentList() {
+        return categoryMapper.selectParentList();
+    }
+
+    @Override
+    public List<AdminCategoryVO> selectChildList() {
+        return categoryMapper.selectChildList();
+    }
+
+    @Override
+    public List<AdminCategoryVO> selectCategoryList() {
+        return categoryMapper.selectCategoryList();
+    }
+
+    @Override
+    public AdminCategoryVO selectCategory(Long cateNum) {
+        return categoryMapper.selectCategory(cateNum);
+    }
+
+    @Override
+    @Transactional
+    public void insertCategory(AdminCategoryVO adminCategoryVO) {
+        categoryMapper.insertCategory(adminCategoryVO);
+    }
+
+    @Override
+    @Transactional
+    public void updateCategory(AdminCategoryVO adminCategoryVO) {
+        categoryMapper.updateCategory(adminCategoryVO);
+    }
+
+    @Override
+    @Transactional
+    public void deleteCategory(Long cateNum) {
+        categoryMapper.deleteCategory(cateNum);
+    }
+
+    @Override
+    public boolean hasChildCategory(Long cateNum) {
+        return categoryMapper.countChildCategory(cateNum) > 0;
+    }
+
+    @Override
+    public boolean existsCategoryName(AdminCategoryVO adminCategoryVO) {
+        return categoryMapper.countCategoryName(adminCategoryVO) > 0;
+    }
 }

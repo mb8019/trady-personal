@@ -48,7 +48,7 @@
 
 .summary-count strong {
 	font-size: 28px;
-	color: #901e2e; /* Trady 메인 컬러 */
+	color: #901e2e; /* 메인 컬러 */
 }
 
 .summary-count {
@@ -140,6 +140,38 @@
 	cursor: pointer;
 }
 
+.btn-success {
+	background-color: #27ae60;
+	color: white;
+	padding: 10px 20px;
+	border: none;
+	border-radius: 4px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.btn-success:hover {
+	background-color: #219150;
+}
+
+/* 초기화 버튼 스타일 */
+.btn-reset {
+	background: #f1f3f5;
+	color: #495057;
+	border: 1px solid #ced4da;
+	border-radius: 4px;
+	padding: 0 15px;
+	font-size: 13px;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	gap: 5px;
+}
+
+.btn-reset:hover {
+	background: #e9ecef;
+}
+
 /* 테이블 컨테이너 및 디자인 */
 .table-container {
 	background: #fff;
@@ -175,7 +207,7 @@
 	background-color: #fafbfc;
 }
 
-/* 상태 뱃지 스타일 (시안과 완벽 동일한 파스텔 톤) */
+/* 상태 뱃지 스타일 */
 .status-badge {
 	padding: 5px 12px;
 	border-radius: 12px;
@@ -269,20 +301,104 @@
 	color: #555;
 	outline: none;
 }
-/* 초기화 버튼 스타일 */
-.btn-reset {
-	background: #f1f3f5;
-	color: #495057;
-	border: 1px solid #ced4da;
-	border-radius: 4px;
-	padding: 0 15px;
-	font-size: 13px;
-	cursor: pointer;
-	display: flex;
+
+/* ========================================= */
+/* --- 모달창 디자인 --- */
+/* ========================================= */
+.modal-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background-color: rgba(0, 0, 0, 0.5);
+	display: none; 
+	justify-content: center;
 	align-items: center;
-	gap: 5px;
+	z-index: 9999; 
 }
 
-.btn-reset:hover {
-	background: #e9ecef;
+.modal-content {
+	background: #fff;
+	padding: 25px;
+	border-radius: 10px;
+	width: 400px;
+	box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.modal-content h3 {
+	margin-top: 0;
+	font-size: 18px;
+	color: #333;
+}
+
+.modal-content p {
+	font-size: 14px;
+	color: #666;
+	margin-bottom: 15px;
+}
+
+/* ★ 추가: 모달창 빠른 선택 버튼 스타일 */
+.btn-quick {
+	padding: 6px 10px;
+	font-size: 13px;
+	color: #333;
+	background-color: #f8f9fa;
+	border: 1px solid #ced4da;
+	border-radius: 4px;
+	cursor: pointer;
+	flex: 1;
+	transition: background-color 0.2s;
+}
+
+.btn-quick:hover {
+	background-color: #e2e6ea;
+}
+
+/* 모달창 내 입력 요소 공통 스타일 */
+#suspendDays,
+#actionReason {
+	width: 100%;
+	padding: 10px;
+	border: 1px solid #ddd;
+	border-radius: 6px;
+	font-size: 14px;
+	box-sizing: border-box;
+}
+
+#actionReason {
+	height: 80px;
+	resize: none;
+}
+
+.modal-action-btns {
+	margin-top: 20px;
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+}
+
+.btn-cancel {
+	padding: 8px 16px;
+	border: 1px solid #ccc;
+	background: #fff;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.btn-cancel:hover {
+	background: #f5f5f5;
+}
+
+.btn-submit {
+	padding: 8px 16px;
+	border: none;
+	background: #2c3e50;
+	color: #fff;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.btn-submit:hover {
+	background: #1a252f;
 }

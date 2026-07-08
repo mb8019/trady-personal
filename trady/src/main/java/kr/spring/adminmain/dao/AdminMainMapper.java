@@ -1,4 +1,4 @@
-package kr.spring.adminMain.dao;
+package kr.spring.adminmain.dao;
 
 import java.util.List;
 import java.util.Map;

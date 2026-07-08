@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <title>회원 관리 | Trady Admin</title>
+    
+    <meta name="_csrf" th:content="${_csrf?.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}"/>
+    
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/adminSidebar.css">
     <link rel="stylesheet" href="/assets/css/adminMember.css">
@@ -53,6 +57,7 @@
                 <div class="action-btns">
                     <button type="button" class="btn-gray">정지 처리</button>
                     <button type="button" class="btn-danger">강제 탈퇴</button>
+                    <button type="button" class="btn-success">정상 복구</button>
                 </div>
             </div>
         </div>
@@ -114,5 +119,29 @@
     </div>
 </div>
 
+<div id="statusModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 id="modalTitle">상태 변경 사유 입력</h3>
+        <p id="modalDesc">선택한 회원을 처리하시겠습니까?</p>
+        
+        <div id="suspendArea" style="display: none; margin-bottom: 10px;">
+            <div style="display: flex; gap: 5px; margin-bottom: 8px;">
+                <button type="button" class="btn-quick" onclick="setDays(3)">3일</button>
+                <button type="button" class="btn-quick" onclick="setDays(7)">7일</button>
+                <button type="button" class="btn-quick" onclick="setDays(30)">30일</button>
+                <button type="button" class="btn-quick" onclick="setDays(9999)">영구</button>
+            </div>
+            
+            <input type="text" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '');" id="suspendDays" class="form-control" style="width: 100%;" placeholder="정지 기간(일)을 직접 입력하세요 (예: 15)">
+        </div>
+        
+        <textarea id="actionReason" placeholder="처리 사유를 구체적으로 입력하세요 (필수)" style="width: 100%; height: 80px;"></textarea>
+        
+        <div class="modal-action-btns">
+            <button type="button" class="btn-cancel" id="btnModalCancel">취소</button>
+            <button type="button" class="btn-submit" id="btnModalSubmit">확인</button>
+        </div>
+    </div>
+</div>
 </body>
 </html>

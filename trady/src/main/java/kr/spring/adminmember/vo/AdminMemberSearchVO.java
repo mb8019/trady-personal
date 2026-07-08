@@ -1,4 +1,4 @@
-package kr.spring.adminMember.vo;
+package kr.spring.adminmember.vo;
 
 import lombok.Data;
 

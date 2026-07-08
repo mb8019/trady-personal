@@ -1,51 +1,103 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="kr.spring.adminMember.dao.AdminMemberMapper">
+<mapper namespace="kr.spring.adminmember.dao.AdminMemberMapper">
 
-    <sql id="memberSearch">
-        <where>
-            <if test="search.keyword != null and search.keyword != ''">
-                <if test="search.searchType == 'id'">
-                    user_id LIKE '%' || #{search.keyword} || '%'
-                </if>
-                <if test="search.searchType == 'name'">
-                    user_name LIKE '%' || #{search.keyword} || '%'
-                </if>
-                <if test="search.searchType == 'nickname'">
-                    nickname LIKE '%' || #{search.keyword} || '%'
-                </if>
-            </if>
-            <if test="search.status != null">
-                AND status = #{search.status}
-            </if>
-        </where>
-    </sql>
+	<sql id="memberSearch">
+		<if test="search.keyword != null and search.keyword != ''">
+			AND (
+				<if test="search.searchType == 'id'">
+					user_id LIKE '%' || #{search.keyword} || '%'
+				</if>
+				<if test="search.searchType == 'name'">
+					user_name LIKE '%' || #{search.keyword} || '%'
+				</if>
+				<if test="search.searchType == 'nickname'">
+					nickname LIKE '%' || #{search.keyword} || '%'
+				</if>
+			)
+		</if>
+		<if test="search.status != null">
+			AND status = #{search.status}
+		</if>
+	</sql>
 
-    <select id="selectMemberCount" resultType="int">
-        SELECT COUNT(*) 
-        FROM USERS
-        <include refid="memberSearch"/>
-    </select>
+	<select id="selectMemberCount" resultType="int">
+		SELECT COUNT(*)
+		FROM USERS
+		WHERE ROLE = 'ROLE_USER'
+		<include refid="memberSearch" />
+	</select>
 
-    <select id="selectMemberList" resultType="kr.spring.adminMember.vo.AdminMemberVO">
-        SELECT * FROM (
-            SELECT a.*, ROWNUM rnum FROM (
-                SELECT 
-                    user_num, 
-                    nickname, 
-                    email, 
-                    TO_CHAR(created_at, 'YYYY-MM-DD') AS createdAt, 
-                    TO_CHAR(last_login, 'YYYY-MM-DD HH24:MI') AS lastLogin, 
-                    point, 
-                    status
-                FROM USERS
-                <include refid="memberSearch"/>
-                ORDER BY created_at DESC
-            ) a
-        )
-        <![CDATA[
-        WHERE rnum >= #{page.startRow} AND rnum <= #{page.endRow}
-        ]]>
-    </select>
+	<select id="selectMemberList" resultType="kr.spring.adminmember.vo.AdminMemberVO">
+		SELECT * FROM (
+			SELECT a.*, ROWNUM rnum FROM (
+				SELECT
+					user_num AS userNum, 
+					nickname,
+					email,
+					TO_CHAR(created_at, 'YYYY-MM-DD') AS createdAt,
+					TO_CHAR(last_login, 'YYYY-MM-DD HH24:MI') AS lastLogin,
+					point,
+					status
+				FROM USERS
+				WHERE ROLE = 'ROLE_USER' 
+				<include refid="memberSearch" />
+				ORDER BY created_at DESC
+			) a
+		)
+		<![CDATA[
+		WHERE rnum >= #{page.startRow} AND rnum <= #{page.endRow}
+		]]>
+	</select>
+
+	<update id="updateMemberStatus">
+		UPDATE USERS
+		SET status = #{status}
+		WHERE user_num IN
+		<foreach item="num" collection="userNums" open="(" separator="," close=")">
+			#{num}
+		</foreach>
+	</update>
+
+	<insert id="insertStatusHistory">
+		INSERT INTO SANCTIONS (
+			SANC_NUM, USER_NUM, REASON, 
+			PERIOD, START_DATE, END_DATE, 
+			CREATED_AT, ACTION_TYPE 
+		) VALUES (
+			SANCTIONS_SEQ.NEXTVAL, 
+			#{userNum}, 
+			#{reason}, 
+			<choose>
+				<when test="status == 2">#{suspendDays}</when> 
+				<otherwise>NULL</otherwise>
+			</choose>,
+			<choose>
+				<when test="status == 2">SYSDATE</when> 
+				<otherwise>NULL</otherwise>
+			</choose>,
+			<choose>
+				<when test="status == 2">SYSDATE + #{suspendDays}</when>
+				<otherwise>NULL</otherwise>
+			</choose>,
+			SYSDATE, 
+			#{statusName} )
+	</insert>
+
+	<update id="autoRestoreStatus">
+		UPDATE USERS
+		SET status = 1
+		WHERE status = 2
+		AND user_num IN (
+			SELECT user_num
+			FROM (
+				SELECT user_num, MAX(END_DATE) AS max_end_date
+				FROM SANCTIONS
+				WHERE END_DATE IS NOT NULL 
+				GROUP BY user_num
+			)
+			WHERE max_end_date <![CDATA[ <= ]]> SYSDATE
+		)
+	</update>
 
 </mapper>

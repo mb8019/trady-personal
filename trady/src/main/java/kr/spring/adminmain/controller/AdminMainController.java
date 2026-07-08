@@ -1,6 +1,6 @@
-package kr.spring.adminMain.controller;
+package kr.spring.adminmain.controller;
 
-import kr.spring.adminMain.service.AdminMainService;
+import kr.spring.adminmain.service.AdminMainService;
 import lombok.RequiredArgsConstructor;
 import java.util.List;
 import java.util.Map;

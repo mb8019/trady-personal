@@ -5,7 +5,7 @@
 
 <mapper namespace="kr.spring.category.dao.CategoryMapper">
 
-    <resultMap id="categoryMap" type="kr.spring.category.vo.CategoryVO">
+    <resultMap id="categoryMap" type="kr.spring.admincategory.vo.AdminCategoryVO">
         <id property="cateNum" column="CATE_NUM"/>
         <result property="name" column="NAME"/>
         <result property="parentNum" column="PARENT_NUM"/>
@@ -75,7 +75,7 @@
     </select>
 
     <!-- 등록 -->
-    <insert id="insertCategory" parameterType="kr.spring.category.vo.CategoryVO">
+    <insert id="insertCategory" parameterType="kr.spring.admincategory.vo.AdminCategoryVO">
         INSERT INTO CATEGORIES (
             CATE_NUM,
             NAME,
@@ -90,7 +90,7 @@
     </insert>
 
     <!-- 수정 -->
-    <update id="updateCategory" parameterType="kr.spring.category.vo.CategoryVO">
+    <update id="updateCategory" parameterType="kr.spring.admincategory.vo.AdminCategoryVO">
         UPDATE CATEGORIES
         SET NAME = #{name},
             PARENT_NUM = #{parentNum},
@@ -113,7 +113,7 @@
 
     <!-- 같은 부모 안에서 이름 중복 체크 -->
     <select id="countCategoryName"
-            parameterType="kr.spring.category.vo.CategoryVO"
+            parameterType="kr.spring.admincategory.vo.AdminCategoryVO"
             resultType="int">
         SELECT COUNT(*)
         FROM CATEGORIES

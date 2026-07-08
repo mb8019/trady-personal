@@ -1,11 +1,11 @@
-package kr.spring.category.vo;
+package kr.spring.admincategory.vo;
 
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-public class CategoryVO {
+public class AdminCategoryVO {
 
     // PK
     private Long cateNum;

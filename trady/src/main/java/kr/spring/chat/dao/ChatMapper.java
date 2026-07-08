@@ -22,4 +22,7 @@ public interface ChatMapper {
 
     // 등록 보조
     Long findUserNumById(@Param("userId") String userId);
+
+    /** 이 상품에 대해 가장 최근에 대화한 구매자 (판매완료 시 구매자 자동 확정용, 없으면 null) */
+    Long findRecentBuyerForItem(@Param("itemNum") Long itemNum);
 }

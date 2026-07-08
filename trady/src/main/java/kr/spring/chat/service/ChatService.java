@@ -67,4 +67,9 @@ public class ChatService {
     public Long findUserNumById(String userId) {
         return chatMapper.findUserNumById(userId);
     }
+
+    /** 상품 상세에서 판매완료 시 사용할, 가장 최근 대화한 구매자 (없으면 null) */
+    public Long findRecentBuyerForItem(Long itemNum) {
+        return chatMapper.findRecentBuyerForItem(itemNum);
+    }
 }

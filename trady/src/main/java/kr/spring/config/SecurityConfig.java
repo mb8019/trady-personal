@@ -67,15 +67,15 @@ public class SecurityConfig{
 						.requestMatchers("/adminMain/**").hasAuthority("ROLE_ADMIN")
 						//기타 경로: 누구나 접근 가능
 						.requestMatchers(
-								"/assets/**",
+						        "/assets/**",
 						        "/",
 						        "/main/**",
 						        "/member/**",
 						        "/index.html",
 						        "/item-list.html", "/item-detail.html", "/seller.html",
 						        "/board-list.html", "/board-detail.html",
-						        "/event.html", "/chat.html", "/mypage.html",
-						        "/wish-list.html", "/item-write.html", "/item-update.html",
+						        "/event.html",
+						        "/notice-list.html", "/faq-list.html",   // ← 공지사항·FAQ 추가
 						        "/api/**"
 						).permitAll()
 						// 위 조건 외에는 인증 필요

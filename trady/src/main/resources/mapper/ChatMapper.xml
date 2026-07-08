@@ -14,12 +14,13 @@
         <result property="opponentName" column="OPPONENT_NAME"/>
         <result property="itemTitle" column="ITEM_TITLE"/>
         <result property="itemPrice" column="ITEM_PRICE"/>
+        <result property="itemStatus" column="ITEM_STATUS"/>
         <result property="unreadCount" column="UNREAD_COUNT"/>
     </resultMap>
 
     <!-- 내 채팅방 목록 (상대 = 내가 구매자면 판매자, 판매자면 구매자) -->
     <select id="findRooms" parameterType="long" resultMap="roomMap">
-        SELECT r.*, i.TITLE AS ITEM_TITLE, i.PRICE AS ITEM_PRICE,
+        SELECT r.*, i.TITLE AS ITEM_TITLE, i.PRICE AS ITEM_PRICE, i.STATUS AS ITEM_STATUS,
                u.NICKNAME AS OPPONENT_NAME,
                (SELECT COUNT(*) FROM CHAT_MESSAGES m
                  WHERE m.ROOM_NUM = r.ROOM_NUM AND m.IS_READ = 'N'
@@ -34,7 +35,7 @@
     </select>
 
     <select id="findRoom" parameterType="long" resultMap="roomMap">
-        SELECT r.*, i.TITLE AS ITEM_TITLE, i.PRICE AS ITEM_PRICE
+        SELECT r.*, i.TITLE AS ITEM_TITLE, i.PRICE AS ITEM_PRICE, i.STATUS AS ITEM_STATUS
           FROM CHAT_ROOMS r LEFT JOIN ITEMS i ON r.ITEM_NUM = i.ITEM_NUM
          WHERE r.ROOM_NUM = #{roomNum}
     </select>
@@ -81,6 +82,15 @@
     <!-- 등록 보조 -->
     <select id="findUserNumById" resultType="long">
         SELECT USER_NUM FROM USERS WHERE USER_ID = #{userId}
+    </select>
+
+    <!-- 상품 상세에서 판매완료 처리 시 구매자 자동 확정용 -->
+    <select id="findRecentBuyerForItem" resultType="long">
+        SELECT BUYER_NUM FROM (
+            SELECT BUYER_NUM FROM CHAT_ROOMS
+             WHERE ITEM_NUM = #{itemNum} AND IS_DELETED = 0
+             ORDER BY UPDATED_AT DESC
+        ) WHERE ROWNUM = 1
     </select>
 
 </mapper>

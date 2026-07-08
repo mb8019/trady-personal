@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.spring.trade.dao.TradeMapper">
+
+    <!-- ITEM_NUM 이 PK 이므로 MERGE 로 upsert -->
+    <update id="upsert">
+        MERGE INTO TRADE t
+        USING (SELECT #{itemNum} AS ITEM_NUM FROM DUAL) s
+           ON (t.ITEM_NUM = s.ITEM_NUM)
+        WHEN MATCHED THEN
+            UPDATE SET t.SELLER_NUM = #{sellerNum}, t.BUYER_NUM = #{buyerNum}, t.STATUS = #{status}
+        WHEN NOT MATCHED THEN
+            INSERT (ITEM_NUM, SELLER_NUM, BUYER_NUM, STATUS)
+            VALUES (#{itemNum}, #{sellerNum}, #{buyerNum}, #{status})
+    </update>
+
+    <resultMap id="tradeMap" type="kr.spring.trade.vo.TradeVO">
+        <id property="itemNum" column="ITEM_NUM"/>
+        <result property="sellerNum" column="SELLER_NUM"/>
+        <result property="buyerNum" column="BUYER_NUM"/>
+        <result property="status" column="STATUS"/>
+        <result property="itemTitle" column="ITEM_TITLE"/>
+        <result property="itemPrice" column="ITEM_PRICE"/>
+        <result property="opponentName" column="OPPONENT_NAME"/>
+        <result property="myRole" column="MY_ROLE"/>
+    </resultMap>
+
+    <!-- 내 거래 내역 (구매자/판매자 어느 쪽이든) -->
+    <select id="findMine" resultMap="tradeMap">
+        SELECT t.*, i.TITLE AS ITEM_TITLE, i.PRICE AS ITEM_PRICE,
+               u.NICKNAME AS OPPONENT_NAME,
+               (CASE WHEN t.SELLER_NUM = #{userNum} THEN 'sell' ELSE 'buy' END) AS MY_ROLE
+          FROM TRADE t
+          LEFT JOIN ITEMS i ON t.ITEM_NUM = i.ITEM_NUM
+          LEFT JOIN USERS u ON u.USER_NUM = (CASE WHEN t.BUYER_NUM = #{userNum}
+                                                  THEN t.SELLER_NUM ELSE t.BUYER_NUM END)
+         WHERE t.SELLER_NUM = #{userNum} OR t.BUYER_NUM = #{userNum}
+         ORDER BY t.ITEM_NUM DESC
+    </select>
+
+</mapper>

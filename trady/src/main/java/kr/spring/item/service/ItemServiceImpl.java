@@ -32,6 +32,11 @@ public class ItemServiceImpl implements ItemService {
     }
 
     @Override
+    public ItemVO detailNoView(Long itemNum) {
+        return itemMapper.findByNum(itemNum);
+    }
+
+    @Override
     @Transactional
     public Long register(ItemVO item) {
         itemMapper.insert(item);                    // useGeneratedKeys 로 itemNum 채움
@@ -54,6 +59,11 @@ public class ItemServiceImpl implements ItemService {
     @Override
     public void changeStatus(Long itemNum, int status) {
         itemMapper.updateStatus(itemNum, status);
+    }
+
+    @Override
+    public void completeSale(Long itemNum, Long buyerNum) {
+        itemMapper.completeSale(itemNum, buyerNum);
     }
 
     @Override

@@ -20,5 +20,6 @@
 .d-like.on{color:#D62F54;}
 .d-chat{flex:1;height:52px;border:none;border-radius:13px;background:#D62F54;color:#fff;font-size:16px;font-weight:700;cursor:pointer;}
 .d-chat:hover{background:#c0264a;}
+.d-done-banner{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;padding:14px 16px;background:#f0ecee;border-radius:12px;color:#6b5f62;font-weight:700;font-size:14px;}
 .d-desc-h{font-size:16px;font-weight:800;margin:26px 0 12px;}
 .d-desc{font-size:14.5px;line-height:1.75;color:#3a3133;margin:0;white-space:pre-wrap;}

@@ -3,6 +3,8 @@ package kr.spring.item.controller;
 import kr.spring.item.vo.*;
 import kr.spring.item.dao.*;
 import kr.spring.item.service.*;
+import kr.spring.chat.service.ChatService;
+import kr.spring.trade.service.TradeService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -22,6 +24,8 @@ import java.util.Map;
 public class ItemController {
 
     private final ItemService itemService;
+    private final ChatService chatService;
+    private final TradeService tradeService;
 
     /* ===== 화면 ===== */
     @GetMapping("/item-list.html")
@@ -138,6 +142,31 @@ public class ItemController {
         return "ok";
     }
 
+    /**
+     * 상품 상세에서 직접 "판매완료" 처리 — 내 상품만 가능.
+     * 이 상품으로 대화한 구매자가 있으면 자동으로 확정하고 거래 내역(TRADE)에 기록합니다.
+     */
+    @PostMapping("/api/items/{itemNum}/complete-sale")
+    @ResponseBody
+    public Map<String, Object> apiCompleteSaleFromDetail(@PathVariable Long itemNum, Principal principal) {
+        Map<String, Object> res = new HashMap<>();
+        if (principal == null) { res.put("ok", false); res.put("msg", "로그인이 필요합니다."); return res; }
+        Long myNum = itemService.findUserNumById(principal.getName());
+        ItemVO item = itemService.detailNoView(itemNum);
+        if (item == null || myNum == null || !myNum.equals(item.getSellerNum())) {
+            res.put("ok", false);
+            res.put("msg", "내 상품만 판매완료 처리할 수 있습니다.");
+            return res;
+        }
+        Long buyerNum = chatService.findRecentBuyerForItem(itemNum);   // 대화한 구매자가 있으면 자동 확정, 없으면 null
+        itemService.completeSale(itemNum, buyerNum);
+        if (buyerNum != null) {
+            tradeService.upsert(itemNum, myNum, buyerNum, 1);
+        }
+        res.put("ok", true);
+        return res;
+    }
+
     @DeleteMapping("/api/items/{itemNum}")
     @ResponseBody
     public String apiRemove(@PathVariable Long itemNum) {
@@ -145,10 +174,21 @@ public class ItemController {
         return "ok";
     }
 
+    /**
+     * 찜 토글 — 로그인 사용자는 항상 서버(세션)에서 판별합니다(클라이언트 userNum 신뢰 안 함).
+     * 어느 화면(홈/목록/상세/마이페이지)에서 호출해도 동일하게 동작합니다.
+     */
     @PostMapping("/api/items/{itemNum}/wish")
     @ResponseBody
-    public boolean apiWish(@PathVariable Long itemNum, @RequestParam Long userNum) {
-        return itemService.toggleWish(userNum, itemNum);   // true=찜 추가, false=해제
+    public Map<String, Object> apiWish(@PathVariable Long itemNum, Principal principal) {
+        Map<String, Object> res = new HashMap<>();
+        if (principal == null) { res.put("ok", false); res.put("msg", "로그인이 필요합니다."); return res; }
+        Long userNum = itemService.findUserNumById(principal.getName());
+        if (userNum == null) { res.put("ok", false); res.put("msg", "회원 정보를 찾을 수 없습니다."); return res; }
+        boolean liked = itemService.toggleWish(userNum, itemNum);   // true=찜 추가, false=해제
+        res.put("ok", true);
+        res.put("liked", liked);
+        return res;
     }
 
     @GetMapping("/api/categories")

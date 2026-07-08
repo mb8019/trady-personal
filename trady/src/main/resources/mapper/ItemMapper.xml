@@ -3,153 +3,171 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kr.spring.item.dao.ItemMapper">
 
-    <resultMap id="itemMap" type="kr.spring.item.vo.ItemVO">
-        <id property="itemNum" column="ITEM_NUM"/>
-        <result property="sellerNum" column="SELLER_NUM"/>
-        <result property="cateNum" column="CATE_NUM"/>
-        <result property="title" column="TITLE"/>
-        <result property="content" column="CONTENT"/>
-        <result property="price" column="PRICE"/>
-        <result property="buyerNum" column="BUYER_NUM"/>
-        <result property="viewCount" column="VIEW_COUNT"/>
-        <result property="wishCount" column="WISH_COUNT"/>
-        <result property="status" column="STATUS"/>
-        <result property="region" column="REGION"/>
-        <result property="createdAt" column="CREATED_AT"/>
-        <result property="compleAt" column="COMPLE_AT"/>
-        <result property="isDeleted" column="IS_DELETED"/>
-        <result property="sellerName" column="SELLER_NAME"/>
-        <result property="cateName" column="CATE_NAME"/>
-        <result property="thumbnail" column="THUMBNAIL"/>
-    </resultMap>
+	<resultMap id="itemMap" type="kr.spring.item.vo.ItemVO">
+		<id property="itemNum" column="ITEM_NUM" />
+		<result property="sellerNum" column="SELLER_NUM" />
+		<result property="cateNum" column="CATE_NUM" />
+		<result property="title" column="TITLE" />
+		<result property="content" column="CONTENT" />
+		<result property="price" column="PRICE" />
+		<result property="buyerNum" column="BUYER_NUM" />
+		<result property="viewCount" column="VIEW_COUNT" />
+		<result property="wishCount" column="WISH_COUNT" />
+		<result property="status" column="STATUS" />
+		<result property="region" column="REGION" />
+		<result property="createdAt" column="CREATED_AT" />
+		<result property="compleAt" column="COMPLE_AT" />
+		<result property="isDeleted" column="IS_DELETED" />
+		<result property="sellerName" column="SELLER_NAME" />
+		<result property="cateName" column="CATE_NAME" />
+		<result property="thumbnail" column="THUMBNAIL" />
+	</resultMap>
 
-    <!-- 목록 : 카테고리/지역/가격/검색/정렬 동적 조건 -->
-    <select id="findList" parameterType="map" resultMap="itemMap">
-        SELECT i.*, u.NICKNAME AS SELLER_NAME, c.NAME AS CATE_NAME,
-               (SELECT IMAGE_NUM FROM ITEM_IMAGE
-                 WHERE ITEM_NUM = i.ITEM_NUM AND IS_THUMB = 'Y' AND ROWNUM = 1) AS THUMBNAIL
-          FROM ITEMS i
-          LEFT JOIN USERS u ON i.SELLER_NUM = u.USER_NUM
-          LEFT JOIN CATEGORIES c ON i.CATE_NUM = c.CATE_NUM
-         WHERE i.IS_DELETED = 0
-        <if test="seller != null">
-            AND i.SELLER_NUM = #{seller}
-        </if>
-        <if test="cat != null and cat != '' and cat != '전체'">
-            AND c.NAME = #{cat}
-        </if>
-        <if test="region != null and region != ''">
-            AND i.REGION LIKE #{region} || '%'
-        </if>
-        <if test="priceMin != null">
-            AND i.PRICE &gt;= #{priceMin}
-        </if>
-        <if test="priceMax != null">
-            AND i.PRICE &lt;= #{priceMax}
-        </if>
-        <if test="q != null and q != ''">
-            AND i.TITLE LIKE '%' || #{q} || '%'
-        </if>
-        <choose>
-            <when test="sort == 'views'">ORDER BY i.VIEW_COUNT DESC</when>
-            <when test="sort == 'priceAsc'">ORDER BY i.PRICE ASC</when>
-            <when test="sort == 'priceDesc'">ORDER BY i.PRICE DESC</when>
-            <otherwise>ORDER BY i.CREATED_AT DESC</otherwise>
-        </choose>
-    </select>
+	<!-- 목록 : 카테고리/지역/가격/검색/정렬 동적 조건 -->
+	<select id="findList" parameterType="map" resultMap="itemMap">
+		SELECT i.*, u.NICKNAME AS SELLER_NAME, c.NAME AS CATE_NAME,
+		(SELECT IMAGE_NUM FROM ITEM_IMAGE
+		WHERE ITEM_NUM = i.ITEM_NUM AND IS_THUMB = 'Y' AND ROWNUM = 1) AS THUMBNAIL
+		FROM ITEMS i
+		LEFT JOIN USERS u ON i.SELLER_NUM = u.USER_NUM
+		LEFT JOIN CATEGORIES c ON i.CATE_NUM = c.CATE_NUM
+		WHERE i.IS_DELETED = 0
+		<if test="seller != null">
+			AND i.SELLER_NUM = #{seller}
+		</if>
+		<if test="cat != null and cat != '' and cat != '전체'">
+			AND c.NAME = #{cat}
+		</if>
+		<if test="region != null and region != ''">
+			AND i.REGION LIKE #{region} || '%'
+		</if>
+		<if test="priceMin != null">
+			AND i.PRICE &gt;= #{priceMin}
+		</if>
+		<if test="priceMax != null">
+			AND i.PRICE &lt;= #{priceMax}
+		</if>
+		<if test="q != null and q != ''">
+			AND i.TITLE LIKE '%' || #{q} || '%'
+		</if>
+		<choose>
+			<when test="sort == 'views'">ORDER BY i.VIEW_COUNT DESC</when>
+			<when test="sort == 'priceAsc'">ORDER BY i.PRICE ASC</when>
+			<when test="sort == 'priceDesc'">ORDER BY i.PRICE DESC</when>
+			<otherwise>ORDER BY i.CREATED_AT DESC</otherwise>
+		</choose>
+	</select>
 
-    <select id="findByNum" parameterType="long" resultMap="itemMap">
-        SELECT i.*, u.NICKNAME AS SELLER_NAME, c.NAME AS CATE_NAME
-          FROM ITEMS i
-          LEFT JOIN USERS u ON i.SELLER_NUM = u.USER_NUM
-          LEFT JOIN CATEGORIES c ON i.CATE_NUM = c.CATE_NUM
-         WHERE i.ITEM_NUM = #{itemNum}
-    </select>
+	<select id="findByNum" parameterType="long" resultMap="itemMap">
+		SELECT i.*, u.NICKNAME AS SELLER_NAME, c.NAME AS CATE_NAME
+		FROM ITEMS i
+		LEFT JOIN USERS u ON i.SELLER_NUM = u.USER_NUM
+		LEFT JOIN CATEGORIES c ON i.CATE_NUM = c.CATE_NUM
+		WHERE i.ITEM_NUM = #{itemNum}
+	</select>
 
-    <insert id="insert" parameterType="kr.spring.item.vo.ItemVO">
-        <selectKey keyProperty="itemNum" resultType="long" order="BEFORE">
-            SELECT SEQ_ITEMS.NEXTVAL FROM DUAL
-        </selectKey>
-        INSERT INTO ITEMS (ITEM_NUM, SELLER_NUM, CATE_NUM, TITLE, CONTENT, PRICE,
-                           VIEW_COUNT, WISH_COUNT, STATUS, REGION, CREATED_AT, IS_DELETED)
-        VALUES (#{itemNum}, #{sellerNum}, #{cateNum,jdbcType=NUMERIC}, #{title}, #{content}, #{price},
-                0, 0, 1, #{region}, SYSDATE, 0)
-    </insert>
+	<insert id="insert" parameterType="kr.spring.item.vo.ItemVO">
+		<selectKey keyProperty="itemNum" resultType="long"
+			order="BEFORE">
+			SELECT SEQ_ITEMS.NEXTVAL FROM DUAL
+		</selectKey>
+		INSERT INTO ITEMS (ITEM_NUM, SELLER_NUM, CATE_NUM, TITLE, CONTENT,
+		PRICE,
+		VIEW_COUNT, WISH_COUNT, STATUS, REGION, CREATED_AT, IS_DELETED)
+		VALUES (#{itemNum}, #{sellerNum}, #{cateNum,jdbcType=NUMERIC}, #{title},
+		#{content}, #{price},
+		0, 0, 1, #{region}, SYSDATE, 0)
+	</insert>
 
-    <update id="update" parameterType="kr.spring.item.vo.ItemVO">
-        UPDATE ITEMS
-           SET TITLE = #{title}, CONTENT = #{content}, PRICE = #{price},
-               CATE_NUM = #{cateNum,jdbcType=NUMERIC}, REGION = #{region}, STATUS = #{status}
-         WHERE ITEM_NUM = #{itemNum}
-    </update>
+	<update id="update" parameterType="kr.spring.item.vo.ItemVO">
+		UPDATE ITEMS
+		SET TITLE = #{title}, CONTENT = #{content}, PRICE = #{price},
+		CATE_NUM = #{cateNum,jdbcType=NUMERIC}, REGION = #{region}, STATUS = #{status}
+		WHERE ITEM_NUM = #{itemNum}
+	</update>
 
-    <update id="updateStatus">
-        UPDATE ITEMS SET STATUS = #{status},
-               COMPLE_AT = CASE WHEN #{status} = 3 THEN SYSDATE ELSE COMPLE_AT END
-         WHERE ITEM_NUM = #{itemNum}
-    </update>
+	<update id="updateStatus">
+		UPDATE ITEMS SET STATUS = #{status},
+		COMPLE_AT = CASE WHEN #{status} = 3 THEN SYSDATE ELSE COMPLE_AT END
+		WHERE ITEM_NUM = #{itemNum}
+	</update>
 
-    <update id="increaseView" parameterType="long">
-        UPDATE ITEMS SET VIEW_COUNT = VIEW_COUNT + 1 WHERE ITEM_NUM = #{itemNum}
-    </update>
+	<update id="increaseView" parameterType="long">
+		UPDATE ITEMS SET VIEW_COUNT = VIEW_COUNT + 1 WHERE ITEM_NUM = #{itemNum}
+	</update>
 
-    <update id="softDelete" parameterType="long">
-        UPDATE ITEMS SET IS_DELETED = 1 WHERE ITEM_NUM = #{itemNum}
-    </update>
+	<update id="softDelete" parameterType="long">
+		UPDATE ITEMS SET IS_DELETED = 1 WHERE ITEM_NUM = #{itemNum}
+	</update>
 
-    <!-- 이미지 -->
-    <insert id="insertImage" parameterType="kr.spring.item.vo.ItemImageVO">
-        <selectKey keyProperty="imageNum" resultType="long" order="BEFORE">
-            SELECT SEQ_ITEM_IMAGE.NEXTVAL FROM DUAL
-        </selectKey>
-        INSERT INTO ITEM_IMAGE (IMAGE_NUM, ITEM_NUM, IMAGE_URL, ORD, IS_THUMB)
-        VALUES (#{imageNum}, #{itemNum}, #{imageUrl}, #{ord}, #{isThumb})
-    </insert>
+	<!-- 이미지 -->
+	<insert id="insertImage"
+		parameterType="kr.spring.item.vo.ItemImageVO">
+		<selectKey keyProperty="imageNum" resultType="long"
+			order="BEFORE">
+			SELECT SEQ_ITEM_IMAGE.NEXTVAL FROM DUAL
+		</selectKey>
+		INSERT INTO ITEM_IMAGE (IMAGE_NUM, ITEM_NUM, IMAGE_URL, ORD, IS_THUMB)
+		VALUES (#{imageNum}, #{itemNum}, #{imageUrl}, #{ord}, #{isThumb})
+	</insert>
 
-    <select id="findImages" parameterType="long" resultType="kr.spring.item.vo.ItemImageVO">
-        SELECT IMAGE_NUM AS imageNum, ITEM_NUM AS itemNum, IMAGE_URL AS imageUrl,
-               ORD AS ord, IS_THUMB AS isThumb
-          FROM ITEM_IMAGE WHERE ITEM_NUM = #{itemNum} ORDER BY ORD
-    </select>
+	<select id="findImages" parameterType="long"
+		resultType="kr.spring.item.vo.ItemImageVO">
+		SELECT IMAGE_NUM AS imageNum, ITEM_NUM AS itemNum, IMAGE_URL AS imageUrl,
+		ORD AS ord, IS_THUMB AS isThumb
+		FROM ITEM_IMAGE WHERE ITEM_NUM = #{itemNum} ORDER BY ORD
+	</select>
 
-    <!-- 찜 -->
-    <insert id="insertWish" parameterType="kr.spring.item.vo.WishlistVO">
-        <selectKey keyProperty="wishNum" resultType="long" order="BEFORE">
-            SELECT SEQ_WISHLISTS.NEXTVAL FROM DUAL
-        </selectKey>
-        INSERT INTO WISHLISTS (WISH_NUM, USER_NUM, ITEM_NUM)
-        VALUES (#{wishNum}, #{userNum}, #{itemNum})
-    </insert>
+	<!-- 찜 -->
+	<insert id="insertWish"
+		parameterType="kr.spring.item.vo.WishlistVO">
+		<selectKey keyProperty="wishNum" resultType="long"
+			order="BEFORE">
+			SELECT SEQ_WISHLISTS.NEXTVAL FROM DUAL
+		</selectKey>
+		INSERT INTO WISHLISTS (WISH_NUM, USER_NUM, ITEM_NUM)
+		VALUES (#{wishNum}, #{userNum}, #{itemNum})
+	</insert>
 
-    <delete id="deleteWish">
-        DELETE FROM WISHLISTS WHERE USER_NUM = #{userNum} AND ITEM_NUM = #{itemNum}
-    </delete>
+	<delete id="deleteWish">
+		DELETE FROM WISHLISTS WHERE USER_NUM = #{userNum} AND ITEM_NUM = #{itemNum}
+	</delete>
 
-    <select id="countWish" resultType="int">
-        SELECT COUNT(*) FROM WISHLISTS WHERE USER_NUM = #{userNum} AND ITEM_NUM = #{itemNum}
-    </select>
+	<select id="countWish" resultType="int">
+		SELECT COUNT(*) FROM WISHLISTS WHERE USER_NUM = #{userNum} AND ITEM_NUM =
+		#{itemNum}
+	</select>
 
-    <select id="findWishItems" parameterType="long" resultMap="itemMap">
-        SELECT i.*, u.NICKNAME AS SELLER_NAME
-          FROM WISHLISTS w
-          JOIN ITEMS i ON w.ITEM_NUM = i.ITEM_NUM
-          LEFT JOIN USERS u ON i.SELLER_NUM = u.USER_NUM
-         WHERE w.USER_NUM = #{userNum} AND i.IS_DELETED = 0
-         ORDER BY w.WISH_NUM DESC
-    </select>
+	<select id="findWishItems" parameterType="long"
+		resultMap="itemMap">
+		SELECT i.*, u.NICKNAME AS SELLER_NAME
+		FROM WISHLISTS w
+		JOIN ITEMS i ON w.ITEM_NUM = i.ITEM_NUM
+		LEFT JOIN USERS u ON i.SELLER_NUM = u.USER_NUM
+		WHERE w.USER_NUM = #{userNum} AND i.IS_DELETED = 0
+		ORDER BY w.WISH_NUM DESC
+	</select>
 
-    <!-- 카테고리 -->
-    <select id="findCategories" resultType="kr.spring.item.vo.CategoryVO">
-        SELECT CATE_NUM AS cateNum, NAME AS name, PARENT_NUM AS parentNum, SORT_ORDER AS ord
-          FROM CATEGORIES ORDER BY PARENT_NUM NULLS FIRST, SORT_ORDER
-    </select>
+	<!-- 카테고리 -->
+	<select id="findCategories"
+		resultType="kr.spring.item.vo.CategoryVO">
+		SELECT CATE_NUM AS cateNum, NAME AS name, PARENT_NUM AS parentNum, ORD AS
+		ord
+		FROM CATEGORIES ORDER BY PARENT_NUM NULLS FIRST, ORD
+	</select>
 
-    <!-- 등록 보조 -->
-    <select id="findUserNumById" resultType="long">
-        SELECT USER_NUM FROM USERS WHERE USER_ID = #{userId}
-    </select>
-    <select id="findCateNumByName" resultType="long">
-        SELECT CATE_NUM FROM CATEGORIES WHERE NAME = #{name} AND ROWNUM = 1
-    </select>
-
+	<!-- 등록 보조 -->
+	<select id="findUserNumById" resultType="long">
+		SELECT USER_NUM FROM USERS WHERE USER_ID = #{userId}
+	</select>
+	<select id="findCateNumByName" resultType="long">
+		SELECT CATE_NUM FROM CATEGORIES WHERE NAME = #{name} AND ROWNUM = 1
+	</select>
+	<update id="completeSale">
+		UPDATE ITEMS
+		SET STATUS = 3,
+		BUYER_NUM = #{buyerNum},
+		COMPLE_AT = SYSDATE
+		WHERE ITEM_NUM = #{itemNum}
+	</update>
 </mapper>

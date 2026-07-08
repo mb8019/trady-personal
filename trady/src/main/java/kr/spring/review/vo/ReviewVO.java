@@ -1,27 +1,24 @@
 package kr.spring.review.vo;
 
-import kr.spring.review.vo.*;
-import kr.spring.review.dao.*;
-import kr.spring.review.service.*;
-
 import lombok.Data;
-import java.sql.Timestamp;
+import java.util.Date;
 
 /**
- * 거래 후기 (REVIEWS)
- * SCORE: 1~5
+ * 거래 후기 (REVIEWS) — 완료된 거래(TRADE) 상대방에게만 남길 수 있음.
+ * BUYER_NUM 컬럼은 스키마상 이름만 그렇고 실제로는 "작성자"를 의미함(구매자든 판매자든 후기를 쓸 수 있으므로).
  */
 @Data
 public class ReviewVO {
-    private Long reviewNum;      // REVIEW_NUM (PK)
-    private Long itemNum;        // ITEM_NUM (FK ITEMS)
-    private Long buyerNum;       // BUYER_NUM (작성자)
-    private Long targetNum;      // TARGET_NUM (대상 = 판매자)
-    private int score;           // SCORE (1~5)
-    private String content;      // CONTENT
-    private Timestamp createdAt; // CREATED_AT
-    private int isDeleted;       // IS_DELETED (0/1)
+    private Long reviewNum;
+    private Long itemNum;      // ITEM_NUM (FK ITEMS) — 어떤 거래에 대한 후기인지
+    private Long buyerNum;     // 작성자(USER_NUM)
+    private Long targetNum;    // 후기 대상(상대방 USER_NUM)
+    private int score;         // 1~5
+    private String content;
+    private Date createdAt;
+    private String isDeleted;
 
-    private String writerName;   // 작성자 닉네임(조인)
-    private String itemTitle;    // 상품명(조인)
+    // 조인 결과(화면 표시용)
+    private String writerName;   // 작성자 닉네임 (받은 후기 목록에서 사용)
+    private String itemTitle;    // 거래 상품명
 }

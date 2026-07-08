@@ -2,6 +2,9 @@ package kr.spring.chat.controller;
 
 import kr.spring.chat.vo.*;
 import kr.spring.chat.service.*;
+import kr.spring.item.service.ItemService;
+import kr.spring.trade.service.TradeService;
+import kr.spring.notification.service.NotificationService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -22,6 +25,9 @@ import java.util.Map;
 public class ChatController {
 
     private final ChatService chatService;
+    private final ItemService itemService;
+    private final TradeService tradeService;
+    private final NotificationService notificationService;
 
     /* ===== 화면 ===== */
     @GetMapping("/chat.html")
@@ -72,12 +78,43 @@ public class ChatController {
         message.setSenderNum(myNum);   // 보낸 사람 = 항상 로그인한 나 (클라이언트 값 무시)
         boolean sent = chatService.send(message, myNum);
         res.put("ok", sent);
-        if (!sent) res.put("msg", "내 채팅방이 아니거나 존재하지 않는 방입니다.");
+        if (!sent) { res.put("msg", "내 채팅방이 아니거나 존재하지 않는 방입니다."); return res; }
+
+        // 상대방에게 알림 생성
+        ChatRoomVO room = chatService.room(roomNum);
+        if (room != null) {
+            Long other = myNum.equals(room.getBuyerNum()) ? room.getSellerNum() : room.getBuyerNum();
+            String preview = message.getContent() == null ? "" :
+                (message.getContent().length() > 40 ? message.getContent().substring(0, 40) + "..." : message.getContent());
+            notificationService.notify(other, "새 채팅 메시지", "/chat.html?room=" + roomNum, preview);
+        }
         return res;
     }
 
     private Long myUserNum(Principal principal) {
         if (principal == null) return null;
         return chatService.findUserNumById(principal.getName());
+    }
+
+    /**
+     * 채팅방에서 "판매완료" 처리 — 판매자만 가능.
+     * 상품 상태를 거래완료로 바꾸고, 구매자를 확정하고, 거래 내역(TRADE)에 기록합니다.
+     */
+    @PostMapping("/api/chat/rooms/{roomNum}/complete-sale")
+    @ResponseBody
+    public Map<String, Object> apiCompleteSale(@PathVariable Long roomNum, Principal principal) {
+        Map<String, Object> res = new HashMap<>();
+        Long myNum = myUserNum(principal);
+        if (myNum == null) { res.put("ok", false); res.put("msg", "로그인이 필요합니다."); return res; }
+        ChatRoomVO room = chatService.room(roomNum);
+        if (room == null || !myNum.equals(room.getSellerNum())) {
+            res.put("ok", false);
+            res.put("msg", "판매자만 판매완료 처리할 수 있습니다.");
+            return res;
+        }
+        itemService.completeSale(room.getItemNum(), room.getBuyerNum());
+        tradeService.upsert(room.getItemNum(), room.getSellerNum(), room.getBuyerNum(), 1);
+        res.put("ok", true);
+        return res;
     }
 }

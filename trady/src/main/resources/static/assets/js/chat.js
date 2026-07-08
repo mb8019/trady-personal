@@ -107,15 +107,32 @@ tradyInitHeader('chat');
       document.getElementById('chatRoom').innerHTML = '<div class="empty" style="margin:auto"><div class="ico">💬</div><div class="t">채팅을 선택해 주세요</div></div>';
       return;
     }
+    var isSeller = String(r.sellerNum)===String(myNum);
+    var doneBadge = r.itemStatus===3 ? '<span class="pdone">거래완료</span>' : '';
+    var completeBtn = (isSeller && r.itemStatus!==3)
+      ? '<button class="btn btn-ghost" id="crComplete" style="padding:9px 16px;font-size:13px;border-radius:10px;margin-right:8px">✓ 판매완료</button>' : '';
     document.getElementById('chatRoom').innerHTML =
       '<div class="cr-head"><div class="avatar" style="width:40px;height:40px;font-size:20px">'+userSvg()+'</div>'+
         '<div><div style="display:flex;align-items:center;gap:7px"><span class="nm">'+esc(r.opponentName||'상대')+'</span></div></div></div>'+
-      '<div class="cr-prod"><div class="pimg th-elec">📦</div><div class="pinfo"><div style="display:flex;align-items:center;gap:8px"><span class="ptitle">'+esc(r.itemTitle||'삭제된 상품')+'</span></div><div class="pprice">'+(r.itemPrice!=null?won(r.itemPrice):'')+'</div></div>'+
+      '<div class="cr-prod"><div class="pimg th-elec">📦</div><div class="pinfo"><div style="display:flex;align-items:center;gap:8px"><span class="ptitle">'+esc(r.itemTitle||'삭제된 상품')+'</span>'+doneBadge+'</div><div class="pprice">'+(r.itemPrice!=null?won(r.itemPrice):'')+'</div></div>'+
+        completeBtn+
         (r.itemNum? '<a class="btn btn-ghost" href="/item-detail.html?id='+r.itemNum+'" style="padding:9px 16px;font-size:13px;border-radius:10px">상품 보기</a>' : '')+'</div>'+
       '<div class="cr-msgs" id="crMsgs"></div>'+
       '<div class="cr-input"><div class="box"><input id="crInput" placeholder="메시지를 입력하세요" autocomplete="off"></div><button class="send" id="crSend">전송</button></div>';
     document.getElementById('crSend').onclick = send;
     document.getElementById('crInput').onkeydown = function(e){ if(e.key==='Enter'){ e.preventDefault(); send(); } };
+    var completeEl = document.getElementById('crComplete');
+    if(completeEl) completeEl.onclick = function(){
+      if(!confirm('판매완료 처리하시겠습니까?')) return;
+      completeEl.disabled = true;
+      fetch('/api/chat/rooms/'+cur+'/complete-sale', { method:'POST' })
+        .then(function(resp){ return resp.json().catch(function(){ return {ok:false}; }); })
+        .then(function(res){
+          if(res && res.ok){ tradyToast('판매완료 처리되었습니다.'); loadRooms(true).then(function(){ renderRoom(); }); }
+          else { completeEl.disabled=false; tradyToast((res&&res.msg)||'처리에 실패했습니다.'); }
+        })
+        .catch(function(){ completeEl.disabled=false; tradyToast('처리 중 오류가 발생했습니다.'); });
+    };
   }
 
   function renderRoom(){ renderRoomShell(); renderMessages(); }

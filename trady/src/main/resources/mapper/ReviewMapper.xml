@@ -16,46 +16,52 @@
         <result property="itemTitle" column="ITEM_TITLE"/>
     </resultMap>
 
-    <!-- 판매자가 받은 후기 -->
-    <select id="findByTarget" parameterType="long" resultMap="reviewMap">
+    <!-- 내가 받은 후기 (TARGET_NUM = 나) -->
+    <select id="findReceived" resultMap="reviewMap">
         SELECT r.*, u.NICKNAME AS WRITER_NAME, i.TITLE AS ITEM_TITLE
           FROM REVIEWS r
-          LEFT JOIN USERS u ON r.BUYER_NUM = u.USER_NUM
-          LEFT JOIN ITEMS i ON r.ITEM_NUM = i.ITEM_NUM
-         WHERE r.TARGET_NUM = #{targetNum} AND r.IS_DELETED = 0
+          LEFT JOIN USERS u ON u.USER_NUM = r.BUYER_NUM
+          LEFT JOIN ITEMS i ON i.ITEM_NUM = r.ITEM_NUM
+         WHERE r.TARGET_NUM = #{userNum} AND r.IS_DELETED = 0
          ORDER BY r.CREATED_AT DESC
     </select>
 
-    <!-- 내가 쓴 후기 -->
-    <select id="findByWriter" parameterType="long" resultMap="reviewMap">
-        SELECT r.*, i.TITLE AS ITEM_TITLE
-          FROM REVIEWS r LEFT JOIN ITEMS i ON r.ITEM_NUM = i.ITEM_NUM
-         WHERE r.BUYER_NUM = #{buyerNum} AND r.IS_DELETED = 0
-         ORDER BY r.CREATED_AT DESC
+    <!-- 내가 참여한 완료 거래 중, 내가 아직 후기를 안 남긴 거래(= 후기 작성 가능 목록) -->
+    <select id="findWritable" resultMap="reviewMap">
+        SELECT t.ITEM_NUM, i.TITLE AS ITEM_TITLE,
+               (CASE WHEN t.SELLER_NUM = #{userNum} THEN t.BUYER_NUM ELSE t.SELLER_NUM END) AS TARGET_NUM,
+               u.NICKNAME AS WRITER_NAME
+          FROM TRADE t
+          LEFT JOIN ITEMS i ON i.ITEM_NUM = t.ITEM_NUM
+          LEFT JOIN USERS u ON u.USER_NUM = (CASE WHEN t.SELLER_NUM = #{userNum} THEN t.BUYER_NUM ELSE t.SELLER_NUM END)
+         WHERE (t.SELLER_NUM = #{userNum} OR t.BUYER_NUM = #{userNum})
+           AND t.BUYER_NUM IS NOT NULL
+           AND NOT EXISTS (
+                SELECT 1 FROM REVIEWS r
+                 WHERE r.ITEM_NUM = t.ITEM_NUM AND r.BUYER_NUM = #{userNum} AND r.IS_DELETED = 0
+           )
+         ORDER BY t.ITEM_NUM DESC
+    </select>
+
+    <select id="countMyReview" resultType="int">
+        SELECT COUNT(*) FROM REVIEWS WHERE ITEM_NUM = #{itemNum} AND BUYER_NUM = #{writerNum} AND IS_DELETED = 0
+    </select>
+
+    <!-- writerNum 이 이 거래(itemNum)의 판매자/구매자 중 하나일 때만 상대방 번호를 돌려줌. 아니면 NULL(=권한 없음) -->
+    <select id="findCounterpart" resultType="Long">
+        SELECT (CASE WHEN t.SELLER_NUM = #{writerNum} THEN t.BUYER_NUM
+                     WHEN t.BUYER_NUM = #{writerNum} THEN t.SELLER_NUM
+                     ELSE NULL END)
+          FROM TRADE t
+         WHERE t.ITEM_NUM = #{itemNum}
     </select>
 
     <insert id="insert" parameterType="kr.spring.review.vo.ReviewVO">
         <selectKey keyProperty="reviewNum" resultType="long" order="BEFORE">
-            SELECT SEQ_REVIEWS.NEXTVAL FROM DUAL
+            SELECT REVIEWS_SEQ.NEXTVAL FROM DUAL
         </selectKey>
-        INSERT INTO REVIEWS (REVIEW_NUM, ITEM_NUM, BUYER_NUM, TARGET_NUM, SCORE,
-                             CONTENT, CREATED_AT, IS_DELETED)
-        VALUES (#{reviewNum}, #{itemNum}, #{buyerNum}, #{targetNum}, #{score},
-                #{content}, SYSDATE, 0)
+        INSERT INTO REVIEWS (REVIEW_NUM, ITEM_NUM, BUYER_NUM, TARGET_NUM, SCORE, CONTENT, CREATED_AT, IS_DELETED)
+        VALUES (#{reviewNum}, #{itemNum}, #{buyerNum}, #{targetNum}, #{score}, #{content}, SYSDATE, 0)
     </insert>
-
-    <update id="softDelete" parameterType="long">
-        UPDATE REVIEWS SET IS_DELETED = 1 WHERE REVIEW_NUM = #{reviewNum}
-    </update>
-
-    <select id="avgScore" parameterType="long" resultType="double">
-        SELECT NVL(ROUND(AVG(SCORE), 1), 0)
-          FROM REVIEWS WHERE TARGET_NUM = #{targetNum} AND IS_DELETED = 0
-    </select>
-
-    <!-- 등록 보조 -->
-    <select id="findUserNumById" resultType="long">
-        SELECT USER_NUM FROM USERS WHERE USER_ID = #{userId}
-    </select>
 
 </mapper>

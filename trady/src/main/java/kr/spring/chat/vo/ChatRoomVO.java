@@ -24,5 +24,6 @@ public class ChatRoomVO {
     private String opponentName; // 상대방 닉네임
     private String itemTitle;    // 상품명
     private Long itemPrice;      // 상품 가격
+    private int itemStatus;      // 상품 상태 (1판매중/2예약중/3거래완료) — 채팅방에서 판매완료 버튼 노출 여부 판단용
     private int unreadCount;     // 안 읽음 수
 }

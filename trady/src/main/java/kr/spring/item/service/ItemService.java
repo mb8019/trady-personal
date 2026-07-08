@@ -10,15 +10,17 @@ import java.util.Map;
 public interface ItemService {
     List<ItemVO> list(Map<String, Object> param);
     ItemVO detail(Long itemNum);        // 조회수 증가 포함
+    ItemVO detailNoView(Long itemNum);  // 조회수 증가 없이 조회 (내부 검증용)
     Long register(ItemVO item);
     void modify(ItemVO item);
     void changeStatus(Long itemNum, int status);
+    void completeSale(Long itemNum, Long buyerNum);
     void remove(Long itemNum);
 
     // 찜
     boolean toggleWish(Long userNum, Long itemNum);
     List<ItemVO> wishList(Long userNum);
-  
+
     // 카테고리
     List<CategoryVO> categories();
 

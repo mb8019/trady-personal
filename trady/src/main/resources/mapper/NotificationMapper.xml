@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.spring.notification.dao.NotificationMapper">
+
+    <resultMap id="notiMap" type="kr.spring.notification.vo.NotificationVO">
+        <id property="notiNum" column="NOTI_NUM"/>
+        <result property="userNum" column="USER_NUM"/>
+        <result property="title" column="TITLE"/>
+        <result property="content" column="CONTENT"/>
+        <result property="createdAt" column="CREATED_AT"/>
+    </resultMap>
+
+    <select id="findMine" resultMap="notiMap">
+        SELECT * FROM (
+            SELECT * FROM NOTIFICATIONS WHERE USER_NUM = #{userNum} ORDER BY CREATED_AT DESC
+        ) WHERE ROWNUM &lt;= 30
+    </select>
+
+    <insert id="insert" parameterType="kr.spring.notification.vo.NotificationVO">
+        <selectKey keyProperty="notiNum" resultType="long" order="BEFORE">
+            SELECT NOTIFICATIONS_SEQ.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO NOTIFICATIONS (NOTI_NUM, USER_NUM, TITLE, CONTENT, CREATED_AT)
+        VALUES (#{notiNum}, #{userNum}, #{title}, #{content}, SYSDATE)
+    </insert>
+
+</mapper>

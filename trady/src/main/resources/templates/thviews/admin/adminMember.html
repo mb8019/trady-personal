@@ -1,147 +1,210 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>회원 관리 | Trady Admin</title>
-    
-    <meta name="_csrf" th:content="${_csrf?.token}"/>
-    <meta name="_csrf_header" th:content="${_csrf?.headerName}"/>
-    
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="/assets/css/adminSidebar.css">
-    <link rel="stylesheet" href="/assets/css/adminMember.css">
-    <script defer src="/assets/js/adminMember.js"></script>
+<meta charset="UTF-8">
+<title>회원 관리 | Trady Admin</title>
+
+<meta name="_csrf" th:content="${_csrf?.token}" />
+<meta name="_csrf_header" th:content="${_csrf?.headerName}" />
+
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="/assets/css/adminSidebar.css">
+<link rel="stylesheet" href="/assets/css/adminMember.css">
+<script defer src="/assets/js/adminMember.js"></script>
 </head>
 <body>
 
-<div class="wrapper">
-    <div th:replace="~{fragments/adminSidebar :: adminSidebar('member')}"></div>
+	<div class="wrapper">
+		<div th:replace="~{fragments/adminSidebar :: adminSidebar('member')}"></div>
 
-    <div class="content">
-        <div class="page-header">
-            <h1>회원 관리</h1>
-            <div class="breadcrumb">홈 > 회원 관리</div>
-        </div>
+		<div class="content">
+			<div class="page-header">
+				<h1>회원 관리</h1>
+				<div class="breadcrumb">홈 > 회원 관리</div>
+			</div>
 
-        <div class="member-top-panel">
-            <div class="summary-card">
-                <div class="summary-info">
-                    <span class="summary-title">전체 회원 수</span>
-                    <div class="summary-count">
-                        <strong th:text="${count}">0</strong>명
-                    </div>
-                </div>
-                <div class="summary-icon">
-                    <i class="fa-regular fa-user"></i>
-                </div>
-            </div>
+			<div class="member-top-panel">
+				<div class="summary-card">
+					<div class="summary-info">
+						<span class="summary-title">전체 회원 수</span>
+						<div class="summary-count">
+							<strong th:text="${count}">0</strong>명
+						</div>
+					</div>
+					<div class="summary-icon">
+						<i class="fa-regular fa-user"></i>
+					</div>
+				</div>
 
-            <div class="control-actions">
-                <form th:action="@{/admin/member}" method="get" class="search-form">
-    				<select name="searchType" class="search-select">
-        				<option value="nickname" th:selected="${searchVO.searchType == 'nickname'}">회원 닉네임</option>
-			        	<option value="id" th:selected="${searchVO.searchType == 'id'}">아이디</option>
-        				<option value="name" th:selected="${searchVO.searchType == 'name'}">이름</option>
-    				</select>
-    
-    				<div class="search-input-box">
-        				<input type="text" name="keyword" th:value="${searchVO.keyword}" placeholder="검색어를 입력하세요">
-        				<button type="submit" class="search-icon-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
-    				</div>
-    	
-    				<button type="button" class="btn-reset" onclick="location.href='/admin/member'">
-       					<i class="fa-solid fa-rotate-right"></i> 초기화
-			    	</button>
-				</form>
+				<div class="control-actions">
+					<form th:action="@{/admin/member}" method="get" class="search-form">
 
-                <div class="action-btns">
-                    <button type="button" class="btn-gray">정지 처리</button>
-                    <button type="button" class="btn-danger">강제 탈퇴</button>
-                    <button type="button" class="btn-success">정상 복구</button>
-                </div>
-            </div>
-        </div>
+						<select name="status" class="search-select"
+							style="margin-right: 5px;">
+							<option value="">전체 상태</option>
+							<option value="1" th:selected="${searchVO.status == 1}">정상</option>
+							<option value="2" th:selected="${searchVO.status == 2}">정지</option>
+							<option value="9" th:selected="${searchVO.status == 9}">탈퇴</option>
+						</select> <select name="searchType" class="search-select">
+							<option value="nickname"
+								th:selected="${searchVO.searchType == 'nickname'}">회원
+								닉네임</option>
+							<option value="id" th:selected="${searchVO.searchType == 'id'}">아이디</option>
+							<option value="name"
+								th:selected="${searchVO.searchType == 'name'}">이름</option>
+							<option value="email"
+								th:selected="${searchVO.searchType == 'email'}">이메일</option>
+						</select>
 
-        <div class="table-container">
-            <table class="member-table">
-                <thead>
-                    <tr>
-                        <th style="width: 50px;"><input type="checkbox" id="checkAll"></th>
-                        <th>회원 번호</th>
-                        <th>닉네임</th>
-                        <th>이메일</th>
-                        <th>가입일</th>
-                        <th>최근 로그인</th> 
-                        <th>포인트</th>
-                        <th>상태</th>
-                        <th>관리</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:if="${#lists.isEmpty(list)}">
-                        <td colspan="9" class="empty-state">조회된 회원 정보가 없습니다.</td>
-                    </tr>
-                    <tr th:each="member : ${list}">
-                        <td><input type="checkbox" class="check-item" th:value="${member.userNum}"></td>
-                        <td th:text="${member.userNum}">10001</td>
-                        <td th:text="${member.nickname}">행복한토끼</td>
-                        <td th:text="${member.email}">email@example.com</td>
-                        <td th:text="${member.createdAt}">2024-06-18</td>
-                        
-                        <td th:text="${member.lastLogin}">2024-06-18 14:25</td> 
-                        
-                        <td th:text="${#numbers.formatInteger(member.point, 0, 'COMMA') + 'P'}">12,450P</td>
-                        <td>
-                            <span class="status-badge" 
-                                  th:classappend="'status-' + ${member.status}"
-                                  th:text="${member.status == 1 ? '정상' : (member.status == 2 ? '정지' : '탈퇴')}">정상</span>
-                        </td>
-                        <td>
-                            <div class="manage-action">
-                                <button class="btn-detail">상세보기</button>
-                                <button class="btn-more"><i class="fa-solid fa-ellipsis-vertical"></i></button>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-            
-            <div class="pagination-wrapper">
-                <div class="pagination" th:utext="${page}">
-                    </div>
-                
-                <select class="list-count-select">
-                    <option>10개씩 보기</option>
-                    <option>20개씩 보기</option>
-                </select>
-            </div>
-        </div>
-    </div>
-</div>
+						<div class="search-input-box">
+							<input type="text" name="keyword" th:value="${searchVO.keyword}"
+								placeholder="검색어를 입력하세요">
+							<button type="submit" class="search-icon-btn">
+								<i class="fa-solid fa-magnifying-glass"></i>
+							</button>
+						</div>
 
-<div id="statusModal" class="modal-overlay">
-    <div class="modal-content">
-        <h3 id="modalTitle">상태 변경 사유 입력</h3>
-        <p id="modalDesc">선택한 회원을 처리하시겠습니까?</p>
-        
-        <div id="suspendArea" style="display: none; margin-bottom: 10px;">
-            <div style="display: flex; gap: 5px; margin-bottom: 8px;">
-                <button type="button" class="btn-quick" onclick="setDays(3)">3일</button>
-                <button type="button" class="btn-quick" onclick="setDays(7)">7일</button>
-                <button type="button" class="btn-quick" onclick="setDays(30)">30일</button>
-                <button type="button" class="btn-quick" onclick="setDays(9999)">영구</button>
-            </div>
-            
-            <input type="text" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '');" id="suspendDays" class="form-control" style="width: 100%;" placeholder="정지 기간(일)을 직접 입력하세요 (예: 15)">
-        </div>
-        
-        <textarea id="actionReason" placeholder="처리 사유를 구체적으로 입력하세요 (필수)" style="width: 100%; height: 80px;"></textarea>
-        
-        <div class="modal-action-btns">
-            <button type="button" class="btn-cancel" id="btnModalCancel">취소</button>
-            <button type="button" class="btn-submit" id="btnModalSubmit">확인</button>
-        </div>
-    </div>
-</div>
+						<button type="button" class="btn-reset"
+							onclick="location.href='/admin/member'">
+							<i class="fa-solid fa-rotate-right"></i> 초기화
+						</button>
+					</form>
+
+					<div class="action-btns">
+						<button type="button" class="btn-gray">정지 처리</button>
+						<button type="button" class="btn-danger">강제 탈퇴</button>
+						<button type="button" class="btn-success">정상 복구</button>
+					</div>
+				</div>
+			</div>
+
+			<div class="table-container">
+				<table class="member-table">
+					<thead>
+						<tr>
+							<th style="width: 50px;"><input type="checkbox"
+								id="checkAll"></th>
+							<th>회원 번호</th>
+							<th>닉네임</th>
+							<th>이메일</th>
+							<th>가입일</th>
+							<th>최근 로그인</th>
+							<th>포인트</th>
+							<th>상태</th>
+							<th>관리</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:if="${#lists.isEmpty(list)}">
+							<td colspan="9" class="empty-state">조회된 회원 정보가 없습니다.</td>
+						</tr>
+						<tr th:each="member : ${list}">
+							<td><input type="checkbox" class="check-item"
+								th:value="${member.userNum}"></td>
+							<td th:text="${member.userNum}">10001</td>
+							<td th:text="${member.nickname}">행복한토끼</td>
+							<td th:text="${member.email}">email@example.com</td>
+							<td th:text="${member.createdAt}">2024-06-18</td>
+
+							<td
+								th:text="${member.lastLogin != null ? member.lastLogin : '기록 없음'}"
+								th:style="${member.lastLogin == null ? 'color: #999; font-style: italic;' : ''}">
+							</td>
+
+							<td
+								th:text="${#numbers.formatInteger(member.point, 0, 'COMMA') + 'P'}">12,450P</td>
+							<td><span class="status-badge"
+								th:classappend="'status-' + ${member.status}"
+								th:text="${member.status == 1 ? '정상' : (member.status == 2 ? '정지' : '탈퇴')}">정상</span>
+							</td>
+							<td>
+								<div class="manage-action">
+									<button type="button" class="btn-detail"
+										th:onclick="|location.href='@{/admin/member/detail(userNum=${member.userNum})}'|">상세보기</button>
+
+									<button type="button" class="btn-more"
+										th:data-num="${member.userNum}"
+										th:data-name="${member.nickname}"
+										onclick="openSanctionModal(this.getAttribute('data-num'), this.getAttribute('data-name'))">
+										<i class="fa-solid fa-ellipsis-vertical"></i>
+									</button>
+								</div>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+
+				<div class="pagination-wrapper">
+					<div class="pagination" th:utext="${page}"></div>
+
+					<select class="list-count-select"
+						onchange="changeListSize(this.value)">
+						<option value="10" th:selected="${size == 10}">10개씩 보기</option>
+						<option value="20" th:selected="${size == 20}">20개씩 보기</option>
+						<option value="50" th:selected="${size == 50}">50개씩 보기</option>
+					</select>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div id="statusModal" class="modal-overlay">
+		<div class="modal-content">
+			<h3 id="modalTitle">상태 변경 사유 입력</h3>
+			<p id="modalDesc">선택한 회원을 처리하시겠습니까?</p>
+
+			<div id="suspendArea" style="display: none; margin-bottom: 10px;">
+				<div style="display: flex; gap: 5px; margin-bottom: 8px;">
+					<button type="button" class="btn-quick" onclick="setDays(3)">3일</button>
+					<button type="button" class="btn-quick" onclick="setDays(7)">7일</button>
+					<button type="button" class="btn-quick" onclick="setDays(30)">30일</button>
+					<button type="button" class="btn-quick" onclick="setDays(9999)">영구</button>
+				</div>
+
+				<input type="text" inputmode="numeric" pattern="[0-9]*"
+					oninput="this.value = this.value.replace(/[^0-9]/g, '');"
+					id="suspendDays" class="form-control" style="width: 100%;"
+					placeholder="정지 기간(일)을 직접 입력하세요 (예: 15)">
+			</div>
+
+			<textarea id="actionReason" placeholder="처리 사유를 구체적으로 입력하세요 (필수)"
+				style="width: 100%; height: 80px;"></textarea>
+
+			<div class="modal-action-btns">
+				<button type="button" class="btn-cancel" id="btnModalCancel">취소</button>
+				<button type="button" class="btn-submit" id="btnModalSubmit">확인</button>
+			</div>
+		</div>
+	</div>
+
+	<div id="sanctionHistoryModal" class="modal-overlay"
+		style="display: none;">
+		<div class="modal-content" style="max-width: 600px; width: 100%;">
+			<h3>
+				<span id="shModalUserName"></span> 회원의 제재 이력
+			</h3>
+
+			<div style="max-height: 300px; overflow-y: auto; margin-top: 15px;">
+				<table class="member-table" style="width: 100%; font-size: 13px;">
+					<thead>
+						<tr>
+							<th>처리일시</th>
+							<th>구분</th>
+							<th>기간</th>
+							<th>사유</th>
+						</tr>
+					</thead>
+					<tbody id="sanctionTableBody">
+					</tbody>
+				</table>
+			</div>
+
+			<div class="modal-action-btns" style="margin-top: 20px;">
+				<button type="button" class="btn-cancel"
+					onclick="closeSanctionModal()">닫기</button>
+			</div>
+		</div>
+	</div>
 </body>
 </html>

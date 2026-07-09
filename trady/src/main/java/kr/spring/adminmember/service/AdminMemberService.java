@@ -3,6 +3,7 @@ package kr.spring.adminmember.service;
 import java.util.List;
 import kr.spring.adminmember.dao.AdminMemberMapper;
 import kr.spring.adminmember.vo.AdminMemberVO;
+import kr.spring.adminsanctions.vo.AdminSanctionVO;
 import kr.spring.adminmember.vo.AdminMemberSearchVO;
 import kr.spring.util.PagingUtil;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AdminMemberService {
 
 	private final AdminMemberMapper adminMemberMapper;
-	 	 	
+
 	public int getMemberCount(AdminMemberSearchVO searchVO) {
 		if (searchVO == null) {
 			searchVO = new AdminMemberSearchVO();
@@ -32,7 +33,7 @@ public class AdminMemberService {
 	// ==========================================
 	// ★ 최신 버전: 선택한 회원들의 상태 일괄 변경 및 [모든] 제재 이력 저장
 	// ==========================================
-	@Transactional 
+	@Transactional
 	public void updateMemberStatus(List<Integer> userNums, int status, int suspendDays, String reason) {
 
 		// 방어 로직: 체크된 회원이 없으면 종료
@@ -53,7 +54,18 @@ public class AdminMemberService {
 			adminMemberMapper.insertStatusHistory(userNum, suspendDays, reason, status, statusName);
 		}
 	}
-	
+
+	// ==========================================
+	// ★ 추가됨: 회원 상세 정보 조회 (컨트롤러로 데이터 전달)
+	// ==========================================
+	public AdminMemberVO getMemberDetail(int userNum) {
+		return adminMemberMapper.selectMemberDetail(userNum);
+	}
+
+	public List<AdminSanctionVO> getSanctionHistory(int userNum) {
+		return adminMemberMapper.selectSanctionHistory(userNum);
+	}
+
 	@Transactional
 	public int autoRestoreStatus() {
 		return adminMemberMapper.autoRestoreStatus();

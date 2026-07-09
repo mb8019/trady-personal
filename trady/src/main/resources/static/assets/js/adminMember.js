@@ -1,6 +1,5 @@
 // ==========================================
 // ★ 추가: 빠른 선택 버튼 클릭 시 입력창에 숫자 꽂아주는 전역 함수
-// HTML의 onclick 속성에서 호출하므로 DOMContentLoaded 바깥에 둬야 함!
 // ==========================================
 function setDays(days) {
 	const suspendDaysInput = document.getElementById('suspendDays');
@@ -11,9 +10,7 @@ function setDays(days) {
 
 document.addEventListener('DOMContentLoaded', function() {
 
-	// ==========================================
-	// 1. 전체 선택 및 개별 체크박스 제어 로직 (기존 그대로 유지)
-	// ==========================================
+	// 1. 전체 선택 및 개별 체크박스 제어 로직
 	const checkAll = document.getElementById('checkAll');
 	const checkItems = document.querySelectorAll('.check-item');
 
@@ -39,36 +36,26 @@ document.addEventListener('DOMContentLoaded', function() {
 		});
 	});
 
-	// ==========================================
 	// 2. 선택 회원 상태 변경 (모달창 동작 로직)
-	// ==========================================
 	const btnBlock = document.querySelector('.btn-gray');
 	const btnWithdraw = document.querySelector('.btn-danger');
-	const btnRestore = document.querySelector('.btn-success'); 
+	const btnRestore = document.querySelector('.btn-success');
 
-	// 모달창 관련 DOM 요소 할당
 	const modal = document.getElementById('statusModal');
 	const modalTitle = document.getElementById('modalTitle');
 	const modalDesc = document.getElementById('modalDesc');
 	const reasonInput = document.getElementById('actionReason');
-	
-	// ★ 수정: 영역(Area) 전체를 제어하기 위해 변수 추가
-	const suspendArea = document.getElementById('suspendArea'); 
-	const suspendDaysInput = document.getElementById('suspendDays'); 
-	
+	const suspendArea = document.getElementById('suspendArea');
+	const suspendDaysInput = document.getElementById('suspendDays');
 	const btnModalCancel = document.getElementById('btnModalCancel');
 	const btnModalSubmit = document.getElementById('btnModalSubmit');
 
-	// 상태 임시 저장 변수 선언
 	let pendingStatus = null;
 	let pendingStatusName = null;
 	let pendingUserNums = [];
 
-	// 모달창 열기 함수
 	function openModal(status, statusName) {
-
 		const checkedBoxes = document.querySelectorAll('.check-item:checked');
-
 		if (checkedBoxes.length === 0) {
 			alert('선택된 회원이 없습니다.');
 			return;
@@ -82,67 +69,57 @@ document.addEventListener('DOMContentLoaded', function() {
 
 		modalTitle.innerText = `${statusName} 처리`;
 		modalDesc.innerText = `선택하신 ${pendingUserNums.length}명의 회원을 ${statusName} 처리하시겠습니까?`;
-		reasonInput.value = ''; 
+		reasonInput.value = '';
 
-		// ★ 수정됨: 상태가 2(정지)일 때 묶음 영역(suspendArea) 전체를 보여주기
 		if (status === 2) {
-			if(suspendArea) {
+			if (suspendArea) {
 				suspendArea.style.display = 'block';
-				suspendDaysInput.value = ''; // 켤 때마다 입력창 초기화
+				suspendDaysInput.value = '';
 			}
 		} else {
-			if(suspendArea) {
+			if (suspendArea) {
 				suspendArea.style.display = 'none';
 			}
 		}
-
-		modal.style.display = 'flex'; 
+		modal.style.display = 'flex';
 	}
 
-	// 취소 버튼 클릭 시 모달창 닫기
 	if (btnModalCancel) {
 		btnModalCancel.addEventListener('click', () => {
 			modal.style.display = 'none';
 		});
 	}
 
-	// [확인 버튼 클릭] -> 서버로 Fetch 전송!
 	if (btnModalSubmit) {
 		btnModalSubmit.addEventListener('click', () => {
-			
-			// 사유 필수 입력 검사
 			const reason = reasonInput.value.trim();
 			if (reason === "") {
 				alert('처리 사유를 반드시 입력해주세요!');
 				reasonInput.focus();
-				return; 
+				return;
 			}
 
-			// 정지(2) 처리일 때 정지 기간 필수 입력 검사
 			let suspendDays = 0;
 			if (pendingStatus === 2 && suspendDaysInput) {
 				suspendDays = suspendDaysInput.value;
 				if (suspendDays === "" || parseInt(suspendDays) <= 0) {
 					alert("정지 기간을 올바른 숫자(1 이상)로 입력해주세요!");
 					suspendDaysInput.focus();
-					return; 
+					return;
 				}
 			}
 
-			// 검사를 모두 통과했으면 파라미터 세팅
 			const params = new URLSearchParams();
 			pendingUserNums.forEach(num => params.append('userNums', num));
 			params.append('status', pendingStatus);
-			params.append('reason', reason); 
-			params.append('suspendDays', suspendDays); 
+			params.append('reason', reason);
+			params.append('suspendDays', suspendDays);
 
 			modal.style.display = 'none';
 
-			// CSRF 토큰 세팅
 			const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
 			const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
 
-			// fetch 요청
 			fetch('/admin/member/updateStatus', {
 				method: 'POST',
 				headers: {
@@ -170,9 +147,75 @@ document.addEventListener('DOMContentLoaded', function() {
 		});
 	}
 
-	// 버튼 이벤트 리스너 등록
 	if (btnBlock) btnBlock.addEventListener('click', () => openModal(2, '정지'));
 	if (btnWithdraw) btnWithdraw.addEventListener('click', () => openModal(9, '강제 탈퇴'));
 	if (btnRestore) btnRestore.addEventListener('click', () => openModal(1, '정상 복구'));
 
-});
+}); // <--- DOMContentLoaded 끝!
+
+// ★ 아래에 추가
+function changeListSize(size) {
+	const url = new URL(window.location.href);
+	url.searchParams.set('size', size);
+	url.searchParams.set('page', 1);
+	window.location.href = url.toString();
+} // <--- 이 중괄호가 빠져있었어!
+
+// ==========================================
+// ★ 제재 이력 모달창 열기 및 데이터 Fetch 로직
+// ==========================================
+function openSanctionModal(userNum, nickname) {
+	const modal = document.getElementById('sanctionHistoryModal');
+	const tbody = document.getElementById('sanctionTableBody');
+	const nameSpan = document.getElementById('shModalUserName');
+
+	// 모달창 제목에 닉네임 세팅
+	nameSpan.innerText = nickname;
+	// 이전 데이터 찌꺼기 초기화 (로딩 표시)
+	tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">데이터를 불러오는 중...</td></tr>';
+
+	// 모달 띄우기
+	modal.style.display = 'flex';
+
+	// 서버로 데이터 요청 (AJAX)
+	fetch('/admin/member/sanctions?userNum=' + userNum)
+		.then(response => {
+			if (!response.ok) throw new Error('네트워크 응답이 좋지 않습니다.');
+			return response.json();
+		})
+		.then(data => {
+			tbody.innerHTML = ''; // 로딩 메시지 삭제
+
+			if (data.length === 0) {
+				tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">제재 이력이 없습니다.</td></tr>';
+				return;
+			}
+
+			// 받아온 JSON 데이터를 돌면서 HTML 행(<tr>) 만들기
+			data.forEach(item => {
+				const tr = document.createElement('tr');
+
+				// 정지 기간 표시 로직 (정지일 때만 일수 표시, 아니면 '-')
+				let daysTxt = (item.statusName === '정지') ? `${item.suspendDays}일` : '-';
+				// 영구 정지(9999 등) 처리 센스
+				if (item.suspendDays >= 9999) daysTxt = '영구';
+
+				tr.innerHTML = `
+                    <td>${item.createdAt}</td>
+                    <td><span class="status-badge status-${item.statusName === '정상복구' ? '1' : (item.statusName === '정지' ? '2' : '9')}">${item.statusName}</span></td>
+                    <td>${daysTxt}</td>
+                    <td style="text-align:left; padding-left:10px;">${item.reason || '사유 없음'}</td>
+                `;
+				tbody.appendChild(tr);
+			});
+		})
+		.catch(error => {
+			console.error('Fetch 에러:', error);
+			tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:red;">데이터를 불러오는데 실패했습니다.</td></tr>';
+		});
+}
+
+// 모달 닫기 함수
+function closeSanctionModal() {
+	document.getElementById('sanctionHistoryModal').style.display = 'none';
+}

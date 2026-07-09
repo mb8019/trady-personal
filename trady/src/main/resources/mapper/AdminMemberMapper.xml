@@ -14,6 +14,9 @@
 			<if test="search.searchType == 'nickname'">
 				nickname LIKE '%' || #{search.keyword} || '%'
 			</if>
+			<if test="search.searchType == 'email'">
+				email LIKE '%' || #{search.keyword} || '%'
+			</if>
 			)
 		</if>
 		<if test="search.status != null">
@@ -117,5 +120,44 @@
 		WHERE USER_ID =
 		#{userId}
 	</update>
+
+	<select id="selectMemberDetail" parameterType="int"
+		resultType="kr.spring.adminmember.vo.AdminMemberVO">
+		SELECT
+		USER_NUM AS userNum,
+		USER_ID AS userId,
+		USER_NAME AS
+		userName,
+		NICKNAME AS nickname,
+		EMAIL AS email,
+		PHONE AS phone,
+		POINT AS
+		point,
+		STATUS AS status,
+		TO_CHAR(CREATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS
+		createdAt,
+		TO_CHAR(LAST_LOGIN, 'YYYY-MM-DD HH24:MI:SS') AS lastLogin,
+		ADDRESS_1 AS address1,
+		ADDRESS_2 AS address2
+		FROM
+		USERS
+		WHERE
+		USER_NUM =
+		#{userNum}
+	</select>
+
+	<select id="selectSanctionHistory" parameterType="int"
+		resultType="kr.spring.adminsanctions.vo.AdminSanctionVO">
+		SELECT
+		SANC_NUM AS sanctionId, USER_NUM AS userNum,
+		ACTION_TYPE AS statusName, PERIOD AS suspendDays, REASON AS reason,
+		TO_CHAR(CREATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS createdAt
+		FROM
+		SANCTIONS
+		WHERE
+		USER_NUM = #{userNum}
+		ORDER BY
+		SANC_NUM DESC
+	</select>
 
 </mapper>

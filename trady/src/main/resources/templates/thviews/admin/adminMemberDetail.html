@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>회원 상세 정보 | Trady Admin</title>
+
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="/assets/css/adminSidebar.css">
+<link rel="stylesheet" href="/assets/css/adminMember.css">
+
+<style>
+/* 상세 페이지 전용 간단한 스타일 (나중에 css 파일로 분리 추천) */
+.detail-card {
+	background: #fff;
+	padding: 30px;
+	border-radius: 8px;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+	margin-top: 20px;
+}
+
+.detail-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 30px;
+}
+
+.detail-table th {
+	width: 15%;
+	background: #f8f9fa;
+	padding: 15px;
+	text-align: left;
+	border-bottom: 1px solid #eee;
+	font-weight: 600;
+	color: #333;
+}
+
+.detail-table td {
+	width: 35%;
+	padding: 15px;
+	border-bottom: 1px solid #eee;
+	color: #555;
+}
+
+.btn-list-back {
+	background: #6c757d;
+	color: white;
+	border: none;
+	padding: 10px 20px;
+	border-radius: 4px;
+	cursor: pointer;
+	font-size: 14px;
+}
+
+.btn-list-back:hover {
+	background: #5a6268;
+}
+
+.status-badge {
+	display: inline-block;
+	padding: 4px 10px;
+	border-radius: 12px;
+	font-size: 12px;
+	font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+	<div class="wrapper">
+		<div th:replace="~{fragments/adminSidebar :: adminSidebar('member')}"></div>
+
+		<div class="content">
+			<div class="page-header">
+				<h1>회원 상세 정보</h1>
+				<div class="breadcrumb">홈 > 회원 관리 > 상세 정보</div>
+			</div>
+
+			<div class="detail-card">
+				<table class="detail-table">
+					<tbody>
+						<tr>
+							<th>회원 번호</th>
+							<td th:text="${member.userNum}">10001</td>
+							<th>가입 상태</th>
+							<td><span class="status-badge"
+								th:classappend="'status-' + ${member.status}"
+								th:text="${member.status == 1 ? '정상' : (member.status == 2 ? '정지' : '탈퇴')}">정상</span>
+							</td>
+						</tr>
+						<tr>
+							<th>아이디</th>
+							<td th:text="${member.userId}">testId</td>
+							<th>이름</th>
+							<td th:text="${member.userName}">홍길동</td>
+						</tr>
+						<tr>
+							<th>닉네임</th>
+							<td th:text="${member.nickname}">행복한토끼</td>
+							<th>이메일</th>
+							<td th:text="${member.email}">email@example.com</td>
+						</tr>
+						<tr>
+							<th>전화번호</th>
+							<td th:text="${member.phone != null ? member.phone : '미등록'}">010-1234-5678</td>
+							<th>보유 포인트</th>
+							<td
+								th:text="${#numbers.formatInteger(member.point, 0, 'COMMA') + 'P'}">0P</td>
+						</tr>
+						<tr>
+							<th>가입일시</th>
+							<td th:text="${member.createdAt}">2026-07-09</td>
+							<th>최근 로그인</th>
+							<td
+								th:text="${member.lastLogin != null ? member.lastLogin : '기록 없음'}">2026-07-09</td>
+						</tr>
+						<tr>
+							<th>기본 주소</th>
+							<td colspan="3"
+								th:text="${member.address1 != null ? member.address1 : '미등록'}">서울
+								특별시 송파구</td>
+						</tr>
+						<tr>
+							<th>상세 주소</th>
+							<td colspan="3"
+								th:text="${member.address2 != null ? member.address2 : '미등록'}">방이동
+								123-45</td>
+						</tr>
+					</tbody>
+				</table>
+
+				<div style="text-align: center;">
+					<button type="button" class="btn-list-back"
+						onclick="history.back()">
+						<i class="fa-solid fa-list"></i> 목록으로
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</body>
+</html>

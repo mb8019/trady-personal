@@ -2,11 +2,11 @@ package kr.spring.adminmember.controller;
 
 import kr.spring.adminmember.service.AdminMemberService;
 import kr.spring.adminmember.vo.AdminMemberVO;
+import kr.spring.adminsanctions.vo.AdminSanctionVO;
 import kr.spring.adminmember.vo.AdminMemberSearchVO;
 import kr.spring.util.PagingUtil;
 import lombok.RequiredArgsConstructor;
 
-// ★ 추가된 임포트들 (없으면 에러 남!)
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -28,16 +28,24 @@ public class AdminMemberController {
 	// 1. 회원 리스트 조회
 	@GetMapping("/admin/member")
 	public String memberList(AdminMemberSearchVO searchVO,
-			@RequestParam(value = "pageNum", defaultValue = "1") int currentPage, Model model) {
+			// ★ 핵심 수정: page 대신 pageNum으로 변경 (PagingUtil이 만드는 링크와 이름 맞추기)
+			@RequestParam(value = "pageNum", defaultValue = "1") int currentPage,
+			@RequestParam(value = "size", defaultValue = "10") int size, Model model) {
 
 		int count = adminMemberService.getMemberCount(searchVO);
 
-		String addKey = "";
+		// 검색 조건 유지 URL 만들기 (size, pageNum 파라미터가 링크에 섞여 들어감)
+		String addKey = "&size=" + size;
 		if (searchVO.getStatus() != null) {
-			addKey = "&status=" + searchVO.getStatus();
+			addKey += "&status=" + searchVO.getStatus();
+		}
+		if (searchVO.getKeyword() != null && !searchVO.getKeyword().isEmpty()) {
+			addKey += "&searchType=" + searchVO.getSearchType() + "&keyword=" + searchVO.getKeyword();
 		}
 
-		PagingUtil page = new PagingUtil(searchVO.getSearchType(), searchVO.getKeyword(), currentPage, count, 10, 10,
+		// ★ PagingUtil에 size 전달 (기존 10 대신 size 변수 사용)
+		// 10은 한 화면에 보여줄 페이지 블록 개수이므로 그대로 두거나 필요한 대로 설정
+		PagingUtil page = new PagingUtil(searchVO.getSearchType(), searchVO.getKeyword(), currentPage, count, size, 10,
 				"member", addKey);
 
 		List<AdminMemberVO> list = adminMemberService.getMemberList(searchVO, page);
@@ -46,33 +54,59 @@ public class AdminMemberController {
 		model.addAttribute("list", list);
 		model.addAttribute("searchVO", searchVO);
 		model.addAttribute("page", page.getPage());
+		model.addAttribute("size", size); // 뷰(HTML)에서 선택값 유지용
 
-		return "thviews/admin/adminMember"; // 파일명 thviews/admin/adminMember.html 확인!
+		return "thviews/admin/adminMember";
 	}
 
 	// 2. 선택 회원 상태 일괄 변경 (정지/탈퇴)
-		@PostMapping("/admin/member/updateStatus") // URL 매핑 원래 쓰던 대로 유지!
-		@ResponseBody
-		public ResponseEntity<Map<String, Object>> updateStatus(
-				@RequestParam(value = "userNums") List<Integer> userNums,
-				@RequestParam(value = "status") int status,
-				@RequestParam(value = "suspendDays", defaultValue = "0") int suspendDays, // ★ 추가됨
-				@RequestParam(value = "reason", required = false) String reason) {        // ★ 추가됨
+	@PostMapping("/admin/member/updateStatus")
+	@ResponseBody
+	public ResponseEntity<Map<String, Object>> updateStatus(@RequestParam(value = "userNums") List<Integer> userNums,
+			@RequestParam(value = "status") int status,
+			@RequestParam(value = "suspendDays", defaultValue = "0") int suspendDays,
+			@RequestParam(value = "reason", required = false) String reason) {
 
-			Map<String, Object> response = new HashMap<>();
-			try {
-				// ★ 서비스 계층 호출 (파라미터 4개 모두 넘겨주기!)
-				adminMemberService.updateMemberStatus(userNums, status, suspendDays, reason);
+		Map<String, Object> response = new HashMap<>();
+		try {
+			adminMemberService.updateMemberStatus(userNums, status, suspendDays, reason);
 
-				response.put("success", true);
-				response.put("message", "상태 변경 성공");
-				return ResponseEntity.ok(response);
+			response.put("success", true);
+			response.put("message", "상태 변경 성공");
+			return ResponseEntity.ok(response);
 
-			} catch (Exception e) {
-				e.printStackTrace();
-				response.put("success", false);
-				response.put("message", "서버 오류 발생함: " + e.getMessage()); // 에러 메시지도 같이 보내주면 디버깅하기 좋아!
-				return ResponseEntity.status(500).body(response);
-			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			response.put("success", false);
+			response.put("message", "서버 오류 발생함: " + e.getMessage());
+			return ResponseEntity.status(500).body(response);
 		}
+	}
+
+	// ==========================================
+	// ★ 추가됨: 회원 상세 정보 페이지 이동 및 데이터 전달
+	// ==========================================
+	@GetMapping("/admin/member/detail")
+	public String memberDetail(@RequestParam("userNum") int userNum, Model model) {
+
+		// 1. 서비스 계층 호출: 넘어온 userNum으로 해당 회원 정보 싹 긁어오기
+		AdminMemberVO member = adminMemberService.getMemberDetail(userNum);
+
+		// 2. 뷰(HTML)로 데이터 넘기기: "member"라는 이름표를 붙여서 전달
+		model.addAttribute("member", member);
+
+		// 3. 이동할 뷰(HTML) 경로 반환 (파일명: adminMemberDetail.html)
+		return "thviews/admin/adminMemberDetail";
+	}
+
+	// ==========================================
+	// ★ 추가: 제재 이력 API (JSON 반환)
+	// ==========================================
+	@GetMapping("/admin/member/sanctions")
+	@ResponseBody // 화면 이동이 아니라 데이터를 바로 던져줌!
+	public ResponseEntity<List<AdminSanctionVO>> getSanctions(@RequestParam("userNum") int userNum) {
+		List<AdminSanctionVO> list = adminMemberService.getSanctionHistory(userNum);
+		return ResponseEntity.ok(list);
+	}
+
 }

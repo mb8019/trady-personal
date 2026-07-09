@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -21,11 +22,11 @@
     <aside class="sidebar">
       <div class="mp-profile">
         <div class="avatar side-avatar" id="sideAvatar">
-    <img th:if="${member.photo != null}"
+    <img th:if="${member != null and member.photo != null}"
          th:src="@{/assets/upload/{file}(file=${member.photo})}"
          alt="프로필 사진">
 
-    <span th:if="${member.photo == null}"></span>
+    <span th:if="${member == null or member.photo == null}"></span>
 </div>
         <div><div class="nm" id="sideName">홍길동</div><div class="rt"><span style="color:#F0A500">★</span>4.3</div></div>
       </div>
@@ -46,12 +47,12 @@
 
 <script th:inline="javascript">
     window.TRADY_DATA.user = {
-        userNum: /*[[${member.userNum}]]*/ null,
-        name: /*[[${member.userName}]]*/ '',
-        nickname: /*[[${member.nickname}]]*/ '',
-        email: /*[[${member.email}]]*/ '',
-        phone: /*[[${member.phone}]]*/ '',
-        photo: /*[[${member.photo}]]*/ null
+        userNum: /*[[${member != null ? member.userNum : null}]]*/ null,
+        name: /*[[${member != null ? member.userName : ''}]]*/ '',
+        nickname: /*[[${member != null ? member.nickname : ''}]]*/ '',
+        email: /*[[${member != null ? member.email : ''}]]*/ '',
+        phone: /*[[${member != null ? member.phone : ''}]]*/ '',
+        photo: /*[[${member != null ? member.photo : null}]]*/ null
     };
 </script>
 

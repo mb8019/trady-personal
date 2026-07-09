@@ -19,7 +19,7 @@
 #hotItems .card-thumb{height:160px;}
 #hotItems .card-thumb .emoji{font-size:46px;}
 
-.cat-tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;}
+.cat-tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:14px;}
 .cat-tile{background:#fff;border:1px solid #f0e8ea;border-radius:16px;padding:20px 10px;text-align:center;cursor:pointer;transition:transform .15s;}
 .cat-tile:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(140,30,60,.08);}
 .cat-tile .ico{font-size:30px;}

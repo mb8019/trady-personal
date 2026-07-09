@@ -28,8 +28,7 @@ tradyInitHeader('market');
     var ic = iconFor(v.cateName);
     var mine = login.userNum != null && v.sellerNum != null && String(login.userNum)===String(v.sellerNum);
     var st = STATUS[v.status] || STATUS[1];
-    var liked = !!window.tradyLikes[v.itemNum];
-    if(window.tradyLikesReady) window.tradyLikesReady.then(function(){ var b=document.getElementById('dLike'); if(b) b.classList.toggle('on', !!window.tradyLikes[v.itemNum]); });
+    var liked = !!window.tradyLikes[v.itemNum]; // 서버 값 없으면 false로 시작(첫 클릭 시 서버가 상태 확정)
     var img = v.thumbnail
       ? '<div class="detail-img" style="background:url('+v.thumbnail+') center/cover no-repeat"><span class="label">'+esc(v.cateName||'')+'</span></div>'
       : '<div class="detail-img '+ic[0]+'"><span class="emoji">'+ic[1]+'</span><span class="label">'+esc(v.cateName||'')+'</span></div>';
@@ -42,7 +41,7 @@ tradyInitHeader('market');
             '<button class="btn btn-ghost" id="dComplete" style="width:100%;height:48px;margin-top:10px">✓ 판매완료 처리</button>')
       : (v.status === 3
           ? '<div class="d-done-banner"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>판매가 완료된 거래예요</div>'
-          : '<div class="d-actions"><button class="d-like'+(liked?' on':'')+'" id="dLike" data-like="'+v.itemNum+'">♥</button>'+
+          : '<div class="d-actions"><button class="d-like'+(liked?' on':'')+'" id="dLike">♥</button>'+
             '<button class="d-chat" id="dChat">채팅하기</button></div>');
 
     var reportOrOwner = mine ? '' :
@@ -71,7 +70,7 @@ tradyInitHeader('market');
         if(!confirm("'"+v.title+"' 상품을 삭제할까요?")) return;
         fetch('/api/items/'+v.itemNum, { method:'DELETE' })
           .then(function(r){ if(!r.ok) throw 0; return r.text(); })
-          .then(function(){ tradyToast('삭제되었습니다.'); setTimeout(function(){ location.href='/mypage?tab=listings'; },600); })
+          .then(function(){ tradyToast('삭제되었습니다.'); setTimeout(function(){ location.href='/mypage.html?tab=listings'; },600); })
           .catch(function(){ tradyToast('삭제 실패'); });
       };
       var completeBtn = document.getElementById('dComplete');
@@ -93,7 +92,7 @@ tradyInitHeader('market');
       };
     } else {
       var likeBtn = document.getElementById('dLike');
-      if(likeBtn) likeBtn.onclick = function(e){ tradyToggleLike(e, v.itemNum); };
+      if(likeBtn) likeBtn.onclick = function(){ window.tradyLikes[v.itemNum]=!window.tradyLikes[v.itemNum]; this.classList.toggle('on', !!window.tradyLikes[v.itemNum]); };
       document.getElementById('dReport').onclick = function(){ tradyReport('ITEMS', v.itemNum, v.title); };
       var chatBtn = document.getElementById('dChat');
       if(chatBtn) chatBtn.onclick = function(){

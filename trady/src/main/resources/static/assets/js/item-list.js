@@ -112,7 +112,6 @@ tradyInitHeader('market');
     } else {
       empty.innerHTML='';
       grid.innerHTML = list.map(cardHTML).join('');
-      if(window.tradyLikesReady) window.tradyLikesReady.then(tradyApplyLikes);
     }
   }
   function load(){
@@ -125,7 +124,7 @@ tradyInitHeader('market');
     if(state.q) qs.set('q', state.q);
     fetch('/api/items?'+qs.toString())
       .then(function(r){ return r.ok? r.json() : []; })
-      .then(function(data){ items = (data||[]).filter(function(v){ return v.status !== 3; }).map(normalize); renderGrid(); })
+      .then(function(data){ items = (data||[]).map(normalize); renderGrid(); })
       .catch(function(){ items=[]; renderGrid(); });
   }
 

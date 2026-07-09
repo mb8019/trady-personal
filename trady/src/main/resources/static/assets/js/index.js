@@ -28,11 +28,15 @@ tradyInitHeader('home');
   fetch('/api/items')
     .then(function(r){ return r.ok?r.json():[]; })
     .then(function(list){
-      list = (list||[]).slice().sort(function(a,b){ return (b.wishCount||0)-(a.wishCount||0); }).slice(0,5);
+      // 인기 상품 = 조회수 + 찜수 합산이 가장 높은 5개
+      list = (list||[]).slice().sort(function(a,b){
+        var sa = (a.viewCount||0) + (a.wishCount||0);
+        var sb = (b.viewCount||0) + (b.wishCount||0);
+        return sb - sa;
+      }).slice(0,5);
       var box = document.getElementById('hotItems');
       box.innerHTML = list.length ? list.map(card).join('')
         : '<div class="empty" style="grid-column:1/-1"><div class="ico">📦</div><div class="t">아직 등록된 상품이 없어요</div><a class="btn btn-primary" href="/item-write.html" style="margin-top:14px;padding:11px 22px">상품 등록</a></div>';
-      if(window.tradyLikesReady) window.tradyLikesReady.then(tradyApplyLikes);
     })
     .catch(function(){ document.getElementById('hotItems').innerHTML=''; });
 

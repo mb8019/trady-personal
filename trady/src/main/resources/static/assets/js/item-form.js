@@ -12,16 +12,27 @@ tradyInitHeader('market');
 
   var form = { category: item? item.cat : '', images: [], status: item? '판매중':'판매중' };
 
-  // 카테고리 칩
-  function renderCats(){
-    document.getElementById('fCats').innerHTML = Object.keys(d.categories).map(function(c){
-      return '<button type="button" class="chip'+(form.category===c?' on':'')+'" data-cat="'+c+'">'+c+'</button>';
-    }).join('');
-    document.querySelectorAll('#fCats .chip').forEach(function(b){
-      b.onclick = function(){ form.category=b.getAttribute('data-cat'); renderCats(); };
+  // 카테고리 대분류 → 소분류 드롭다운 (거래 지역과 동일한 방식)
+  var catMajorSel = document.getElementById('fCatMajor');
+  var catSubSel = document.getElementById('fCatSub');
+  function majorOfCat(name){ for(var m in d.categories){ if(m===name || (d.categories[m]||[]).indexOf(name)>=0) return m; } return null; }
+  function fillCatSub(major, selected){
+    catSubSel.innerHTML = '<option value="">소분류 선택</option>';
+    (d.categories[major]||[]).forEach(function(sub){
+      var o=document.createElement('option'); o.value=sub; o.textContent=sub;
+      if(sub===selected) o.selected=true;
+      catSubSel.appendChild(o);
     });
   }
-  renderCats();
+  if(catMajorSel && catSubSel){
+    Object.keys(d.categories).forEach(function(m){
+      var o=document.createElement('option'); o.value=m; o.textContent=m; catMajorSel.appendChild(o);
+    });
+    var initMajor = form.category ? (majorOfCat(form.category) || form.category) : '';
+    if(initMajor){ catMajorSel.value = initMajor; fillCatSub(initMajor, form.category!==initMajor ? form.category : ''); }
+    catMajorSel.addEventListener('change', function(){ fillCatSub(catMajorSel.value); form.category = catMajorSel.value; });
+    catSubSel.addEventListener('change', function(){ form.category = catSubSel.value || catMajorSel.value; });
+  }
 
   // 거래 지역 드롭다운 (시/도 → 시·군·구), regions.js 사용
   var regionSel = document.getElementById('fRegionSido');

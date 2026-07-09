@@ -76,7 +76,7 @@ tradyInitHeader('mypage');
       ['찜한 상품',likedCount,'#D62F54'],['받은 후기',reviews.length,'#2a2122']];
     return '<div class="prof-card"><div class="pavatar">'+userSvg().replace('width="18" height="18"','width="40" height="40"')+'</div>'+
       '<div style="flex:1"><div class="pname"><b>'+d.user.name+'</b><span>@'+d.user.nickname+'</span></div>'+
-      '<div class="pfollow"><span><b style="color:#2a2122">0</b> 팔로워</span><span><b style="color:#2a2122">0</b> 팔로잉</span></div>'+
+     
       '<div class="pbar-wrap"><div class="pbar-top"><span style="color:#8a8082">평점</span>'+ratingHtml+'</div><div class="pbar"><i style="width:'+(avgScore/5*100)+'%"></i></div></div></div></div>'+
       '<div class="stats">'+stat.map(function(s){return '<div class="stat"><div class="l">'+s[0]+'</div><div class="v" style="color:'+s[2]+'">'+s[1]+'</div></div>';}).join('')+'</div>';
   }

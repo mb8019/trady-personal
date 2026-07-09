@@ -84,7 +84,7 @@
         ) VALUES (
             CATEGORIES_SEQ.NEXTVAL,
             #{name},
-            #{parentNum},
+            #{parentNum,jdbcType=NUMERIC},
             #{sortOrder}
         )
     </insert>
@@ -127,5 +127,36 @@
             </otherwise>
         </choose>
     </select>
+
+<select id="countSortOrder"
+        parameterType="kr.spring.admincategory.vo.AdminCategoryVO"
+        resultType="int">
+    SELECT COUNT(*)
+    FROM CATEGORIES
+    WHERE SORT_ORDER = #{sortOrder}
+    <choose>
+        <when test="parentNum == null">
+            AND PARENT_NUM IS NULL
+        </when>
+        <otherwise>
+            AND PARENT_NUM = #{parentNum}
+        </otherwise>
+    </choose>
+</select>
+
+<update id="increaseSortOrder"
+        parameterType="kr.spring.admincategory.vo.AdminCategoryVO">
+    UPDATE CATEGORIES
+    SET SORT_ORDER = SORT_ORDER + 1
+    WHERE SORT_ORDER >= #{sortOrder}
+    <choose>
+        <when test="parentNum == null">
+            AND PARENT_NUM IS NULL
+        </when>
+        <otherwise>
+            AND PARENT_NUM = #{parentNum}
+        </otherwise>
+    </choose>
+</update>
 
 </mapper>

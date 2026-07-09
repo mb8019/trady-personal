@@ -35,4 +35,8 @@ public interface CategoryMapper {
 
     // 이름 중복 체크
     int countCategoryName(AdminCategoryVO categoryVO);
+    //카테고리 중복방지
+    int countSortOrder(AdminCategoryVO adminCategoryVO);
+    //카테고리 순서밀기
+    void increaseSortOrder(AdminCategoryVO adminCategoryVO);
 }

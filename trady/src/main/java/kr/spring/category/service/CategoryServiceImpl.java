@@ -9,6 +9,8 @@ import kr.spring.category.dao.CategoryMapper;
 import kr.spring.admincategory.vo.AdminCategoryVO;
 import lombok.RequiredArgsConstructor;
 
+
+@Transactional
 @Service
 @RequiredArgsConstructor
 public class CategoryServiceImpl implements CategoryService {
@@ -38,7 +40,9 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     @Transactional
     public void insertCategory(AdminCategoryVO adminCategoryVO) {
-        categoryMapper.insertCategory(adminCategoryVO);
+    	categoryMapper.increaseSortOrder(adminCategoryVO);
+    	categoryMapper.insertCategory(adminCategoryVO);
+        
     }
 
     @Override
@@ -62,4 +66,10 @@ public class CategoryServiceImpl implements CategoryService {
     public boolean existsCategoryName(AdminCategoryVO adminCategoryVO) {
         return categoryMapper.countCategoryName(adminCategoryVO) > 0;
     }
+
+	@Override
+	public boolean existsSortOrder(AdminCategoryVO adminCategoryVO) {
+		
+		return categoryMapper.countSortOrder(adminCategoryVO) > 0;
+	}
 }

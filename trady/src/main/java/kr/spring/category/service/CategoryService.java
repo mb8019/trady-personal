@@ -32,4 +32,6 @@ public interface CategoryService {
 
     // 카테고리명 중복 여부
     boolean existsCategoryName(AdminCategoryVO categoryVO);
+    //순서 중복 여부
+    boolean existsSortOrder(AdminCategoryVO adminCategoryVO);
 }

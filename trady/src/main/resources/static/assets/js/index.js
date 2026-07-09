@@ -4,12 +4,6 @@ tradyInitHeader('home');
 (function(){
   var d = window.TRADY_DATA;
 
-  // 카테고리 타일
-  var catIcons = { '전자제품':'🔌','의류':'👕','가구/인테리어':'🪑','스포츠/레저':'⚽','도서':'📚','자동차':'🚗' };
-  document.getElementById('catTiles').innerHTML = Object.keys(d.categories).map(function(c){
-    return '<a class="cat-tile" href="item-list.html?cat='+encodeURIComponent(c)+'"><div class="ico">'+(catIcons[c]||'📦')+'</div><div class="nm">'+c+'</div></a>';
-  }).join('');
-
   // 실시간 인기 상품 — GET /api/items (찜 많은 순 상위 5)
   var CAT_ICON = { '전자제품':['th-elec','📱'],'의류':['th-fashion','👕'],'가구/인테리어':['th-furniture','🛋️'],'스포츠/레저':['th-sports','⚽'],'도서':['th-hobby','📚'],'자동차':['th-car','🚗'] };
   function majorOf(sub){ var C=d.categories||{}; for(var m in C){ if((C[m]||[]).indexOf(sub)>=0) return m; } return null; }
@@ -17,10 +11,12 @@ tradyInitHeader('home');
   function fmtTime(ts){ if(!ts) return '방금'; var t=new Date(ts); if(isNaN(t)) return ts; var df=(Date.now()-t.getTime())/1000; if(df<3600) return Math.floor(df/60)+'분 전'; if(df<86400) return Math.floor(df/3600)+'시간 전'; return (t.getMonth()+1)+'월 '+t.getDate()+'일'; }
   function card(v){
     var ic=iconFor(v.cateName), T=window.TRADY, liked=window.tradyLikes[v.itemNum]?' on':'';
+    var login = window.TRADY_LOGIN || {};
+    var isMine = v.sellerNum != null && login.userNum != null && String(login.userNum)===String(v.sellerNum);
     var thumb = v.thumbnail ? '<div class="card-thumb" style="background:url('+v.thumbnail+') center/cover no-repeat">'
       : '<div class="card-thumb '+ic[0]+'"><span class="emoji">'+ic[1]+'</span>';
     return '<a class="card" href="/item-detail.html?id='+v.itemNum+'">'+thumb+
-      '<button class="like-btn'+liked+'" data-like="'+v.itemNum+'" onclick="return tradyToggleLike(event,'+v.itemNum+')">♥</button></div>'+
+      (isMine?'':'<button class="like-btn'+liked+'" data-like="'+v.itemNum+'" onclick="return tradyToggleLike(event,'+v.itemNum+','+v.sellerNum+')">♥</button>')+'</div>'+
       '<div class="card-body"><div class="card-sub" style="display:inline-block;font-size:11px;font-weight:700;color:#8E2042;background:#FBE8ED;padding:2px 8px;border-radius:6px;margin-bottom:7px">'+(v.cateName||'중고거래')+'</div>'+
       '<div class="card-title">'+(v.title||'')+'</div><div class="card-price">'+T.won(v.price||0)+'</div>'+
       '<div class="card-meta"><span>'+(v.region||'지역 미정')+' · '+fmtTime(v.createdAt)+'</span><span class="cm-stat">조회 '+(v.viewCount||0)+'</span><span class="cm-stat">♥ '+(v.wishCount||0)+'</span></div></div></a>';

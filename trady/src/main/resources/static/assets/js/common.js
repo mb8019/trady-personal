@@ -10,15 +10,7 @@ window.TRADY_DATA = {
   user: { name: '홍길동', nickname: 'gildong', email: 'gildong@trady.com', phone: '010-1234-5678', region: '서울 강남구', rating: 4.3 },
   // 상품 목록 (ITEMS) — 실제 DB 연동 전까지 비어 있음. 등록 시 채워집니다.
   items: [],
-  categories: {
-    '전자제품':['스마트폰','노트북·PC','태블릿','카메라','음향기기','게임기','생활가전'],
-    '의류':['남성의류','여성의류','신발','가방·지갑','패션잡화'],
-    '가구/인테리어':['소파','침대','책상·식탁','수납·정리','주방용품','조명'],
-    '스포츠/레저':['자전거','캠핑','헬스','구기·라켓','골프','낚시'],
-    '도서':['도서','음반','피규어·키덜트','보드게임','악기'],
-    '자동차':['국산차','수입차','오토바이','자동차용품'],
-    '애완용품':[]
-  },
+  categories: {},
   priceRanges:[
     {name:'전체',lo:0,hi:Infinity},{name:'5만원 이하',lo:0,hi:50000},
     {name:'5만~10만원',lo:50000,hi:100000},{name:'10만~30만원',lo:100000,hi:300000},
@@ -31,6 +23,45 @@ window.TRADY = {
   won(n){ return Number(n).toLocaleString() + '원'; },
   param(k){ return new URLSearchParams(location.search).get(k); }
 };
+
+/* ---------- 카테고리 : 관리자 CATEGORIES 테이블에서 실시간 로드 ----------
+   /api/categories → [{cateNum, name, parentNum, ord}, ...] 를
+   { 대분류명: [소분류명, ...] } 형태로 변환해 TRADY_DATA.categories 에 채움.
+   다른 스크립트는 tradyOnCategoriesReady(콜백)으로 로드 완료를 기다려야 함. */
+window.__tradyCategoriesLoaded = false;
+window.__tradyCategoryWaiters = [];
+function tradyOnCategoriesReady(cb){
+  if(window.__tradyCategoriesLoaded){ cb(); } else { window.__tradyCategoryWaiters.push(cb); }
+}
+function tradyLoadCategories(){
+  fetch('/api/categories')
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(list){
+      list = list || [];
+      var byNum = {}; list.forEach(function(c){ byNum[c.cateNum] = c; });
+      var majors = list.filter(function(c){ return c.parentNum == null; })
+        .sort(function(a,b){ return (a.ord||0)-(b.ord||0); });
+      var map = {};
+      majors.forEach(function(m){ map[m.name] = []; });
+      list.filter(function(c){ return c.parentNum != null; })
+        .sort(function(a,b){ return (a.ord||0)-(b.ord||0); })
+        .forEach(function(sub){
+          var parent = byNum[sub.parentNum];
+          if(parent && map[parent.name]) map[parent.name].push(sub.name);
+        });
+      window.TRADY_DATA.categories = map;
+      window.__tradyCategoriesLoaded = true;
+      window.__tradyCategoryWaiters.forEach(function(fn){ fn(); });
+      window.__tradyCategoryWaiters = [];
+    })
+    .catch(function(){
+      window.TRADY_DATA.categories = window.TRADY_DATA.categories || {};
+      window.__tradyCategoriesLoaded = true;
+      window.__tradyCategoryWaiters.forEach(function(fn){ fn(); });
+      window.__tradyCategoryWaiters = [];
+    });
+}
+tradyLoadCategories();
 
 /* ---------- 헤더 마크업 ---------- */
 function tradyHeaderHTML(active){

@@ -12,7 +12,7 @@ tradyInitHeader('market');
 
   var form = { category: item? item.cat : '', images: [], status: item? '판매중':'판매중' };
 
-  // 카테고리 대분류 → 소분류 드롭다운 (거래 지역과 동일한 방식)
+  // 카테고리 대분류 → 소분류 드롭다운 (거래 지역과 동일한 방식) — 관리자 카테고리 관리와 실시간 동기화
   var catMajorSel = document.getElementById('fCatMajor');
   var catSubSel = document.getElementById('fCatSub');
   function majorOfCat(name){ for(var m in d.categories){ if(m===name || (d.categories[m]||[]).indexOf(name)>=0) return m; } return null; }
@@ -24,15 +24,17 @@ tradyInitHeader('market');
       catSubSel.appendChild(o);
     });
   }
-  if(catMajorSel && catSubSel){
-    Object.keys(d.categories).forEach(function(m){
-      var o=document.createElement('option'); o.value=m; o.textContent=m; catMajorSel.appendChild(o);
-    });
-    var initMajor = form.category ? (majorOfCat(form.category) || form.category) : '';
-    if(initMajor){ catMajorSel.value = initMajor; fillCatSub(initMajor, form.category!==initMajor ? form.category : ''); }
-    catMajorSel.addEventListener('change', function(){ fillCatSub(catMajorSel.value); form.category = catMajorSel.value; });
-    catSubSel.addEventListener('change', function(){ form.category = catSubSel.value || catMajorSel.value; });
-  }
+  tradyOnCategoriesReady(function(){
+    if(catMajorSel && catSubSel){
+      Object.keys(d.categories).forEach(function(m){
+        var o=document.createElement('option'); o.value=m; o.textContent=m; catMajorSel.appendChild(o);
+      });
+      var initMajor = form.category ? (majorOfCat(form.category) || form.category) : '';
+      if(initMajor){ catMajorSel.value = initMajor; fillCatSub(initMajor, form.category!==initMajor ? form.category : ''); }
+      catMajorSel.addEventListener('change', function(){ fillCatSub(catMajorSel.value); form.category = catMajorSel.value; });
+      catSubSel.addEventListener('change', function(){ form.category = catSubSel.value || catMajorSel.value; });
+    }
+  });
 
   // 거래 지역 드롭다운 (시/도 → 시·군·구), regions.js 사용
   var regionSel = document.getElementById('fRegionSido');

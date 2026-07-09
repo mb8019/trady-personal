@@ -31,11 +31,6 @@
       </div>
     </section>
 
-    <!-- 카테고리 바로가기 -->
-    <section class="container" style="padding:36px 32px 4px">
-      <div class="cat-tiles" id="catTiles"></div>
-    </section>
-
     <!-- 실시간 인기 상품 -->
     <section class="container" style="padding:30px 32px 20px">
       <div class="sec-head"><h2>실시간 인기 상품</h2><a href="item-list.html">더보기 ›</a></div>
@@ -52,6 +47,12 @@
   <div th:replace="~{fragments/footer :: siteFooter}"></div>
 </div>
 
+<script th:inline="javascript">
+  window.TRADY_LOGIN = {
+    userNum:  /*[[${#authentication != null and #authentication.principal != 'anonymousUser' ? #authentication.principal.memberVO.userNum : null}]]*/ null,
+    nickname: ''
+  };
+</script>
 <script src="/assets/js/regions.js"></script>
 <script src="/assets/js/common.js"></script>
 <script src="/assets/js/index.js"></script>

@@ -37,17 +37,19 @@ tradyInitHeader('market');
       sub: v.cateName || '중고거래', loc: v.region || '지역 미정',
       time: fmtTime(v.createdAt), views: v.viewCount||0, likes: v.wishCount||0,
       th: ic[0], icon: (v.thumbnail? '' : ic[1]), thumbnail: v.thumbnail||'',
-      badge: v.status===2 ? '예약중' : (v.status===3 ? '' : '')
+      badge: v.status===2 ? '예약중' : (v.status===3 ? '' : ''), sellerNum: v.sellerNum
     };
   }
   function cardHTML(p){
     var liked = window.tradyLikes[p.id] ? ' on' : '';
+    var login = window.TRADY_LOGIN || {};
+    var isMine = p.sellerNum != null && login.userNum != null && String(login.userNum)===String(p.sellerNum);
     var thumb = p.thumbnail
       ? '<div class="card-thumb" style="background:url('+p.thumbnail+') center/cover no-repeat">'
       : '<div class="card-thumb '+p.th+'"><span class="emoji">'+p.icon+'</span>';
     return '<a class="card" href="/item-detail.html?id='+p.id+'">'+ thumb +
         (p.badge?'<span class="badge" style="background:#E8722B">'+p.badge+'</span>':'')+
-        '<button class="like-btn'+liked+'" data-like="'+p.id+'" onclick="return tradyToggleLike(event,'+p.id+')">♥</button></div>'+
+        (isMine?'':'<button class="like-btn'+liked+'" data-like="'+p.id+'" onclick="return tradyToggleLike(event,'+p.id+','+p.sellerNum+')">♥</button>')+'</div>'+
       '<div class="card-body"><div class="card-sub" style="display:inline-block;font-size:11px;font-weight:700;color:#8E2042;background:#FBE8ED;padding:2px 8px;border-radius:6px;margin-bottom:7px">'+p.sub+'</div>'+
         '<div class="card-title">'+p.title+'</div><div class="card-price">'+T.won(p.price)+'</div>'+
         '<div class="card-meta"><span>'+p.loc+' · '+p.time+'</span><span class="cm-stat">조회 '+p.views+'</span><span class="cm-stat">♥ '+p.likes+'</span></div></div></a>';
@@ -133,6 +135,8 @@ tradyInitHeader('market');
   document.getElementById('priceApply').onclick = load;
   var sf = document.querySelector('#searchForm input'); if(sf && state.q) sf.value = state.q;
 
-  renderCatNav(); renderPriceNav(); renderSort();
-  load();
+  tradyOnCategoriesReady(function(){
+    renderCatNav(); renderPriceNav(); renderSort();
+    load();
+  });
 })();

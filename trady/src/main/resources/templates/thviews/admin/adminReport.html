@@ -32,18 +32,26 @@
 					<form action="/admin/report/unprocessed" method="get"
 						class="filter-box">
 						<select name="targetType">
-							<option value="">신고 유형 전체</option>
-							<option value="ITEM">상품</option>
-							<option value="POST">게시글</option>
-							<option value="USER">회원</option>
-						</select> <input type="date" name="startDate"> ~ <input type="date"
-							name="endDate"> <input type="text" name="keyword"
+							<option value=""
+								th:selected="${searchParam == null or searchParam.targetType == null or searchParam.targetType == ''}">신고
+								유형 전체</option>
+							<option value="ITEM"
+								th:selected="${searchParam != null and searchParam.targetType == 'ITEM'}">상품</option>
+							<option value="POST"
+								th:selected="${searchParam != null and searchParam.targetType == 'POST'}">게시글</option>
+							<option value="USER"
+								th:selected="${searchParam != null and searchParam.targetType == 'USER'}">회원</option>
+						</select> <input type="date" name="startDate"
+							th:value="${searchParam != null ? searchParam.startDate : ''}">
+						~ <input type="date" name="endDate"
+							th:value="${searchParam != null ? searchParam.endDate : ''}">
+						<input type="text" name="keyword"
+							th:value="${searchParam != null ? searchParam.keyword : ''}"
 							placeholder="신고번호, 대상 닉네임, 신고자 검색">
 						<button type="submit" class="btn-search">
 							<i class="fa-solid fa-magnifying-glass"></i>
 						</button>
 					</form>
-
 					<div class="list-count-info">
 						총 <strong th:text="${#lists.size(list)}">0</strong>건
 					</div>
@@ -96,83 +104,84 @@
 						</tbody>
 					</table>
 
-					<div style="text-align: center; margin-top: 20px;">[ 1 ] [ 2
-						] [ 3 ]</div>
-				</div>
+					<div style="text-align: center; margin-top: 20px;"
+						th:utext="${page.page}"></div>
 
-				<div class="report-detail-area" id="reportDetailArea">
-					<div class="detail-header">
-						<h3>신고 상세 / 처리</h3>
-						<div class="detail-nav-btn">
-							<span>&lt; 이전 &nbsp;|&nbsp; 다음 &gt;</span> <i
-								class="fa-solid fa-xmark close-icon"
-								onclick="closeReportDetail()"></i>
-						</div>
-					</div>
+					<div class="pagination" th:utext="${page.page}"></div>
 
-					<h4 class="detail-section-title">신고 대상 정보</h4>
-					<div>
-						<div class="detail-info-row">
-							<div class="label">유형</div>
-							<div id="dt-type">
-								<span class="badge badge-type-ITEM">상품</span>
+					<div class="report-detail-area" id="reportDetailArea">
+						<div class="detail-header">
+							<h3>신고 상세 / 처리</h3>
+							<div class="detail-nav-btn">
+								<span>&lt; 이전 &nbsp;|&nbsp; 다음 &gt;</span> <i
+									class="fa-solid fa-xmark close-icon"
+									onclick="closeReportDetail()"></i>
 							</div>
 						</div>
-						<div class="detail-info-row">
-							<div class="label">대상번호</div>
-							<div id="dt-target-num">-</div>
+
+						<h4 class="detail-section-title">신고 대상 정보</h4>
+						<div>
+							<div class="detail-info-row">
+								<div class="label">유형</div>
+								<div id="dt-type">
+									<span class="badge badge-type-ITEM">상품</span>
+								</div>
+							</div>
+							<div class="detail-info-row">
+								<div class="label">대상번호</div>
+								<div id="dt-target-num">-</div>
+							</div>
+							<button class="btn-more-detail">
+								대상 자세히 보기 <i class="fa-solid fa-arrow-up-right-from-square"></i>
+							</button>
 						</div>
-						<button class="btn-more-detail">
-							대상 자세히 보기 <i class="fa-solid fa-arrow-up-right-from-square"></i>
-						</button>
+
+						<h4 class="detail-section-title">신고 정보</h4>
+						<div>
+							<div class="detail-info-row">
+								<div class="label">신고번호</div>
+								<div id="dt-report-num">-</div>
+							</div>
+							<div class="detail-info-row">
+								<div class="label">신고사유</div>
+								<div id="dt-reason">-</div>
+							</div>
+
+							<div class="detail-info-row mt-15">
+								<div class="label">신고 내용</div>
+							</div>
+							<div class="detail-box-gray" id="dt-detail">좌측 목록에서 [상세보기]를
+								클릭해주세요.</div>
+
+							<div class="detail-info-row mt-15">
+								<div class="label">신고자</div>
+								<div id="dt-reporter">-</div>
+							</div>
+							<div class="detail-info-row">
+								<div class="label">접수일</div>
+								<div id="dt-date">-</div>
+							</div>
+						</div>
+
+						<h4 class="detail-section-title">상태 변경</h4>
+						<form id="statusChangeForm">
+							<div class="status-radio-grid">
+								<label><input type="radio" name="newStatus"
+									value="review" checked> 검토중</label> <label><input
+									type="radio" name="newStatus" value="warn"> 경고</label> <label><input
+									type="radio" name="newStatus" value="hide"> 숨김</label> <label><input
+									type="radio" name="newStatus" value="delete"> 삭제</label> <label><input
+									type="radio" name="newStatus" value="suspend"> 정지</label> <label><input
+									type="radio" name="newStatus" value="reject"> 기각</label>
+							</div>
+
+							<textarea class="status-textarea" placeholder="처리 내역을 입력하세요."></textarea>
+
+							<button type="button" class="btn-save-status">상태 변경 저장</button>
+						</form>
 					</div>
-
-					<h4 class="detail-section-title">신고 정보</h4>
-					<div>
-						<div class="detail-info-row">
-							<div class="label">신고번호</div>
-							<div id="dt-report-num">-</div>
-						</div>
-						<div class="detail-info-row">
-							<div class="label">신고사유</div>
-							<div id="dt-reason">-</div>
-						</div>
-
-						<div class="detail-info-row mt-15">
-							<div class="label">신고 내용</div>
-						</div>
-						<div class="detail-box-gray" id="dt-detail">좌측 목록에서 [상세보기]를
-							클릭해주세요.</div>
-
-						<div class="detail-info-row mt-15">
-							<div class="label">신고자</div>
-							<div id="dt-reporter">-</div>
-						</div>
-						<div class="detail-info-row">
-							<div class="label">접수일</div>
-							<div id="dt-date">-</div>
-						</div>
-					</div>
-
-					<h4 class="detail-section-title">상태 변경</h4>
-					<form id="statusChangeForm">
-						<div class="status-radio-grid">
-							<label><input type="radio" name="newStatus"
-								value="review" checked> 검토중</label> <label><input
-								type="radio" name="newStatus" value="warn"> 경고</label> <label><input
-								type="radio" name="newStatus" value="hide"> 숨김</label> <label><input
-								type="radio" name="newStatus" value="delete"> 삭제</label> <label><input
-								type="radio" name="newStatus" value="suspend"> 정지</label> <label><input
-								type="radio" name="newStatus" value="reject"> 기각</label>
-						</div>
-
-						<textarea class="status-textarea" placeholder="처리 내역을 입력하세요."></textarea>
-
-						<button type="button" class="btn-save-status">상태 변경 저장</button>
-					</form>
 				</div>
 			</div>
 		</div>
-	</div>
 </body>
 </html>

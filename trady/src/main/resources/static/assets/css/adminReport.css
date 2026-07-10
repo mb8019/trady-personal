@@ -288,3 +288,34 @@
 	cursor: pointer;
 	font-size: 14px;
 }
+/* adminMember.css 또는 adminReport.css에 추가 */
+.pagination {
+	display: flex;
+	gap: 5px;
+	margin: 0 auto;
+	justify-content: center;
+}
+
+.pagination a, .pagination b {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	color: #555;
+	text-decoration: none;
+	font-size: 13px;
+	background: #fff;
+}
+
+.pagination b span {
+	color: #901e2e !important; /* 활성화된 페이지 컬러 */
+	font-weight: bold;
+}
+
+.pagination a:hover {
+	background: #f8f9fa;
+	border-color: #901e2e;
+}

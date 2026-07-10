@@ -522,6 +522,7 @@
 .child-actions{
     display:flex;
     gap:6px;
+    width:auto;
 }
 
 .child-empty{
@@ -585,4 +586,188 @@
 
 .parent-row.editing{
     background:#fff8fa;
+}
+
+.category-action-cell,
+.child-actions{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:8px;
+    min-width:150px;
+}
+
+/* 모든 관리 버튼 크기 통일 */
+.btn-edit,
+.btn-delete,
+.btn-confirm-edit,
+.btn-cancel-edit{
+    min-width:48px;
+    height:34px;
+    padding:0 12px;
+    border:none;
+    border-radius:6px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    box-sizing:border-box;
+}
+
+/* 버튼별 색상 */
+.btn-edit{
+    background:#6c757d;
+    color:#fff;
+}
+
+.btn-delete{
+    background:#d62828;
+    color:#fff;
+}
+
+.btn-confirm-edit{
+    background:#1f9d6b;
+    color:#fff;
+}
+
+.btn-cancel-edit{
+    background:#a0a5aa;
+    color:#fff;
+}
+
+.category-table{
+    width:100%;
+    table-layout:fixed;
+}
+
+/* 열 너비 고정 */
+.category-table th:nth-child(1),
+.category-table td:nth-child(1){
+    width:50px;
+}
+
+.category-table th:nth-child(2),
+.category-table td:nth-child(2){
+    width:110px;
+}
+
+.category-table th:nth-child(3),
+.category-table td:nth-child(3){
+    width:230px;
+}
+
+.category-table th:nth-child(4),
+.category-table td:nth-child(4){
+    width:180px;
+}
+
+.category-table th:nth-child(5),
+.category-table td:nth-child(5){
+    width:120px;
+}
+
+.category-table th:nth-child(6),
+.category-table td:nth-child(6){
+    width:180px;
+}
+
+/* 수정 전후 셀 크기 유지 */
+.category-name-cell,
+.sort-order-cell,
+.category-action-cell{
+    box-sizing:border-box;
+}
+
+/* 입력창이 셀을 밀지 않게 */
+.category-name-input{
+    width:180px;
+    max-width:100%;
+    box-sizing:border-box;
+}
+
+.sort-order-input{
+    width:70px;
+    box-sizing:border-box;
+}
+
+/* 버튼 영역 폭 고정 */
+.category-action-cell,
+.child-actions{
+    min-width:170px;
+    width:170px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:8px;
+}
+
+/* 모든 버튼 크기 통일 */
+.btn-edit,
+.btn-delete,
+.btn-confirm-edit,
+.btn-cancel-edit{
+    width:48px;
+    height:34px;
+    padding:0;
+    box-sizing:border-box;
+    flex:0 0 48px;
+}
+
+.child-item{
+    display:grid;
+    grid-template-columns:1fr 170px;
+    align-items:center;
+    width:100%;
+    box-sizing:border-box;
+}
+
+.child-name{
+    min-width:0;
+}
+
+.child-actions{
+    justify-self:end;
+}
+
+/* 관리 버튼 크기 완전 통일 */
+.category-action-cell .btn-edit,
+.category-action-cell .btn-delete,
+.category-action-cell .btn-confirm-edit,
+.category-action-cell .btn-cancel-edit,
+.child-actions .btn-edit,
+.child-actions .btn-delete,
+.child-actions .btn-confirm-edit,
+.child-actions .btn-cancel-edit{
+    width:46px;
+    min-width:46px;
+    max-width:46px;
+
+    height:32px;
+    min-height:32px;
+    max-height:32px;
+
+    padding:0;
+    margin:0;
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+
+    border:none;
+    border-radius:6px;
+
+    font-size:13px;
+    font-weight:600;
+    line-height:1;
+
+    box-sizing:border-box;
+    flex:0 0 46px;
+}
+
+/* 버튼 사이 간격도 통일 */
+.category-action-cell,
+.child-actions{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
 }

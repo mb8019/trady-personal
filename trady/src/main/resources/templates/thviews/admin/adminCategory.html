@@ -113,7 +113,8 @@
 
     <!-- 대분류 행 -->
     <tr class="parent-row"
-        th:data-cate-num="${parent.cateNum}">
+        th:data-cate-num="${parent.cateNum}"
+        data-parent-num="">
 
         <td>
             <i class="fa-solid fa-chevron-right toggle-icon"></i>
@@ -193,7 +194,8 @@
                 <div class="child-item"
                      th:each="child : ${childList}"
                      th:if="${child.parentNum == parent.cateNum}"
-                     th:data-cate-num="${child.cateNum}">
+                     th:data-cate-num="${child.cateNum}"
+                     th:data-parent-num="${child.parentNum}">
 
                     <div class="child-name">
                         <span class="tree-mark">└</span>

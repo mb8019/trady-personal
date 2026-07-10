@@ -62,156 +62,165 @@ $(function(){
 
 	    
 
-		
+		function getEditTarget(button){
+
+		    // 소분류 버튼이면 해당 child-item 하나만 반환
+		    var childItem = $(button).closest('.child-item');
+
+		    if(childItem.length > 0){
+		        return childItem;
+		    }
+
+		    // 대분류 버튼이면 해당 parent-row 하나만 반환
+		    return $(button).closest('.parent-row');
+		}
 		
 		// 수정 버튼 클릭
-		   $(document).on('click', '.js-edit-category', function(event){
-		       event.stopPropagation();
+		$(document).on('click', '.js-edit-category', function(event){
+		    event.stopPropagation();
 
-		       var row = $(this).closest('tr');
+		    var target = getEditTarget(this);
 
-		       // 기존 값 저장
-		       row.data('original-name', row.find('.category-name-input').val());
-		       row.data('original-sort-order', row.find('.sort-order-input').val());
+		    // 현재 값을 취소 시 복구할 수 있도록 저장
+		    target.data(
+		        'original-name',
+		        target.find('.category-name-input').val()
+		    );
 
-		       // 일반 텍스트 숨김
-		       row.find('.category-name-text').hide();
-		       row.find('.sort-order-text').hide();
+		    target.data(
+		        'original-sort-order',
+		        target.find('.sort-order-input').val()
+		    );
 
-		       // 수정 input 표시
-		       row.find('.category-name-input').show().focus();
-		       row.find('.sort-order-input').show();
+		    // 현재 항목의 텍스트만 숨김
+		    target.find('.category-name-text').hide();
+		    target.find('.sort-order-text').hide();
 
-		       // 버튼 상태 변경
-		       row.find('.js-edit-category').hide();
-		       row.find('.js-delete').hide();
+		    // 현재 항목의 입력창만 표시
+		    target.find('.category-name-input').show().focus();
+		    target.find('.sort-order-input').show();
 
-		       row.find('.js-confirm-edit').show();
-		       row.find('.js-cancel-edit').show();
+		    // 현재 항목의 버튼만 변경
+		    target.find('.js-edit-category').hide();
+		    target.find('.js-delete-category').hide();
 
-		       row.addClass('editing');
-		   });
+		    target.find('.js-confirm-edit').show();
+		    target.find('.js-cancel-edit').show();
 
-
-		   // 수정 취소
-		   $(document).on('click', '.js-cancel-edit', function(event){
-		       event.stopPropagation();
-
-		       var row = $(this).closest('tr');
-
-		       // 원래 값 복구
-		       row.find('.category-name-input')
-		          .val(row.data('original-name'));
-
-		       row.find('.sort-order-input')
-		          .val(row.data('original-sort-order'));
-
-		       closeEditMode(row);
-		   });
+		    target.addClass('editing');
+		});
 
 
-		   // 수정 확인
-		   $(document).on('click', '.js-confirm-edit', function(event){
-		       event.stopPropagation();
+		// 수정 취소
+		$(document).on('click', '.js-cancel-edit', function(event){
+		    event.stopPropagation();
 
-		       var row = $(this).closest('tr');
+		    var target = getEditTarget(this);
 
-		       var cateNum = row.data('cate-num');
-		       var parentNum = row.find('.js-edit-category')
-		                          .attr('data-parent-num');
+		    // 수정 전 값으로 복구
+		    target.find('.category-name-input')
+		          .val(target.data('original-name'));
 
-		       var name = row.find('.category-name-input')
+		    target.find('.sort-order-input')
+		          .val(target.data('original-sort-order'));
+
+		    closeEditMode(target);
+		});
+
+		// 수정 확인
+		$(document).on('click', '.js-confirm-edit', function(event){
+		    event.stopPropagation();
+
+		    var target = getEditTarget(this);
+
+		    var cateNum = target.data('cate-num');
+		    var parentNum = target.attr('data-parent-num');
+
+		    var name = target.find('.category-name-input')
 		                     .val()
 		                     .trim();
 
-		       var sortOrder = row.find('.sort-order-input')
+		    var sortOrder = target.find('.sort-order-input')
 		                          .val();
 
-		       if(name == ''){
-		           alert('카테고리명을 입력하세요.');
-		           row.find('.category-name-input').focus();
-		           return;
-		       }
+		    if(name == ''){
+		        alert('카테고리명을 입력하세요.');
+		        target.find('.category-name-input').focus();
+		        return;
+		    }
 
-		       if(sortOrder == '' || Number(sortOrder) < 1){
-		           alert('노출순서는 1 이상으로 입력하세요.');
-		           row.find('.sort-order-input').focus();
-		           return;
-		       }
+		    if(sortOrder == '' || Number(sortOrder) < 1){
+		        alert('노출순서는 1 이상으로 입력하세요.');
+		        target.find('.sort-order-input').focus();
+		        return;
+		    }
 
-		       if(!confirm('수정하시겠습니까?')){
-		           return;
-		       }
+		    if(!confirm('수정하시겠습니까?')){
+		        return;
+		    }
 
-		       $.ajax({
-		           url:'/admin/category/update',
-		           type:'post',
-		           data:{
-		               cateNum:cateNum,
-		               parentNum:parentNum,
-		               name:name,
-		               sortOrder:sortOrder
-		           },
-		           dataType:'json',
+		    $.ajax({
+		        url:'/admin/category/update',
+		        type:'post',
 
-		           beforeSend:function(xhr){
-		               xhr.setRequestHeader(
-		                   $('meta[name="_csrf_header"]').attr('content'),
-		                   $('meta[name="_csrf"]').attr('content')
-		               );
-		           },
+		        data:{
+		            cateNum:cateNum,
+		            parentNum:parentNum,
+		            name:name,
+		            sortOrder:sortOrder
+		        },
 
-		           success:function(param){
-		               if(param.result == 'success'){
+		        dataType:'json',
 
-		                   alert('카테고리가 수정되었습니다.');
+		        beforeSend:function(xhr){
+		            xhr.setRequestHeader(
+		                $('meta[name="_csrf_header"]').attr('content'),
+		                $('meta[name="_csrf"]').attr('content')
+		            );
+		        },
 
-		                   // 수정한 값 화면에 반영
-		                   row.find('.category-name-text').text(name);
-		                   row.find('.sort-order-text').text(sortOrder);
+		        success:function(param){
 
-		                   closeEditMode(row);
+		            if(param.result == 'success'){
 
-		                   /*
-		                    * 노출순서 변경 시 다른 행들의 순서도 바뀔 수 있으므로
-		                    * 가장 안전한 방법은 새로고침
-		                    */
-		                   location.reload();
+		                alert('카테고리가 수정되었습니다.');
+		                location.reload();
 
-		               }else if(param.result == 'duplicated'){
-		                   alert('이미 존재하는 카테고리명입니다.');
+		            }else if(param.result == 'duplicated'){
 
-		               }else{
-		                   alert('카테고리 수정 중 오류가 발생했습니다.');
-		               }
-		           },
+		                alert('이미 존재하는 카테고리명입니다.');
 
-		           error:function(xhr){
-		               console.log(xhr.responseText);
-		               alert('카테고리 수정 요청에 실패했습니다.');
-		           }
-		       });
-		   });
+		            }else{
+
+		                alert('카테고리 수정 중 오류가 발생했습니다.');
+		            }
+		        },
+
+		        error:function(xhr){
+		            console.log(xhr.responseText);
+		            alert('카테고리 수정 요청에 실패했습니다.');
+		        }
+		    });
+		});
 
 
 		   // 수정 모드 종료 공통 함수
-		   function closeEditMode(row){
+		   function closeEditMode(target){
 
-		       row.find('.category-name-input').hide();
-		       row.find('.sort-order-input').hide();
+		       target.find('.category-name-input').hide();
+		       target.find('.sort-order-input').hide();
 
-		       row.find('.category-name-text').show();
-		       row.find('.sort-order-text').show();
+		       target.find('.category-name-text').show();
+		       target.find('.sort-order-text').show();
 
-		       row.find('.js-confirm-edit').hide();
-		       row.find('.js-cancel-edit').hide();
+		       target.find('.js-confirm-edit').hide();
+		       target.find('.js-cancel-edit').hide();
 
-		       row.find('.js-edit-category').show();
-		       row.find('.js-delete').show();
+		       target.find('.js-edit-category').show();
+		       target.find('.js-delete-category').show();
 
-		       row.removeClass('editing');
+		       target.removeClass('editing');
 		   }
-		
 		
 		   // 카테고리 삭제
 		   $(document).on('click', '.js-delete-category', function(event){

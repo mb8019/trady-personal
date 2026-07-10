@@ -100,7 +100,7 @@
             <table class="category-table">
                 <thead>
                     <tr>
-                        <th>번호</th>
+                       	<th></th>
                         <th>구분</th>
                         <th>카테고리명</th>
                         <th>상위 카테고리</th>
@@ -109,85 +109,162 @@
                     </tr>
                 </thead>
 
-             <tbody>
-    <th:block th:each="parent : ${parentList}">
+          <tbody th:each="parent : ${parentList}">
 
-        <!-- 대분류 행 -->
-        <tr class="parent-row"
-            th:data-cate-num="${parent.cateNum}">
-            <td>
-                <i class="fa-solid fa-chevron-right toggle-icon"></i>
-                <span th:text="${parent.cateNum}">1</span>
-            </td>
-            <td><span class="badge parent">대분류</span></td>
-            <td th:text="${parent.name}">전자제품</td>
-            <td>-</td>
-            <td th:text="${parent.sortOrder}">1</td>
-            <td>
-                <button type="button"
-                        class="btn-edit"
-                        th:data-cate-num="${parent.cateNum}"
-                        th:data-name="${parent.name}"
-                        th:data-sort-order="${parent.sortOrder}"
-                        data-parent-num="">
-                    수정
-                </button>
+    <!-- 대분류 행 -->
+    <tr class="parent-row"
+        th:data-cate-num="${parent.cateNum}">
 
-                <button type="button"
-                        class="btn-delete js-delete"
-                        th:data-cate-num="${parent.cateNum}">
-                    삭제
-                </button>
-            </td>
-        </tr>
+        <td>
+            <i class="fa-solid fa-chevron-right toggle-icon"></i>
+        </td>
 
-        <!-- 소분류 영역 -->
-        <tr class="child-area"
-            th:data-parent-num="${parent.cateNum}">
-            <td colspan="6">
-                <div class="child-box">
+        <td>
+            <span class="badge parent">대분류</span>
+        </td>
 
-               
+        <!-- 카테고리명 -->
+        <td class="category-name-cell">
+            <span class="category-name-text"
+                  th:text="${parent.name}">
+                전자제품
+            </span>
 
-                    <div class="child-item"
-                         th:each="child : ${childList}"
-                         th:if="${child.parentNum == parent.cateNum}">
+            <input type="text"
+                   class="category-name-input edit-input"
+                   th:value="${parent.name}"
+                   style="display:none;">
+        </td>
 
-                        <div class="child-name">
-                            <span class="tree-mark">└</span>
-                            <span class="badge child">소분류</span>
-                            <strong th:text="${child.name}">스마트폰</strong>
-                            <span class="child-meta">
-                               
-                                · 노출순서 <span th:text="${child.sortOrder}">1</span>
-                            </span>
-                        </div>
+        <!-- 상위 카테고리 -->
+        <td>-</td>
 
-                        <div class="child-actions">
-                            <button type="button"
-                                    class="btn-edit"
-                                    th:data-cate-num="${child.cateNum}"
-                                    th:data-name="${child.name}"
-                                    th:data-sort-order="${child.sortOrder}"
-                                    th:data-parent-num="${child.parentNum}">
-                                수정
-                            </button>
+        <!-- 노출순서 -->
+        <td class="sort-order-cell">
+            <span class="sort-order-text"
+                  th:text="${parent.sortOrder}">
+                1
+            </span>
 
-                            <button type="button"
-                                    class="btn-delete js-delete"
-                                    th:data-cate-num="${child.cateNum}">
-                                삭제
-                            </button>
-                        </div>
+            <input type="number"
+                   class="sort-order-input edit-input"
+                   th:value="${parent.sortOrder}"
+                   min="1"
+                   style="display:none;">
+        </td>
+
+        <!-- 관리 -->
+        <td class="category-action-cell">
+            <button type="button"
+                    class="btn-edit js-edit-category"
+                    th:data-cate-num="${parent.cateNum}"
+                    data-parent-num="">
+                수정
+            </button>
+
+            <button type="button"
+                    class="btn-confirm-edit js-confirm-edit"
+                    style="display:none;">
+                확인
+            </button>
+
+            <button type="button"
+                    class="btn-cancel-edit js-cancel-edit"
+                    style="display:none;">
+                취소
+            </button>
+
+            <button type="button"
+                    class="btn-delete js-delete-category"
+                    th:data-cate-num="${parent.cateNum}"
+                    th:data-name="${parent.name}">
+                삭제
+            </button>
+        </td>
+    </tr>
+
+    <!-- 해당 대분류의 소분류 영역 -->
+    <tr class="child-area"
+        th:data-parent-num="${parent.cateNum}">
+        <td colspan="6">
+
+            <div class="child-box">
+
+                <div class="child-item"
+                     th:each="child : ${childList}"
+                     th:if="${child.parentNum == parent.cateNum}"
+                     th:data-cate-num="${child.cateNum}">
+
+                    <div class="child-name">
+                        <span class="tree-mark">└</span>
+                        <span class="badge child">소분류</span>
+
+                        <span class="category-name-text"
+                              th:text="${child.name}">
+                            스마트폰
+                        </span>
+
+                        <input type="text"
+                               class="category-name-input edit-input"
+                               th:value="${child.name}"
+                               style="display:none;">
+
+                        <span class="child-meta">노출순서</span>
+
+                        <span class="sort-order-text"
+                              th:text="${child.sortOrder}">
+                            1
+                        </span>
+
+                        <input type="number"
+                               class="sort-order-input edit-input"
+                               th:value="${child.sortOrder}"
+                               min="1"
+                               style="display:none;">
                     </div>
+
+                    <div class="child-actions">
+                        <button type="button"
+                                class="btn-edit js-edit-category"
+                                th:data-cate-num="${child.cateNum}"
+                                th:data-parent-num="${child.parentNum}">
+                            수정
+                        </button>
+
+                        <button type="button"
+                                class="btn-confirm-edit js-confirm-edit"
+                                style="display:none;">
+                            확인
+                        </button>
+
+                        <button type="button"
+                                class="btn-cancel-edit js-cancel-edit"
+                                style="display:none;">
+                            취소
+                        </button>
+
+                        <button type="button"
+                                class="btn-delete js-delete-category"
+                                th:data-cate-num="${child.cateNum}"
+                                th:data-name="${child.name}">
+                            삭제
+                        </button>
+                    </div>
+
                 </div>
-            </td>
-        </tr>
 
-    </th:block>
+            </div>
+        </td>
+    </tr>
 
-    <tr th:if="${#lists.isEmpty(parentList)}">
-        <td colspan="6" class="empty-state">등록된 카테고리가 없습니다.</td>
+</tbody>
+
+<!-- 데이터가 없는 경우 -->
+<tbody th:if="${#lists.isEmpty(parentList)}">
+    <tr>
+        <td colspan="6" class="empty-state">
+            등록된 카테고리가 없습니다.
+        </td>
     </tr>
 </tbody>
             </table>

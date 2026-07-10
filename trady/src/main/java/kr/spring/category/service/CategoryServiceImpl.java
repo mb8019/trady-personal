@@ -54,7 +54,10 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     @Transactional
     public void deleteCategory(Long cateNum) {
-        categoryMapper.deleteCategory(cateNum);
+      
+    	AdminCategoryVO categoryVO = categoryMapper.selectCategory(cateNum);
+    	categoryMapper.deleteCategory(cateNum);
+    	categoryMapper.decreaseSortOrder(categoryVO);
     }
 
     @Override

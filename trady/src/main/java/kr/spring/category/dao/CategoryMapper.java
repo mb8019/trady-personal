@@ -39,4 +39,6 @@ public interface CategoryMapper {
     int countSortOrder(AdminCategoryVO adminCategoryVO);
     //카테고리 순서밀기
     void increaseSortOrder(AdminCategoryVO adminCategoryVO);
+    //카테고리 순서당기기
+    void decreaseSortOrder(AdminCategoryVO adminCategoryVO);
 }

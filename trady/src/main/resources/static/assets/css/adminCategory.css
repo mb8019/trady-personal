@@ -529,3 +529,60 @@
     color:#999;
     font-size:14px;
 }
+
+.edit-input{
+    height:36px;
+    padding:0 10px;
+    border:1px solid #d8d8d8;
+    border-radius:6px;
+    font-size:14px;
+    font-family:inherit;
+    background:#fff;
+}
+
+.edit-input:focus{
+    outline:none;
+    border-color:#8B243C;
+    box-shadow:0 0 0 3px rgba(139, 36, 60, .08);
+}
+
+.category-name-input{
+    width:180px;
+}
+
+.sort-order-input{
+    width:80px;
+    text-align:center;
+}
+
+.btn-confirm-edit{
+    border:none;
+    border-radius:6px;
+    padding:8px 14px;
+    background:#1f9d6b;
+    color:#fff;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.btn-confirm-edit:hover{
+    background:#18855a;
+}
+
+.btn-cancel-edit{
+    border:none;
+    border-radius:6px;
+    padding:8px 14px;
+    background:#a0a5aa;
+    color:#fff;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.btn-cancel-edit:hover{
+    background:#858b90;
+}
+
+.parent-row.editing{
+    background:#fff8fa;
+}

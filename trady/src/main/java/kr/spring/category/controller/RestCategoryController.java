@@ -34,4 +34,30 @@ public class RestCategoryController {
 		return map;
 	}
 	
+	@PostMapping("/update")
+	public Map<String,String> update(AdminCategoryVO categoryVO){
+		
+		Map<String,String> map = new HashMap<>();
+		categoryService.updateCategory(categoryVO);
+		
+		map.put("result", "success");
+		
+		return map;
+	}
+	
+	@PostMapping("/delete")
+	public Map<String,String> delete(Long cateNum){
+		
+		Map<String,String> map = new HashMap<>();
+		
+		//대분류에 소분류가 있는지 확인
+		if(categoryService.hasChildCategory(cateNum)) {
+			map.put("result", "hasChild");
+			return map;
+		}
+		categoryService.deleteCategory(cateNum);
+		map.put("result", "success");
+		return map;
+	}
+	
 }

@@ -159,4 +159,19 @@
     </choose>
 </update>
 
+<update id="decreaseSortOrder"
+        parameterType="kr.spring.admincategory.vo.AdminCategoryVO">
+    UPDATE CATEGORIES
+    SET SORT_ORDER = SORT_ORDER - 1
+    WHERE SORT_ORDER > #{sortOrder}
+    <choose>
+        <when test="parentNum == null">
+            AND PARENT_NUM IS NULL
+        </when>
+        <otherwise>
+            AND PARENT_NUM = #{parentNum}
+        </otherwise>
+    </choose>
+</update>
+
 </mapper>

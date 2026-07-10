@@ -174,4 +174,41 @@
     </choose>
 </update>
 
+
+<update id="increaseSortOrderForMove"
+        parameterType="kr.spring.admincategory.vo.AdminCategoryVO">
+    UPDATE CATEGORIES
+    SET SORT_ORDER = SORT_ORDER + 1
+    WHERE SORT_ORDER &gt;= #{sortOrder}
+      AND SORT_ORDER &lt; #{oldSortOrder}
+      AND CATE_NUM != #{cateNum}
+    <choose>
+        <when test="parentNum == null">
+            AND PARENT_NUM IS NULL
+        </when>
+        <otherwise>
+            AND PARENT_NUM = #{parentNum}
+        </otherwise>
+    </choose>
+</update>
+
+<update id="decreaseSortOrderForMove"
+        parameterType="kr.spring.admincategory.vo.AdminCategoryVO">
+    UPDATE CATEGORIES
+    SET SORT_ORDER = SORT_ORDER - 1
+    WHERE SORT_ORDER &gt; #{oldSortOrder}
+      AND SORT_ORDER &lt;= #{sortOrder}
+      AND CATE_NUM &lt;&gt; #{cateNum}
+    <choose>
+        <when test="parentNum == null">
+            AND PARENT_NUM IS NULL
+        </when>
+        <otherwise>
+            AND PARENT_NUM = #{parentNum}
+        </otherwise>
+    </choose>
+</update>
+
+
+
 </mapper>

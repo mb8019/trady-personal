@@ -26,5 +26,6 @@ public class AdminCategoryVO {
     // 부모 카테고리 이름
     private String parentName;
 
+    private Integer oldSortOrder;
 
 }

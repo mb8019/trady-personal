@@ -47,8 +47,26 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
-    public void updateCategory(AdminCategoryVO adminCategoryVO) {
-        categoryMapper.updateCategory(adminCategoryVO);
+    public void updateCategory(AdminCategoryVO categoryVO) {
+
+        AdminCategoryVO oldCategory =
+                categoryMapper.selectCategory(categoryVO.getCateNum());
+
+        Integer oldSortOrder = oldCategory.getSortOrder();
+        Integer newSortOrder = categoryVO.getSortOrder();
+
+        categoryVO.setOldSortOrder(oldSortOrder);
+
+        if(newSortOrder < oldSortOrder) {
+            // 앞으로 이동
+            categoryMapper.increaseSortOrderForMove(categoryVO);
+
+        } else if(newSortOrder > oldSortOrder) {
+            // 뒤로 이동
+            categoryMapper.decreaseSortOrderForMove(categoryVO);
+        }
+
+        categoryMapper.updateCategory(categoryVO);
     }
 
     @Override
@@ -75,4 +93,6 @@ public class CategoryServiceImpl implements CategoryService {
 		
 		return categoryMapper.countSortOrder(adminCategoryVO) > 0;
 	}
+	
+	
 }

@@ -41,4 +41,8 @@ public interface CategoryMapper {
     void increaseSortOrder(AdminCategoryVO adminCategoryVO);
     //카테고리 순서당기기
     void decreaseSortOrder(AdminCategoryVO adminCategoryVO);
+    
+    void increaseSortOrderForMove(AdminCategoryVO categoryVO);
+
+    void decreaseSortOrderForMove(AdminCategoryVO categoryVO);
 }

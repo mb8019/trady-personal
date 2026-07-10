@@ -6,88 +6,162 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import kr.spring.board.dao.BoardMapper;
+import kr.spring.board.vo.BoardFav;
 import kr.spring.board.vo.BoardReplyVO;
 import kr.spring.board.vo.BoardVO;
 import lombok.RequiredArgsConstructor;
 
-/**
- * 커뮤니티(게시판) 서비스
- */
 @Service
 @RequiredArgsConstructor
 public class BoardService {
 
-    private final BoardMapper boardMapper;
+	private final BoardMapper boardMapper;
 
+	public List<BoardVO> list(String type) {
+		return boardMapper.findList(type);
+	}
 
-    /* 게시판 종류별 게시글 목록 */
-    public List<BoardVO> list(String type) {
-        return boardMapper.findList(type);
-    }
+	public List<BoardVO> searchList(String type, String searchType, String keyword) {
 
+		return boardMapper.findSearchList(type, searchType, keyword);
+	}
 
-    /* 게시글 검색 목록 */
-    public List<BoardVO> searchList(
-            String type,
-            String searchType,
-            String keyword) {
+	public List<BoardVO> categoryList(String category) {
+		return boardMapper.findCategoryList(category);
+	}
 
-        return boardMapper.findSearchList(
-                type,
-                searchType,
-                keyword
-        );
-    }
+	public List<BoardVO> categorySearchList(String category, String searchType, String keyword) {
 
+		return boardMapper.findCategorySearchList(category, searchType, keyword);
+	}
 
-    /* 로그인한 회원이 작성한 게시글 목록 */
-    public List<BoardVO> myPosts(Long userNum) {
-        return boardMapper.findListByUserNum(userNum);
-    }
+	public List<BoardVO> searchAll(String searchType, String keyword) {
 
+		return boardMapper.findSearchAll(searchType, keyword);
+	}
 
-    /* 게시글 상세 조회 및 조회수 증가 */
-    @Transactional
-    public BoardVO detail(Long boardNum) {
+	public List<BoardVO> preview(String category) {
+		return boardMapper.findPreviewList(category);
+	}
 
-        boardMapper.increaseView(boardNum);
+	// 회원 지역 조회
+	public String findUserRegion(Long userNum) {
+		return boardMapper.findUserRegion(userNum);
+	}
 
-        return boardMapper.findByNum(boardNum);
-    }
+	// 동네질문 목록
+	public List<BoardVO> questionList(String region) {
+		return boardMapper.findQuestionList(region);
+	}
 
+	// 동네질문 검색
+	public List<BoardVO> questionSearchList(String region, String searchType, String keyword) {
 
-    /* 게시글 작성 */
-    public void write(BoardVO board) {
-        boardMapper.insert(board);
-    }
+		return boardMapper.findQuestionSearchList(region, searchType, keyword);
+	}
 
+	// 동네질문 최근글 5개
+	public List<BoardVO> questionPreview(String region) {
+		return boardMapper.findQuestionPreview(region);
+	}
 
-    /* 게시글 수정 */
-    public void modify(BoardVO board) {
-        boardMapper.update(board);
-    }
+	public List<BoardVO> popular() {
+		return boardMapper.findPopularList();
+	}
 
+	public List<BoardVO> myPosts(Long userNum) {
+		return boardMapper.findListByUserNum(userNum);
+	}
 
-    /* 게시글 삭제 */
-    public void remove(Long boardNum) {
-        boardMapper.softDelete(boardNum);
-    }
+	@Transactional
+	public BoardVO detail(Long boardNum) {
+		boardMapper.increaseView(boardNum);
+		return boardMapper.findByNum(boardNum);
+	}
 
+	public BoardVO find(Long boardNum) {
+		return boardMapper.findByNum(boardNum);
+	}
 
-    /* 댓글 목록 */
-    public List<BoardReplyVO> replies(Long boardNum) {
-        return boardMapper.findReplies(boardNum);
-    }
+	public void write(BoardVO board) {
+		boardMapper.insert(board);
+	}
 
+	public boolean modify(BoardVO board) {
+		return boardMapper.update(board) > 0;
+	}
 
-    /* 댓글 작성 */
-    public void addReply(BoardReplyVO reply) {
-        boardMapper.insertReply(reply);
-    }
+	public boolean remove(Long boardNum, Long userNum) {
 
+		BoardVO board = new BoardVO();
 
-    /* 댓글 삭제 */
-    public void removeReply(Long replyNum) {
-        boardMapper.deleteReply(replyNum);
-    }
+		board.setBoardNum(boardNum);
+		board.setUserNum(userNum);
+
+		return boardMapper.softDelete(board) > 0;
+	}
+
+	public List<BoardReplyVO> replies(Long boardNum) {
+		return boardMapper.findReplies(boardNum);
+	}
+
+	public void addReply(BoardReplyVO reply) {
+		boardMapper.insertReply(reply);
+	}
+
+	public boolean modifyReply(Long replyNum, Long userNum, String content) {
+
+		BoardReplyVO reply = new BoardReplyVO();
+
+		reply.setReplyNum(replyNum);
+		reply.setUserNum(userNum);
+		reply.setContent(content);
+
+		return boardMapper.updateReply(reply) > 0;
+	}
+
+	public boolean removeReply(Long replyNum, Long userNum) {
+
+		BoardReplyVO reply = new BoardReplyVO();
+
+		reply.setReplyNum(replyNum);
+		reply.setUserNum(userNum);
+
+		return boardMapper.deleteReply(reply) > 0;
+	}
+
+	public int likeCount(Long boardNum) {
+		return boardMapper.countLikes(boardNum);
+	}
+
+	public boolean likedByUser(Long boardNum, Long userNum) {
+
+		BoardFav boardFav = new BoardFav();
+
+		boardFav.setBoardNum(boardNum);
+		boardFav.setUserNum(userNum);
+
+		return boardMapper.countLikeByUser(boardFav) > 0;
+	}
+
+	@Transactional
+	public boolean toggleLike(Long boardNum, Long userNum) {
+
+		BoardFav boardFav = new BoardFav();
+
+		boardFav.setBoardNum(boardNum);
+		boardFav.setUserNum(userNum);
+
+		if (boardMapper.countLikeByUser(boardFav) > 0) {
+
+			boardMapper.deleteLike(boardFav);
+
+			return false;
+		}
+
+		boardMapper.insertLike(boardFav);
+
+		return true;
+	}
+
 }

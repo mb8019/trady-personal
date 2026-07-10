@@ -1,41 +1,411 @@
-/* ===== 커뮤니티 게시글 상세(board-detail) 스크립트 ===== */
-tradyInitHeader('community');
+document.addEventListener("DOMContentLoaded", () => {
 
-(function(){
-  var posts = window.TRADY_POSTS, commentsMap = window.TRADY_COMMENTS;
-  var id = window.TRADY.param('id');
-  var p = posts.filter(function(x){return x.id===id;})[0] || posts[0];
-  if(!p){
-    document.getElementById('postDetail').innerHTML = '<div class="empty" style="margin:40px auto"><div class="ico">📝</div><div class="t">게시글을 찾을 수 없어요</div><div class="s">삭제되었거나 존재하지 않는 글입니다</div></div>';
-    return;
-  }
-  var liked = false, likeCount = p.likes;
-  var comments = (commentsMap[id]||[]).slice();
+	const postDetail = document.getElementById("postDetail");
 
-  function render(){
-    document.getElementById('postDetail').innerHTML =
-      '<span class="pd-board">'+p.board+'</span>'+
-      '<h1 class="pd-title">'+p.title+'</h1>'+
-      '<div class="pd-author"><div class="avatar" style="width:42px;height:42px">'+userSvg()+'</div>'+
-        '<div style="flex:1"><div class="nm">'+p.author+'</div><div class="meta">'+p.time+' · 조회 '+p.views+'</div></div></div>'+
-      '<div class="pd-body">'+p.body+'</div>'+
-      '<div class="pd-actions"><button class="like'+(liked?' on':'')+'" id="pdLike">♥ 공감 '+likeCount+'</button>'+
-        '<button onclick="alert(\'공유 (데모)\')">↗ 공유</button></div>'+
-      '<div class="pd-comments-h">댓글 '+comments.length+'</div>'+
-      '<div class="cmt-input"><div class="box"><input id="cmtInput" placeholder="따뜻한 댓글을 남겨주세요"></div><button id="cmtSend">등록</button></div>'+
-      '<div class="cmt-list" id="cmtList">'+comments.map(cmtHTML).join('')+'</div>';
-    document.getElementById('pdLike').onclick = function(){ liked=!liked; likeCount=p.likes+(liked?1:0); render(); };
-    document.getElementById('cmtSend').onclick = addComment;
-    document.getElementById('cmtInput').onkeydown = function(e){ if(e.key==='Enter'){ e.preventDefault(); addComment(); } };
-  }
-  function cmtHTML(c){
-    return '<div class="cmt"><div class="cavatar">'+userSvg()+'</div><div style="flex:1">'+
-      '<div style="display:flex;align-items:center;gap:8px"><span class="cname">'+c.author+'</span><span class="ctime">'+c.time+'</span></div>'+
-      '<div class="ctext">'+c.text+'</div></div></div>';
-  }
-  function addComment(){
-    var i=document.getElementById('cmtInput'); var t=i.value.trim(); if(!t) return;
-    comments.push({author:'홍길동',time:'방금',text:t}); render();
-  }
-  render();
-})();
+	if (!postDetail) {
+		return;
+	}
+
+	const boardNum = postDetail.dataset.boardNum;
+
+	const boardListUrl =
+		postDetail.dataset.listUrl
+		|| "/board-main-list.html";
+
+	const csrfToken =
+		document.querySelector('meta[name="_csrf"]')?.content;
+
+	const csrfHeader =
+		document.querySelector('meta[name="_csrf_header"]')?.content;
+
+
+	function createHeaders() {
+
+		const headers = {
+			"Content-Type": "application/json"
+		};
+
+		if (csrfToken && csrfHeader) {
+			headers[csrfHeader] = csrfToken;
+		}
+
+		return headers;
+	}
+
+
+	const likeButton = document.getElementById("likeButton");
+	const likeCount = document.getElementById("likeCount");
+
+	if (likeButton && likeCount) {
+
+		likeButton.addEventListener("click", async () => {
+
+			try {
+
+				const response = await fetch(
+					`/api/boards/${boardNum}/like`,
+					{
+						method: "POST",
+						headers: createHeaders()
+					}
+				);
+
+				if (!response.ok) {
+					throw new Error("좋아요 처리 실패");
+				}
+
+				const result = await response.json();
+
+				if (result.result === "loginRequired") {
+
+					location.href = "/member/login";
+
+					return;
+				}
+
+				if (result.result !== "ok") {
+
+					alert("좋아요 처리에 실패했습니다.");
+
+					return;
+				}
+
+				likeButton.classList.toggle(
+					"on",
+					result.liked
+				);
+
+				likeCount.textContent = result.likeCount;
+
+			} catch (error) {
+
+				console.error(error);
+
+				alert("좋아요 처리 중 오류가 발생했습니다.");
+			}
+
+		});
+
+	}
+
+
+	const boardDeleteButton =
+		document.getElementById("boardDeleteButton");
+
+	if (boardDeleteButton) {
+
+		boardDeleteButton.addEventListener("click", async () => {
+
+			if (!confirm("게시글을 삭제하시겠습니까?")) {
+				return;
+			}
+
+			try {
+
+				const response = await fetch(
+					`/api/boards/${boardNum}`,
+					{
+						method: "DELETE",
+						headers: createHeaders()
+					}
+				);
+
+				if (!response.ok) {
+					throw new Error("게시글 삭제 실패");
+				}
+
+				const result = await response.text();
+
+				if (result === "loginRequired") {
+
+					location.href = "/member/login";
+
+					return;
+				}
+
+				if (result === "forbidden") {
+
+					alert("본인의 게시글만 삭제할 수 있습니다.");
+
+					return;
+				}
+
+				if (result === "ok") {
+
+					location.href = boardListUrl;
+
+					return;
+				}
+
+				alert("게시글 삭제에 실패했습니다.");
+
+			} catch (error) {
+
+				console.error(error);
+
+				alert("게시글 삭제 중 오류가 발생했습니다.");
+			}
+
+		});
+
+	}
+
+
+	const replySubmit = document.getElementById("replySubmit");
+	const replyContent = document.getElementById("replyContent");
+
+	if (replySubmit && replyContent) {
+
+		replySubmit.addEventListener("click", async () => {
+
+			const content = replyContent.value.trim();
+
+			if (!content) {
+
+				alert("댓글 내용을 입력해주세요.");
+
+				replyContent.focus();
+
+				return;
+			}
+
+			try {
+
+				const response = await fetch(
+					`/api/boards/${boardNum}/replies`,
+					{
+						method: "POST",
+						headers: createHeaders(),
+						body: JSON.stringify({
+							content: content
+						})
+					}
+				);
+
+				if (!response.ok) {
+					throw new Error("댓글 등록 실패");
+				}
+
+				const result = await response.text();
+
+				if (result === "loginRequired") {
+
+					location.href = "/member/login";
+
+					return;
+				}
+
+				if (result === "emptyContent") {
+
+					alert("댓글 내용을 입력해주세요.");
+
+					return;
+				}
+
+				if (result === "ok") {
+
+					location.reload();
+
+					return;
+				}
+
+				alert("댓글 등록에 실패했습니다.");
+
+			} catch (error) {
+
+				console.error(error);
+
+				alert("댓글 등록 중 오류가 발생했습니다.");
+			}
+
+		});
+
+
+		replyContent.addEventListener("keydown", (event) => {
+
+			if (event.key === "Enter") {
+
+				event.preventDefault();
+
+				replySubmit.click();
+			}
+
+		});
+
+	}
+
+
+	const replyList = document.getElementById("replyList");
+
+	if (replyList) {
+
+		replyList.addEventListener("click", async (event) => {
+
+			const comment = event.target.closest(".cmt");
+
+			if (!comment) {
+				return;
+			}
+
+			const replyNum = comment.dataset.replyNum;
+			const text = comment.querySelector(".cmt-text");
+			const editForm = comment.querySelector(".cmt-edit-form");
+			const editInput = comment.querySelector(".cmt-edit-input");
+
+
+			if (event.target.classList.contains("cmt-edit-button")) {
+
+				text.hidden = true;
+				editForm.hidden = false;
+
+				editInput.value = text.textContent.trim();
+
+				editInput.focus();
+
+				return;
+			}
+
+
+			if (event.target.classList.contains("cmt-cancel-button")) {
+
+				editForm.hidden = true;
+				text.hidden = false;
+
+				editInput.value = text.textContent.trim();
+
+				return;
+			}
+
+
+			if (event.target.classList.contains("cmt-save-button")) {
+
+				const content = editInput.value.trim();
+
+				if (!content) {
+
+					alert("댓글 내용을 입력해주세요.");
+
+					editInput.focus();
+
+					return;
+				}
+
+				try {
+
+					const response = await fetch(
+						`/api/replies/${replyNum}`,
+						{
+							method: "PUT",
+							headers: createHeaders(),
+							body: JSON.stringify({
+								content: content
+							})
+						}
+					);
+
+					if (!response.ok) {
+						throw new Error("댓글 수정 실패");
+					}
+
+					const result = await response.text();
+
+					if (result === "loginRequired") {
+
+						location.href = "/member/login";
+
+						return;
+					}
+
+					if (result === "forbidden") {
+
+						alert("본인의 댓글만 수정할 수 있습니다.");
+
+						return;
+					}
+
+					if (result === "emptyContent") {
+
+						alert("댓글 내용을 입력해주세요.");
+
+						return;
+					}
+
+					if (result === "ok") {
+
+						location.reload();
+
+						return;
+					}
+
+					alert("댓글 수정에 실패했습니다.");
+
+				} catch (error) {
+
+					console.error(error);
+
+					alert("댓글 수정 중 오류가 발생했습니다.");
+				}
+
+				return;
+			}
+
+
+			if (event.target.classList.contains("cmt-delete-button")) {
+
+				if (!confirm("댓글을 삭제하시겠습니까?")) {
+					return;
+				}
+
+				try {
+
+					const response = await fetch(
+						`/api/replies/${replyNum}`,
+						{
+							method: "DELETE",
+							headers: createHeaders()
+						}
+					);
+
+					if (!response.ok) {
+						throw new Error("댓글 삭제 실패");
+					}
+
+					const result = await response.text();
+
+					if (result === "loginRequired") {
+
+						location.href = "/member/login";
+
+						return;
+					}
+
+					if (result === "forbidden") {
+
+						alert("본인의 댓글만 삭제할 수 있습니다.");
+
+						return;
+					}
+
+					if (result === "ok") {
+
+						location.reload();
+
+						return;
+					}
+
+					alert("댓글 삭제에 실패했습니다.");
+
+				} catch (error) {
+
+					console.error(error);
+
+					alert("댓글 삭제 중 오류가 발생했습니다.");
+				}
+
+			}
+
+		});
+
+	}
+
+});

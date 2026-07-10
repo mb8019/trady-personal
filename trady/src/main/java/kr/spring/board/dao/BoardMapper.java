@@ -5,60 +5,64 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import kr.spring.board.vo.BoardFav;
 import kr.spring.board.vo.BoardReplyVO;
 import kr.spring.board.vo.BoardVO;
 
 @Mapper
 public interface BoardMapper {
 
-    /* 게시판 종류별 게시글 목록 */
-    List<BoardVO> findList(
-            @Param("type") String type
-    );
+	List<BoardVO> findList(@Param("type") String type);
 
+	List<BoardVO> findSearchList(@Param("type") String type, @Param("searchType") String searchType,
+			@Param("keyword") String keyword);
 
-    /* 게시글 검색 목록 */
-    List<BoardVO> findSearchList(
-            @Param("type") String type,
-            @Param("searchType") String searchType,
-            @Param("keyword") String keyword
-    );
+	List<BoardVO> findCategoryList(@Param("category") String category);
 
+	List<BoardVO> findCategorySearchList(@Param("category") String category, @Param("searchType") String searchType,
+			@Param("keyword") String keyword);
 
-    /* 로그인한 회원이 작성한 게시글 목록 */
-    List<BoardVO> findListByUserNum(
-            @Param("userNum") Long userNum
-    );
+	List<BoardVO> findSearchAll(@Param("searchType") String searchType, @Param("keyword") String keyword);
 
+	List<BoardVO> findPreviewList(@Param("category") String category);
 
-    /* 게시글 상세 */
-    BoardVO findByNum(Long boardNum);
+	List<BoardVO> findPopularList();
 
+	List<BoardVO> findListByUserNum(@Param("userNum") Long userNum);
 
-    /* 게시글 등록 */
-    int insert(BoardVO board);
+	BoardVO findByNum(@Param("boardNum") Long boardNum);
 
+	int insert(BoardVO board);
 
-    /* 게시글 수정 */
-    int update(BoardVO board);
+	int update(BoardVO board);
 
+	int increaseView(@Param("boardNum") Long boardNum);
 
-    /* 게시글 조회수 증가 */
-    int increaseView(Long boardNum);
+	int softDelete(BoardVO board);
 
+	List<BoardReplyVO> findReplies(@Param("boardNum") Long boardNum);
 
-    /* 게시글 삭제 처리 */
-    int softDelete(Long boardNum);
+	int insertReply(BoardReplyVO reply);
 
+	int updateReply(BoardReplyVO reply);
 
-    /* 댓글 목록 */
-    List<BoardReplyVO> findReplies(Long boardNum);
+	int deleteReply(BoardReplyVO reply);
 
+	int countLikes(@Param("boardNum") Long boardNum);
 
-    /* 댓글 등록 */
-    int insertReply(BoardReplyVO reply);
+	int countLikeByUser(BoardFav boardFav);
 
+	int insertLike(BoardFav boardFav);
 
-    /* 댓글 삭제 */
-    int deleteReply(Long replyNum);
+	int deleteLike(BoardFav boardFav);
+	
+
+	String findUserRegion(@Param("userNum") Long userNum);
+
+	List<BoardVO> findQuestionList(@Param("region") String region);
+
+	List<BoardVO> findQuestionSearchList(@Param("region") String region, @Param("searchType") String searchType,
+			@Param("keyword") String keyword);
+
+	List<BoardVO> findQuestionPreview(@Param("region") String region);
 }

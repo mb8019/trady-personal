@@ -1,29 +1,31 @@
 package kr.spring.board.vo;
 
-import kr.spring.board.vo.*;
-import kr.spring.board.dao.*;
-import kr.spring.board.service.*;
-
-import lombok.Data;
 import java.sql.Timestamp;
 
+import lombok.Data;
+
 /**
- * 게시글 (BOARDS)
- * TYPE: NOTICE(공지) / FREE(자유)
+ * 게시글 (BOARDS) TYPE: NOTICE(공지) / FREE(일반글)
  */
 @Data
 public class BoardVO {
-    private Long boardNum;       // BOARD_NUM (PK)
-    private Long userNum;        // USER_NUM (FK USERS)
-    private String type;         // TYPE (NOTICE / FREE)
-    private String category;     // CATEGORY (자유게시판/정보공유/거래후기/동네질문/나눔) — 커뮤니티 세부 분류
-    private String title;        // TITLE
-    private String photo;        // PHOTO
-    private String content;      // CONTENT (CLOB)
-    private int viewCount;       // VIEW_COUNT
-    private Timestamp createdAt; // CREATED_AT
-    private int isDeleted;       // IS_DELETED (0/1)
+	private Long boardNum; // BOARD_NUM (PK)
+	private Long userNum; // USER_NUM (FK USERS)
+	private String type; // TYPE (NOTICE / FREE)
+	private String category; // CATEGORY (FREE / INFO / REVIEW / QUESTION / SHARE)
 
-    private String writerName;   // 작성자 닉네임(조인)
-    private int replyCount;      // 댓글 수(조인)
+	private String title; // TITLE
+	private String photo; // PHOTO
+	private String content; // CONTENT (CLOB)
+	private int viewCount; // VIEW_COUNT
+	private Timestamp createdAt; // CREATED_AT
+	private int isDeleted; // IS_DELETED (0/1)
+
+	// 조회용
+	private String writerName; // 작성자 닉네임
+	private int replyCount; // 댓글 수
+	private int likeCount; // 좋아요 수
+	private String categoryName; // 게시판 표시명
+	
+	private String region;
 }

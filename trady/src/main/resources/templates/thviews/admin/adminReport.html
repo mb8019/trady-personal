@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>미처리 신고 관리 | Trady Admin</title>
+
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="/assets/css/adminSidebar.css">
+<link rel="stylesheet" href="/assets/css/adminReport.css">
+
+<script defer src="/assets/js/adminReport.js"></script>
+</head>
+<body>
+
+	<div class="wrapper">
+		<div th:replace="~{fragments/adminSidebar :: adminSidebar('report')}"></div>
+
+		<div class="content">
+			<div class="page-header">
+				<h1>신고/제재 관리</h1>
+				<div class="tabs">
+					<span class="tab-item active">미처리 신고</span> <span class="tab-item">제재
+						회원</span> <span class="tab-item">이의 제기</span> <span class="tab-item">금칙어
+						관리</span>
+				</div>
+			</div>
+
+			<div class="report-layout">
+
+				<div class="report-list-area">
+					<form action="/admin/report/unprocessed" method="get"
+						class="filter-box">
+						<select name="targetType">
+							<option value="">신고 유형 전체</option>
+							<option value="ITEM">상품</option>
+							<option value="POST">게시글</option>
+							<option value="USER">회원</option>
+						</select> <input type="date" name="startDate"> ~ <input type="date"
+							name="endDate"> <input type="text" name="keyword"
+							placeholder="신고번호, 대상 닉네임, 신고자 검색">
+						<button type="submit" class="btn-search">
+							<i class="fa-solid fa-magnifying-glass"></i>
+						</button>
+					</form>
+
+					<div class="list-count-info">
+						총 <strong th:text="${#lists.size(list)}">0</strong>건
+					</div>
+
+					<table class="member-table">
+						<thead>
+							<tr>
+								<th><input type="checkbox"></th>
+								<th>신고번호</th>
+								<th>유형</th>
+								<th>신고 대상</th>
+								<th>신고 사유</th>
+								<th>신고자</th>
+								<th>접수일</th>
+								<th>상태</th>
+								<th>관리</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:if="${#lists.isEmpty(list)}">
+								<td colspan="9" class="empty-row">미처리된 신고 내역이 없습니다.</td>
+							</tr>
+							<tr th:each="report : ${list}">
+								<td><input type="checkbox"></td>
+								<td th:text="'R-' + ${report.reportNum}">R-1001</td>
+								<td><span class="badge"
+									th:classappend="'badge-type-' + ${report.targetType}"
+									th:text="${report.targetType == 'USER' ? '회원' : (report.targetType == 'POST' ? '게시글' : '상품')}">상품</span>
+								</td>
+								<td th:text="${report.targetNum}">P-10003</td>
+								<td th:text="${report.reasonCode}">허위 매물</td>
+								<td
+									th:text="${report.reporterNickname != null ? report.reporterNickname : report.userNum}">user_9283</td>
+								<td th:text="${report.createdAt}">2026-06-18</td>
+								<td><span class="badge"
+									th:classappend="${report.status == '0' ? 'badge-status-0' : 'badge-status-1'}"
+									th:text="${report.status == '0' ? '미처리' : '처리완료'}">미처리</span></td>
+								<td>
+									<button type="button" class="btn-detail"
+										th:data-rnum="'R-' + ${report.reportNum}"
+										th:data-type="${report.targetType == 'USER' ? '회원' : (report.targetType == 'POST' ? '게시글' : '상품')}"
+										th:data-tnum="${report.targetNum}"
+										th:data-reason="${report.reasonCode}"
+										th:data-reporter="${report.reporterNickname != null ? report.reporterNickname : report.userNum}"
+										th:data-date="${report.createdAt}"
+										th:data-detail="${report.detail != null ? report.detail : '상세 신고 내용이 없습니다.'}"
+										onclick="showReportDetail(this)">상세보기</button>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+
+					<div style="text-align: center; margin-top: 20px;">[ 1 ] [ 2
+						] [ 3 ]</div>
+				</div>
+
+				<div class="report-detail-area" id="reportDetailArea">
+					<div class="detail-header">
+						<h3>신고 상세 / 처리</h3>
+						<div class="detail-nav-btn">
+							<span>&lt; 이전 &nbsp;|&nbsp; 다음 &gt;</span> <i
+								class="fa-solid fa-xmark close-icon"
+								onclick="closeReportDetail()"></i>
+						</div>
+					</div>
+
+					<h4 class="detail-section-title">신고 대상 정보</h4>
+					<div>
+						<div class="detail-info-row">
+							<div class="label">유형</div>
+							<div id="dt-type">
+								<span class="badge badge-type-ITEM">상품</span>
+							</div>
+						</div>
+						<div class="detail-info-row">
+							<div class="label">대상번호</div>
+							<div id="dt-target-num">-</div>
+						</div>
+						<button class="btn-more-detail">
+							대상 자세히 보기 <i class="fa-solid fa-arrow-up-right-from-square"></i>
+						</button>
+					</div>
+
+					<h4 class="detail-section-title">신고 정보</h4>
+					<div>
+						<div class="detail-info-row">
+							<div class="label">신고번호</div>
+							<div id="dt-report-num">-</div>
+						</div>
+						<div class="detail-info-row">
+							<div class="label">신고사유</div>
+							<div id="dt-reason">-</div>
+						</div>
+
+						<div class="detail-info-row mt-15">
+							<div class="label">신고 내용</div>
+						</div>
+						<div class="detail-box-gray" id="dt-detail">좌측 목록에서 [상세보기]를
+							클릭해주세요.</div>
+
+						<div class="detail-info-row mt-15">
+							<div class="label">신고자</div>
+							<div id="dt-reporter">-</div>
+						</div>
+						<div class="detail-info-row">
+							<div class="label">접수일</div>
+							<div id="dt-date">-</div>
+						</div>
+					</div>
+
+					<h4 class="detail-section-title">상태 변경</h4>
+					<form id="statusChangeForm">
+						<div class="status-radio-grid">
+							<label><input type="radio" name="newStatus"
+								value="review" checked> 검토중</label> <label><input
+								type="radio" name="newStatus" value="warn"> 경고</label> <label><input
+								type="radio" name="newStatus" value="hide"> 숨김</label> <label><input
+								type="radio" name="newStatus" value="delete"> 삭제</label> <label><input
+								type="radio" name="newStatus" value="suspend"> 정지</label> <label><input
+								type="radio" name="newStatus" value="reject"> 기각</label>
+						</div>
+
+						<textarea class="status-textarea" placeholder="처리 내역을 입력하세요."></textarea>
+
+						<button type="button" class="btn-save-status">상태 변경 저장</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

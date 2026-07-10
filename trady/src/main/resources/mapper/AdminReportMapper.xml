@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.spring.adminreport.dao.AdminReportMapper">
+
+	<select id="selectUnprocessedReportList"
+		resultType="kr.spring.adminreport.vo.AdminReportVO">
+		SELECT
+		r.REPORT_NUM AS reportNum,
+		r.TARGET_TYPE AS targetType,
+		r.TARGET_NUM AS targetNum,
+		r.USER_NUM AS userNum,
+		r.REASON_CODE AS reasonCode,
+		r.DETAIL AS detail,
+		r.STATUS AS status,
+		TO_CHAR(r.CREATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS createdAt,
+		r.IMAGE AS image,
+		u.USER_ID AS reporterId, u.NICKNAME AS reporterNickname FROM
+		REPORTS r
+		JOIN
+		USERS u ON r.USER_NUM = u.USER_NUM
+		WHERE
+		r.STATUS = '0' ORDER BY
+		r.REPORT_NUM DESC
+	</select>
+
+</mapper>

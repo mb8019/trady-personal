@@ -1,0 +1,54 @@
+@charset "UTF-8";
+/* 상세 페이지 전용 간단한 스타일 (나중에 css 파일로 분리 추천) */
+.detail-card {
+	background: #fff;
+	padding: 30px;
+	border-radius: 8px;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+	margin-top: 20px;
+}
+
+.detail-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 30px;
+}
+
+.detail-table th {
+	width: 15%;
+	background: #f8f9fa;
+	padding: 15px;
+	text-align: left;
+	border-bottom: 1px solid #eee;
+	font-weight: 600;
+	color: #333;
+}
+
+.detail-table td {
+	width: 35%;
+	padding: 15px;
+	border-bottom: 1px solid #eee;
+	color: #555;
+}
+
+.btn-list-back {
+	background: #6c757d;
+	color: white;
+	border: none;
+	padding: 10px 20px;
+	border-radius: 4px;
+	cursor: pointer;
+	font-size: 14px;
+}
+
+.btn-list-back:hover {
+	background: #5a6268;
+}
+
+.status-badge {
+	display: inline-block;
+	padding: 4px 10px;
+	border-radius: 12px;
+	font-size: 12px;
+	font-weight: bold;
+}

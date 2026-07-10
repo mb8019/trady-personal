@@ -1,0 +1,290 @@
+@charset "UTF-8";
+
+/* ==========================================
+   1. 전체 레이아웃 (좌우 분할)
+   ========================================== */
+.report-layout {
+	display: flex;
+	gap: 24px;
+	align-items: flex-start;
+	margin-top: 24px;
+}
+
+.report-list-area {
+	flex: 7;
+	background: #fff;
+	padding: 24px;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+	border: 1px solid #f0f0f0;
+}
+
+/* ★ 우측 패널 기본 숨김 처리 (JS로 컨트롤) */
+.report-detail-area {
+	flex: 3;
+	background: #fff;
+	padding: 24px;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+	border: 1px solid #f0f0f0;
+	position: sticky;
+	top: 24px;
+	display: none;
+}
+
+/* ==========================================
+   2. 상단 헤더 및 탭 메뉴
+   ========================================== */
+.tabs {
+	margin-top: 15px;
+	border-bottom: 1px solid #ddd;
+	padding-bottom: 10px;
+	display: flex;
+	gap: 20px;
+}
+
+.tabs .tab-item {
+	font-size: 15px;
+	color: #666;
+	cursor: pointer;
+	padding-bottom: 10px;
+}
+
+.tabs .tab-item.active {
+	font-weight: bold;
+	color: #d32f2f; /* Trady 레드 */
+	border-bottom: 2px solid #d32f2f;
+}
+
+/* ==========================================
+   3. 검색 및 필터 영역
+   ========================================== */
+.filter-box {
+	display: flex;
+	gap: 12px;
+	margin-bottom: 20px;
+	background: #f8f9fa;
+	padding: 16px;
+	border-radius: 8px;
+	border: 1px solid #eee;
+	align-items: center;
+}
+
+.filter-box select, .filter-box input {
+	padding: 8px 12px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	font-size: 13px;
+}
+
+.filter-box input[type="text"] {
+	flex: 1; /* 검색창 넓게 */
+}
+
+.btn-search {
+	padding: 8px 15px;
+	background: white;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+/* ==========================================
+   4. 리스트 테이블
+   ========================================== */
+.list-count-info {
+	margin-bottom: 12px;
+	font-size: 14px;
+	color: #555;
+}
+
+.member-table {
+	width: 100%;
+	text-align: center;
+	border-collapse: collapse;
+	font-size: 13px;
+}
+
+.member-table thead {
+	border-top: 1px solid #333;
+	border-bottom: 1px solid #ddd;
+	height: 40px;
+}
+
+.member-table tbody tr {
+	border-bottom: 1px solid #eee;
+	height: 50px;
+}
+
+.member-table .empty-row {
+	text-align: center;
+	padding: 40px;
+	color: #999;
+}
+
+/* 테이블 내부 상세보기 버튼 */
+.btn-detail {
+	padding: 4px 10px;
+	background: white;
+	border: 1px solid #ccc;
+	border-radius: 4px;
+	cursor: pointer;
+	font-size: 12px;
+}
+
+/* ==========================================
+   5. 뱃지 스타일 (상태/유형)
+   ========================================== */
+.badge {
+	padding: 5px 10px;
+	border-radius: 4px;
+	font-size: 12px;
+	font-weight: 600;
+	display: inline-block;
+}
+
+/* 유형별 뱃지 색상 */
+.badge-type-USER {
+	background: #f3e5f5;
+	color: #7b1fa2;
+} /* 회원: 보라 */
+.badge-type-POST {
+	background: #e3f2fd;
+	color: #1976d2;
+} /* 게시글: 파랑 */
+.badge-type-ITEM {
+	background: #e8f5e9;
+	color: #388e3c;
+} /* 상품: 초록 */
+
+/* 상태별 뱃지 색상 */
+.badge-status-0 {
+	color: #d32f2f;
+	font-weight: bold;
+} /* 미처리 (빨간색) */
+.badge-status-1 {
+	color: #388e3c;
+	font-weight: bold;
+} /* 처리완료 (초록색) */
+
+/* ==========================================
+   6. 우측 상세 패널 디자인
+   ========================================== */
+.detail-header {
+	display: flex;
+	justify-content: space-between;
+	border-bottom: 2px solid #333;
+	padding-bottom: 12px;
+	margin-bottom: 20px;
+	align-items: center;
+}
+
+.detail-header h3 {
+	margin: 0;
+	font-size: 16px;
+}
+
+.detail-nav-btn {
+	color: #666;
+	font-size: 12px;
+	border: 1px solid #ddd;
+	padding: 2px 8px;
+	border-radius: 4px;
+	display: flex;
+	align-items: center;
+}
+
+.detail-nav-btn span {
+	cursor: pointer;
+}
+
+.detail-nav-btn .close-icon {
+	margin-left: 10px;
+	cursor: pointer;
+	font-size: 14px;
+	padding: 0 5px;
+}
+
+.detail-section-title {
+	margin: 20px 0 10px 0;
+	font-size: 14px;
+}
+
+/* 정보 라벨-값 정렬 */
+.detail-info-row {
+	display: flex;
+	margin-bottom: 12px;
+	font-size: 13px;
+	color: #333;
+	align-items: center;
+}
+
+.detail-info-row .label {
+	width: 80px;
+	color: #666;
+}
+
+.detail-info-row.mt-15 {
+	margin-top: 15px;
+}
+
+/* 회색 배경 데이터 박스 */
+.detail-box-gray {
+	background: #f1f1f1;
+	padding: 10px;
+	margin-top: 8px;
+	border-radius: 4px;
+	min-height: 50px;
+	font-size: 13px;
+	color: #555;
+	line-height: 1.5;
+}
+
+/* 자세히 보기 버튼 */
+.btn-more-detail {
+	width: 100%;
+	margin-top: 10px;
+	padding: 8px;
+	background: white;
+	border: 1px solid #ddd;
+	cursor: pointer;
+	border-radius: 4px;
+	font-size: 12px;
+	color: #555;
+}
+
+/* 하단 라디오 버튼 그리드 */
+.status-radio-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1fr;
+	gap: 10px;
+	font-size: 13px;
+	color: #333;
+}
+
+/* 하단 텍스트 에어리어 */
+.status-textarea {
+	width: 100%;
+	height: 80px;
+	margin-top: 15px;
+	padding: 10px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	box-sizing: border-box;
+	resize: none;
+	font-size: 12px;
+}
+
+/* 빨간색 저장 버튼 */
+.btn-save-status {
+	width: 100%;
+	background: #b00020;
+	color: white;
+	border: none;
+	padding: 12px;
+	border-radius: 4px;
+	margin-top: 15px;
+	font-weight: bold;
+	cursor: pointer;
+	font-size: 14px;
+}

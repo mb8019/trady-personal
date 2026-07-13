@@ -36,4 +36,7 @@ public interface ItemMapper {
     // 등록 보조
     Long findUserNumById(@Param("userId") String userId);
     Long findCateNumByName(@Param("name") String name);
+
+    // 판매자 프로필 (닉네임으로 USERS 조회)
+    Map<String, Object> findSellerByNickname(@Param("nickname") String nickname);
 }

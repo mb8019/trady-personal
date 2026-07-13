@@ -74,6 +74,10 @@ public class ItemServiceImpl implements ItemService {
     @Override
     @Transactional
     public boolean toggleWish(Long userNum, Long itemNum) {
+        ItemVO item = itemMapper.findByNum(itemNum);
+        if (item != null && item.getSellerNum() != null && item.getSellerNum().equals(userNum)) {
+            return false; // 내 판매글은 찜 불가
+        }
         boolean liked = itemMapper.countWish(userNum, itemNum) > 0;
         if (liked) {
             itemMapper.deleteWish(userNum, itemNum);
@@ -104,5 +108,10 @@ public class ItemServiceImpl implements ItemService {
     @Override
     public Long findCateNumByName(String name) {
         return itemMapper.findCateNumByName(name);
+    }
+
+    @Override
+    public Map<String, Object> findSellerByNickname(String nickname) {
+        return itemMapper.findSellerByNickname(nickname);
     }
 }

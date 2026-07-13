@@ -113,7 +113,7 @@ tradyInitHeader('chat');
       ? '<button class="btn btn-ghost" id="crComplete" style="padding:9px 16px;font-size:13px;border-radius:10px;margin-right:8px">✓ 판매완료</button>' : '';
     document.getElementById('chatRoom').innerHTML =
       '<div class="cr-head"><div class="avatar" style="width:40px;height:40px;font-size:20px">'+userSvg()+'</div>'+
-        '<div><div style="display:flex;align-items:center;gap:7px"><span class="nm">'+esc(r.opponentName||'상대')+'</span></div></div></div>'+
+        '<div><div style="display:flex;align-items:center;gap:7px"><span class="nm">'+esc(r.opponentName||'상대')+'</span><button class="report-btn" id="crReport" style="margin-left:4px">🚨 신고</button></div></div></div>'+
       '<div class="cr-prod"><div class="pimg th-elec">📦</div><div class="pinfo"><div style="display:flex;align-items:center;gap:8px"><span class="ptitle">'+esc(r.itemTitle||'삭제된 상품')+'</span>'+doneBadge+'</div><div class="pprice">'+(r.itemPrice!=null?won(r.itemPrice):'')+'</div></div>'+
         completeBtn+
         (r.itemNum? '<a class="btn btn-ghost" href="/item-detail.html?id='+r.itemNum+'" style="padding:9px 16px;font-size:13px;border-radius:10px">상품 보기</a>' : '')+'</div>'+
@@ -122,6 +122,8 @@ tradyInitHeader('chat');
     document.getElementById('crSend').onclick = send;
     document.getElementById('crInput').onkeydown = function(e){ if(e.key==='Enter'){ e.preventDefault(); send(); } };
     var completeEl = document.getElementById('crComplete');
+    var reportEl = document.getElementById('crReport');
+    if(reportEl) reportEl.onclick = function(){ tradyReport('USERS', null, r.opponentName||'상대'); };
     if(completeEl) completeEl.onclick = function(){
       if(!confirm('판매완료 처리하시겠습니까?')) return;
       completeEl.disabled = true;

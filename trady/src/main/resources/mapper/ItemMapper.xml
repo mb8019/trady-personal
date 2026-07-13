@@ -159,6 +159,14 @@
     <select id="findUserNumById" resultType="long">
         SELECT USER_NUM FROM USERS WHERE USER_ID = #{userId}
     </select>
+
+    <!-- 판매자 프로필: 닉네임으로 USERS 조회 (PHOTO 포함 → 프로필 사진 반영) -->
+    <select id="findSellerByNickname" resultType="map">
+        SELECT USER_NUM AS "userNum", NICKNAME AS "nickname",
+               PHOTO AS "photo", REGION AS "region"
+          FROM USERS
+         WHERE NICKNAME = #{nickname} AND ROWNUM = 1
+    </select>
     <select id="findCateNumByName" resultType="long">
         SELECT CATE_NUM FROM CATEGORIES WHERE NAME = #{name} AND ROWNUM = 1
     </select>

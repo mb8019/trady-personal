@@ -27,4 +27,7 @@ public interface ItemService {
     // 등록 보조: 로그인 아이디 → USER_NUM, 카테고리명 → CATE_NUM
     Long findUserNumById(String userId);
     Long findCateNumByName(String name);
+
+    // 판매자 프로필 (닉네임 → USERS)
+    java.util.Map<String, Object> findSellerByNickname(String nickname);
 }

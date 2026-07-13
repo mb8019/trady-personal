@@ -17,7 +17,7 @@
   <main class="with-sidebar">
     <aside class="sidebar">
       <div class="mp-profile">
-        <div class="avatar" style="width:46px;height:46px"></div>
+        <div class="avatar" id="sideAvatar" style="width:46px;height:46px;overflow:hidden;border-radius:50%"></div>
         <div><div class="nm" id="sideName">홍길동</div></div>
       </div>
       <div id="mpNav"></div>
@@ -33,6 +33,17 @@
 </div>
 <script src="/assets/js/regions.js"></script>
 <script src="/assets/js/common.js"></script>
+<script th:inline="javascript">
+  window.TRADY_DATA = window.TRADY_DATA || {};
+  window.TRADY_DATA.user = {
+    userNum:  /*[[${member != null ? member.userNum : null}]]*/ null,
+    name:     /*[[${member != null ? member.userName : ''}]]*/ '',
+    nickname: /*[[${member != null ? member.nickname : ''}]]*/ '',
+    email:    /*[[${member != null ? member.email : ''}]]*/ '',
+    phone:    /*[[${member != null ? member.phone : ''}]]*/ '',
+    photo:    /*[[${member != null ? member.photo : null}]]*/ null
+  };
+</script>
 <script src="/assets/js/mypage.js"></script>
 </body>
 </html>

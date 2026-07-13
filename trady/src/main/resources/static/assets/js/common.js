@@ -84,7 +84,7 @@ function tradyHeaderHTML(active){
       '<form class="search-box" id="searchForm" action="item-list.html" method="get">'+
         '<input name="q" placeholder="찾고 싶은 상품을 검색해 보세요">'+
         '<button type="submit" aria-label="검색"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg></button>'+
-      '</form>'+   
+      '</form>'+
       '<div class="hd-right">'+
         '<div style="position:relative">'+
           '<button class="icon-btn" id="bellBtn">'+

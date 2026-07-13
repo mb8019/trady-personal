@@ -26,6 +26,7 @@ public class ItemController {
     private final ItemService itemService;
     private final ChatService chatService;
     private final TradeService tradeService;
+    private final kr.spring.review.service.ReviewService reviewService;
 
     /* ===== 화면 ===== */
     @GetMapping("/item-list.html")
@@ -54,6 +55,35 @@ public class ItemController {
 
     @GetMapping("/seller.html")
     public String seller() { return "thviews/item/seller"; }
+
+    /** 판매자 프로필 API — 닉네임으로 조회. 평점=거래후기 평균, photo=프로필 사진(오후 추가 예정 반영). */
+    @GetMapping("/api/seller")
+    @ResponseBody
+    public Map<String, Object> apiSeller(@RequestParam String name) {
+        Map<String, Object> res = new HashMap<>();
+        Map<String, Object> seller = itemService.findSellerByNickname(name);
+        if (seller == null) {
+            res.put("found", false);
+            return res;
+        }
+        Long userNum = ((Number) seller.get("userNum")).longValue();
+        res.put("found", true);
+        res.put("name", name);
+        res.put("region", seller.get("region"));
+        res.put("photo", seller.get("photo"));
+        Map<String, Object> p = new HashMap<>();
+        p.put("seller", userNum);
+        res.put("items", itemService.list(p));
+        java.util.List<kr.spring.review.vo.ReviewVO> reviews = reviewService.received(userNum);
+        res.put("reviews", reviews);
+        // 평점 = 받은 거래후기 평균 (후기 없으면 0)
+        double sum = 0; int cnt = 0;
+        if (reviews != null) {
+            for (kr.spring.review.vo.ReviewVO r : reviews) { sum += r.getScore(); cnt++; }
+        }
+        res.put("rating", cnt > 0 ? Math.round(sum / cnt * 10.0) / 10.0 : 0.0);
+        return res;
+    }
 
     /* ===== 데이터 API ===== */
     @GetMapping("/api/items")

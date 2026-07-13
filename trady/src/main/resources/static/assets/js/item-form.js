@@ -145,7 +145,7 @@ tradyInitHeader('market');
       fetch('/api/items/'+editId, {
         method:'PUT', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({ title:title, content:content, price:Number(price), region:region,
-                               cateName:form.category, status:statusCode })
+                               cateName:form.category, status:statusCode, thumbnail: form.images[0] || null })
       }).then(function(r){ return r.text(); })
         .then(function(){ location.href='mypage.html?tab=listings'; })
         .catch(function(){ if(submitBtn) submitBtn.disabled=false; err.innerHTML='<div class="form-err">저장 중 오류가 발생했습니다.</div>'; });

@@ -131,6 +131,9 @@ public class ItemController {
     @ResponseBody
     public String apiModify(@PathVariable Long itemNum, @RequestBody ItemVO item) {
         item.setItemNum(itemNum);
+        if (item.getCateNum() == null && item.getCateName() != null) {
+            item.setCateNum(itemService.findCateNumByName(item.getCateName()));
+        }
         itemService.modify(item);
         return "ok";
     }
@@ -174,21 +177,10 @@ public class ItemController {
         return "ok";
     }
 
-    /**
-     * 찜 토글 — 로그인 사용자는 항상 서버(세션)에서 판별합니다(클라이언트 userNum 신뢰 안 함).
-     * 어느 화면(홈/목록/상세/마이페이지)에서 호출해도 동일하게 동작합니다.
-     */
     @PostMapping("/api/items/{itemNum}/wish")
     @ResponseBody
-    public Map<String, Object> apiWish(@PathVariable Long itemNum, Principal principal) {
-        Map<String, Object> res = new HashMap<>();
-        if (principal == null) { res.put("ok", false); res.put("msg", "로그인이 필요합니다."); return res; }
-        Long userNum = itemService.findUserNumById(principal.getName());
-        if (userNum == null) { res.put("ok", false); res.put("msg", "회원 정보를 찾을 수 없습니다."); return res; }
-        boolean liked = itemService.toggleWish(userNum, itemNum);   // true=찜 추가, false=해제
-        res.put("ok", true);
-        res.put("liked", liked);
-        return res;
+    public boolean apiWish(@PathVariable Long itemNum, @RequestParam Long userNum) {
+        return itemService.toggleWish(userNum, itemNum);   // true=찜 추가, false=해제
     }
 
     @GetMapping("/api/categories")

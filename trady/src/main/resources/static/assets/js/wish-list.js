@@ -19,8 +19,11 @@ tradyInitHeader('mypage');
     empty.innerHTML='';
     grid.innerHTML = liked.map(function(p){
       var st = statusMap[p.id] || '판매중';
+      var thumbInner = p.thumbnail
+        ? '<div class="wish-thumb" style="background:url('+p.thumbnail+') center/cover no-repeat">'
+        : '<div class="wish-thumb '+p.th+'"><span class="emoji">'+p.icon+'</span>';
       return '<div class="wish-card" onclick="location.href=\'item-detail.html?id='+p.id+'\'">'+
-        '<div class="wish-thumb '+p.th+'"><span class="emoji">'+p.icon+'</span>'+
+        thumbInner+
           '<span class="status-badge '+statusCls[st]+'" style="position:absolute;top:8px;left:8px">'+st+'</span>'+
           '<button class="heart" onclick="wishRemove(event,'+p.id+')">♥</button></div>'+
         '<div class="wish-body"><div class="t">'+p.title+'</div><div class="p">'+T.won(p.price)+'</div><div class="l">'+p.loc+'</div>'+

@@ -25,9 +25,7 @@
 
     <!-- 목록 : 카테고리/지역/가격/검색/정렬 동적 조건 -->
     <select id="findList" parameterType="map" resultMap="itemMap">
-        SELECT i.*, u.NICKNAME AS SELLER_NAME, c.NAME AS CATE_NAME,
-               (SELECT IMAGE_NUM FROM ITEM_IMAGE
-                 WHERE ITEM_NUM = i.ITEM_NUM AND IS_THUMB = 'Y' AND ROWNUM = 1) AS THUMBNAIL
+        SELECT i.*, u.NICKNAME AS SELLER_NAME, c.NAME AS CATE_NAME
           FROM ITEMS i
           LEFT JOIN USERS u ON i.SELLER_NUM = u.USER_NUM
           LEFT JOIN CATEGORIES c ON i.CATE_NUM = c.CATE_NUM
@@ -77,15 +75,16 @@
             SELECT SEQ_ITEMS.NEXTVAL FROM DUAL
         </selectKey>
         INSERT INTO ITEMS (ITEM_NUM, SELLER_NUM, CATE_NUM, TITLE, CONTENT, PRICE,
-                           VIEW_COUNT, WISH_COUNT, STATUS, REGION, CREATED_AT, IS_DELETED)
+                           VIEW_COUNT, WISH_COUNT, STATUS, REGION, THUMBNAIL, CREATED_AT, IS_DELETED)
         VALUES (#{itemNum}, #{sellerNum}, #{cateNum,jdbcType=NUMERIC}, #{title}, #{content}, #{price},
-                0, 0, 1, #{region}, SYSDATE, 0)
+                0, 0, 1, #{region}, #{thumbnail,jdbcType=CLOB}, SYSDATE, 0)
     </insert>
 
     <update id="update" parameterType="kr.spring.item.vo.ItemVO">
         UPDATE ITEMS
            SET TITLE = #{title}, CONTENT = #{content}, PRICE = #{price},
-               CATE_NUM = #{cateNum,jdbcType=NUMERIC}, REGION = #{region}, STATUS = #{status}
+               CATE_NUM = #{cateNum,jdbcType=NUMERIC}, REGION = #{region}, STATUS = #{status},
+               THUMBNAIL = #{thumbnail,jdbcType=CLOB}
          WHERE ITEM_NUM = #{itemNum}
     </update>
 

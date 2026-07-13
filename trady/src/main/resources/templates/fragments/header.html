@@ -34,6 +34,12 @@
       </div>
       <a class="hd-tab" data-tab="chat" href="/chat.html">채팅<span class="hd-badge hidden" id="chatBadge"></span></a>
       <a class="hd-tab" data-tab="mypage" href="/mypage">마이페이지</a>
+      <div sec:authorize="hasRole('ADMIN')">
+    <a th:href="@{/adminMain}" class="admin-link hd-tab">
+        <span class="fa-solid fa-screwdriver-wrench"></span>
+        대시보드
+    </a>
+</div>
       <div class="hd-sep"></div>
       <div style="position:relative">
       <div class="hd-user" id="userBtn">
@@ -51,7 +57,7 @@
         </svg>
     </div>
 
-    <span class="uname" th:text="|${#authentication.principal.memberVO?.userName}님|">홍길동님</span>
+    <span class="uname" th:text="|${#authentication.principal.memberVO?.userName}님|"></span>
 
     <svg width="15" height="15" viewBox="0 0 24 24"
          fill="none" stroke="#a3939a" stroke-width="2.2"

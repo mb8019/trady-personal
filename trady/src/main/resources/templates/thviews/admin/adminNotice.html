@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>공지사항 관리 | Trady Admin</title>
+
+    <meta name="_csrf" th:content="${_csrf?.token}">
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" th:href="@{/assets/css/adminSidebar.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/adminCustomer.css}">
+</head>
+
+<body>
+
+<div class="admin-wrapper">
+
+    <!-- 기존 관리자 사이드바 -->
+    <div th:replace="~{fragments/adminSidebar :: adminSidebar}"></div>
+
+    <main class="admin-content">
+
+        <!-- 페이지 제목 -->
+        <div class="page-header">
+            <div>
+                <h1>공지사항 관리</h1>
+                <p>고객센터에 노출되는 공지사항을 등록하고 관리합니다.</p>
+            </div>
+
+            <div class="breadcrumb">
+                홈 &gt; 고객센터 &gt; 공지사항 관리
+            </div>
+        </div>
+
+        <!-- 통계 카드 -->
+        <div class="summary-grid">
+
+            <div class="summary-card">
+                <div>
+                    <span class="summary-label">전체 공지사항</span>
+                    <strong class="summary-value"
+                            th:text="${noticeCount != null ? noticeCount : 5}">
+                        5
+                    </strong>
+                </div>
+
+                <div class="summary-icon">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div>
+                    <span class="summary-label">중요 공지</span>
+                    <strong class="summary-value"
+                            th:text="${importantCount != null ? importantCount : 2}">
+                        2
+                    </strong>
+                </div>
+
+                <div class="summary-icon">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 검색 및 등록 -->
+        <section class="management-card">
+
+            <div class="management-toolbar">
+
+                <form class="search-form"
+                      th:action="@{/admin/customer/notice}"
+                      method="get">
+
+                    <select name="keyfield">
+                        <option value="title">제목</option>
+                        <option value="content">내용</option>
+                    </select>
+
+                    <input type="search"
+                           name="keyword"
+                           placeholder="검색어를 입력하세요">
+
+                    <button type="submit" class="btn-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        검색
+                    </button>
+                </form>
+
+                <a th:href="@{/admin/customer/notice/write}"
+                   class="btn-primary">
+                    <i class="fa-solid fa-plus"></i>
+                    공지 등록
+                </a>
+<button type="button" id="deleteSelectedNotice" class="btn-delete"> 선택삭제 </button>이걸 어디에 넣어 ?
+            </div>
+
+            <!-- 공지사항 테이블 -->
+            <div class="table-wrap">
+
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th class="checkbox-column">
+                            <input type="checkbox" id="noticeCheckAll">
+                        </th>
+                        <th>번호</th>
+                        <th>구분</th>
+                        <th class="title-column">제목</th>
+                        <th>작성일</th>
+                        <th>조회수</th>
+                        <th>관리</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <!-- 실제 DB 연동 시 사용 -->
+                    <tr th:each="notice : ${noticeList}">
+                        <td>
+                            <input type="checkbox"
+                                   class="notice-check"
+                                   th:value="${notice.noticeNum}">
+                        </td>
+
+                        <td th:text="${notice.noticeNum}">1</td>
+
+                        <td>
+                            <span class="status-badge important"
+                                  th:if="${notice.important}">
+                                중요
+                            </span>
+
+                            <span class="status-badge normal"
+                                  th:unless="${notice.important}">
+                                공지
+                            </span>
+                        </td>
+
+                        <td class="text-left">
+                            <a th:href="@{/admin/customer/notice/detail(
+                                    noticeNum=${notice.noticeNum})}"
+                               th:text="${notice.title}">
+                                공지사항 제목
+                            </a>
+                        </td>
+
+                        <td th:text="${notice.regDate}">2026-07-13</td>
+                        <td th:text="${notice.viewCount}">0</td>
+
+                        <td>
+                            <div class="action-buttons">
+                                <a th:href="@{/admin/customer/notice/update(
+                                        noticeNum=${notice.noticeNum})}"
+                                   class="btn-edit">
+                                    수정
+                                </a>
+
+                                <button type="button"
+                                        class="btn-delete js-notice-delete"
+                                        th:data-notice-num="${notice.noticeNum}"
+                                        th:data-title="${notice.title}">
+                                    삭제
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- 데이터가 없을 때 -->
+                    <tr th:if="${noticeList == null or #lists.isEmpty(noticeList)}">
+                        <td colspan="7" class="empty-cell">
+                            등록된 공지사항이 없습니다.
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script th:src="@{/assets/js/adminNotice.js}"></script>
+ <script th:src="@{/assets/js/adminSidebar.js}"></script>
+</body>
+</html>

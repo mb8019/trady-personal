@@ -40,11 +40,47 @@
 					<i class="fa-solid fa-layer-group"></i> <span>카테고리 관리</span>
 			</a></li>
 
-			<li><a href="#"
-				th:classappend="${activeMenu == 'cs'} ? 'active' : ''"
-				th:attr="aria-current=${activeMenu == 'cs' ? 'page' : null}"> <i
-					class="fa-solid fa-headset"></i> <span>고객 센터</span>
-			</a></li>
+			<li class="has-submenu">
+
+			    <a href="#"
+			       class="submenu-toggle"
+			       th:classappend="${activeMenu == 'notice' || activeMenu == 'faq' || activeMenu == 'inquiry'} ? 'active' : ''">
+			
+			        <i class="fa-solid fa-headset"></i>
+			
+			        <span>고객센터</span>
+			
+			        <i class="fa-solid fa-chevron-down submenu-arrow"></i>
+			
+			    </a>
+			
+			    <ul class="submenu"
+			        th:classappend="${activeMenu == 'notice' || activeMenu == 'faq' || activeMenu == 'inquiry'} ? 'open' : ''">
+			
+			        <li>
+			            <a th:href="@{/admin/customer/notice}"
+			               th:classappend="${activeMenu == 'notice'} ? 'active' : ''">
+			                공지사항 관리
+			            </a>
+			        </li>
+			
+			        <li>
+			            <a th:href="@{/admin/customer/faq}"
+			               th:classappend="${activeMenu == 'faq'} ? 'active' : ''">
+			                FAQ 관리
+			            </a>
+			        </li>
+			
+			        <li>
+			            <a th:href="@{/admin/customer/inquiry}"
+			               th:classappend="${activeMenu == 'inquiry'} ? 'active' : ''">
+			                1:1 문의 관리
+			            </a>
+			        </li>
+			
+			    </ul>
+			
+			</li>
 		</ul>
 
 		<div class="sidebar-footer">

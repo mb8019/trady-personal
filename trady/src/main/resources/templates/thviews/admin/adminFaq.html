@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org">
+<link rel="stylesheet" href="/assets/css/adminFaq.css">
+
+<head>
+    <meta charset="UTF-8">
+
+    <title>FAQ 관리 | Trady Admin</title>
+
+    <!-- Spring Security CSRF -->
+    <meta name="_csrf"
+          th:content="${_csrf != null ? _csrf.token : ''}">
+
+    <meta name="_csrf_header"
+          th:content="${_csrf != null ? _csrf.headerName : ''}">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- 관리자 사이드바 CSS -->
+    <link rel="stylesheet"
+          th:href="@{/assets/css/adminSidebar.css}">
+
+    <!-- 고객센터 관리자 공통 CSS -->
+    <link rel="stylesheet"
+          th:href="@{/assets/css/adminCustomer.css}">
+</head>
+
+<body>
+
+<div class="admin-wrapper">
+
+    <!-- 기존 관리자 사이드바 -->
+    <div th:replace="~{fragments/adminSidebar :: adminSidebar('faq')}"></div>
+
+
+    <!-- 오른쪽 콘텐츠 영역 -->
+    <main class="admin-content">
+
+        <!-- =========================
+             페이지 상단
+        ========================== -->
+        <div class="page-header">
+
+            <div>
+                <h1>자주 묻는 질문 관리</h1>
+
+                <p>
+                    고객센터에 표시되는 FAQ 질문과 답변을 등록하고 관리합니다.
+                </p>
+            </div>
+
+            <div class="breadcrumb">
+                홈 &gt; 고객센터 &gt; FAQ 관리
+            </div>
+
+        </div>
+
+
+        <!-- =========================
+             통계 카드
+        ========================== -->
+        <div class="summary-grid faq-summary">
+
+            <!-- 전체 FAQ -->
+            <div class="summary-card">
+
+                <div>
+                    <span class="summary-label">
+                        전체 FAQ
+                    </span>
+
+                    <strong class="summary-value"
+                            th:text="${faqCount != null ? faqCount : 0}">
+                        0
+                    </strong>
+                </div>
+
+                <div class="summary-icon">
+                    <i class="fa-solid fa-circle-question"></i>
+                </div>
+
+            </div>
+
+
+            <!-- 계정 FAQ -->
+            <div class="summary-card">
+
+                <div>
+                    <span class="summary-label">
+                        계정
+                    </span>
+
+                    <strong class="summary-value"
+                            th:text="${accountFaqCount != null ? accountFaqCount : 0}">
+                        0
+                    </strong>
+                </div>
+
+                <div class="summary-icon">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+
+            </div>
+
+
+            <!-- 거래/안전 FAQ -->
+            <div class="summary-card">
+
+                <div>
+                    <span class="summary-label">
+                        거래·안전
+                    </span>
+
+                    <strong class="summary-value"
+                            th:text="${tradeFaqCount != null ? tradeFaqCount : 0}">
+                        0
+                    </strong>
+                </div>
+
+                <div class="summary-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =========================
+             FAQ 관리 카드
+        ========================== -->
+        <section class="management-card">
+
+            <!-- 검색 / 등록 -->
+            <div class="management-toolbar">
+
+                <form class="search-form"
+                      th:action="@{/admin/customer/faq}"
+                      method="get">
+
+                    <!-- 카테고리 필터 -->
+                    <select name="category">
+
+                        <option value=""
+                                th:selected="${category == null or category == ''}">
+                            전체 분류
+                        </option>
+
+                        <option value="ACCOUNT"
+                                th:selected="${category == 'ACCOUNT'}">
+                            계정
+                        </option>
+
+                        <option value="TRADE"
+                                th:selected="${category == 'TRADE'}">
+                            거래
+                        </option>
+
+                        <option value="SAFETY"
+                                th:selected="${category == 'SAFETY'}">
+                            안전
+                        </option>
+
+                        <option value="ETC"
+                                th:selected="${category == 'ETC'}">
+                            기타
+                        </option>
+
+                    </select>
+
+
+                    <!-- 검색어 -->
+                    <input type="search"
+                           name="keyword"
+                           th:value="${keyword}"
+                           placeholder="질문 또는 답변을 검색하세요">
+
+
+                    <!-- 검색 버튼 -->
+                    <button type="submit"
+                            class="btn-search">
+
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                        검색
+                    </button>
+
+                </form>
+
+
+                <!-- FAQ 등록 -->
+                <button type="button"
+                        id="btnFaqWrite"
+                        class="btn-primary">
+
+                    <i class="fa-solid fa-plus"></i>
+
+                    FAQ 등록
+                </button>
+
+            </div>
+
+
+            <!-- =========================
+                 FAQ 목록
+            ========================== -->
+            <div class="faq-admin-list">
+
+                <!-- FAQ 반복 -->
+                <div class="faq-admin-item"
+                     th:each="faq : ${faqList}"
+                     th:data-faq-num="${faq.faqNum}">
+
+
+                    <!-- 질문 행 -->
+                    <div class="faq-question-row js-faq-toggle">
+
+                        <!-- 번호 -->
+                        <div class="faq-number"
+                             th:text="${faq.faqNum}">
+                            1
+                        </div>
+
+
+                        <!-- 분류 -->
+                        <span class="category-badge"
+                              th:text="${faq.categoryName}">
+                            계정
+                        </span>
+
+
+                        <!-- 질문 -->
+                        <strong class="faq-question"
+                                th:text="${faq.question}">
+                            회원가입은 어떻게 하나요?
+                        </strong>
+
+
+                        <!-- 노출순서 -->
+                        <span class="sort-label">
+
+                            노출순서
+
+                            <b th:text="${faq.sortOrder}">
+                                1
+                            </b>
+
+                        </span>
+
+
+                        <!-- 펼침 아이콘 -->
+                        <i class="fa-solid fa-chevron-down faq-arrow"></i>
+
+                    </div>
+
+
+                    <!-- 답변 영역 -->
+                    <div class="faq-answer-area">
+
+                        <div class="faq-answer-content">
+
+                            <div class="answer-label">
+                                답변
+                            </div>
+
+                            <p th:text="${faq.answer}">
+                                로그인 화면에서 회원가입 버튼을 누른 후
+                                필수 정보를 입력해 주세요.
+                            </p>
+
+                        </div>
+
+
+                        <!-- 관리 버튼 -->
+                        <div class="faq-management-buttons">
+
+                            <button type="button"
+                                    class="btn-edit js-faq-edit"
+                                    th:data-faq-num="${faq.faqNum}">
+                                수정
+                            </button>
+
+
+                            <button type="button"
+                                    class="btn-delete js-faq-delete"
+                                    th:data-faq-num="${faq.faqNum}"
+                                    th:data-question="${faq.question}">
+                                삭제
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FAQ가 없는 경우 -->
+                <div class="empty-box"
+                     th:if="${faqList == null or #lists.isEmpty(faqList)}">
+
+                    등록된 FAQ가 없습니다.
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 페이지네이션
+            ========================== -->
+            <div class="pagination"
+                 th:if="${pageCount != null and pageCount > 0}">
+
+                <!-- 이전 -->
+                <a th:if="${startPage > 1}"
+                   th:href="@{/admin/customer/faq(
+                       pageNum=${startPage - 1},
+                       category=${category},
+                       keyword=${keyword}
+                   )}">
+                    &lt;
+                </a>
+
+
+                <!-- 페이지 번호 -->
+                <a th:each="page : ${#numbers.sequence(startPage, endPage)}"
+                   th:href="@{/admin/customer/faq(
+                       pageNum=${page},
+                       category=${category},
+                       keyword=${keyword}
+                   )}"
+                   th:text="${page}"
+                   th:classappend="${page == currentPage} ? 'active' : ''">
+                    1
+                </a>
+
+
+                <!-- 다음 -->
+                <a th:if="${endPage < pageCount}"
+                   th:href="@{/admin/customer/faq(
+                       pageNum=${endPage + 1},
+                       category=${category},
+                       keyword=${keyword}
+                   )}">
+                    &gt;
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- FAQ 관리자 JS -->
+<script th:src="@{/assets/js/adminFaq.js}"></script>
+ <script th:src="@{/assets/js/adminSidebar.js}"></script>
+
+</body>
+</html>

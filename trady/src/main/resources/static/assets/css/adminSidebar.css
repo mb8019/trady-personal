@@ -144,3 +144,56 @@ body {
 	color: #cbd5e0;
 	width: 100%; /* 로그아웃은 마진이 없으니 100% 줘도 됨 */
 }
+
+.has-submenu{
+    list-style:none;
+}
+
+.submenu{
+    display:none;
+    padding-left:45px;
+    margin-top:5px;
+}
+
+.submenu.open{
+    display:block;
+}
+
+.submenu li{
+    margin:5px 0;
+}
+
+.submenu li a{
+    display:block;
+    color:#cfd4dc;
+    font-size:14px;
+    padding:8px 0;
+    text-decoration:none;
+}
+
+.submenu li a:hover{
+    color:#fff;
+}
+
+.submenu li a.active{
+    color:#fff;
+    font-weight:700;
+}
+
+.submenu-toggle{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+.submenu-arrow{
+    font-size:12px;
+    transition:.25s;
+}
+
+.submenu.open + .submenu-arrow{
+    transform:rotate(180deg);
+}
+.submenu-arrow.rotate{
+    transform:rotate(180deg);
+}

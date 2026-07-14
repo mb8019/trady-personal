@@ -183,8 +183,10 @@ body {
 .submenu-toggle{
     display:flex;
     align-items:center;
-    justify-content:space-between;
+     gap:2px;
+    position:relative;
 }
+
 
 .submenu-arrow{
     font-size:12px;

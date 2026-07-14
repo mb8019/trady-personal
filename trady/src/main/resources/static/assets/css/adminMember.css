@@ -48,7 +48,7 @@
 
 .summary-count strong {
 	font-size: 28px;
-	color: #901e2e; /* 메인 컬러 */
+	color: #901e2e;
 }
 
 .summary-count {
@@ -220,15 +220,15 @@
 .status-1 {
 	background: #eef9f0;
 	color: #2e8b57;
-} /* 정상 - 연두 */
+} 
 .status-2 {
 	background: #fff4e6;
 	color: #e67e22;
-} /* 정지 - 주황 */
+} 
 .status-9 {
 	background: #f2f4f6;
 	color: #8b95a1;
-} /* 탈퇴 - 회색 */
+} 
 
 /* 관리 액션 버튼 (상세보기 + 더보기 아이콘) */
 .manage-action {
@@ -258,48 +258,6 @@
 	color: #aaa;
 	cursor: pointer;
 	padding: 5px;
-}
-
-/* 페이지네이션 */
-.pagination-wrapper {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	padding: 20px;
-	border-top: 1px solid #eee;
-}
-
-.pagination {
-	display: flex;
-	gap: 5px;
-	margin: 0 auto;
-}
-
-.pagination a {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 32px;
-	height: 32px;
-	border: 1px solid #ddd;
-	border-radius: 4px;
-	color: #555;
-	text-decoration: none;
-	font-size: 13px;
-}
-
-.pagination a.active {
-	background: #901e2e;
-	color: #fff;
-	border-color: #901e2e;
-}
-
-.list-count-select {
-	padding: 6px 10px;
-	border: 1px solid #ddd;
-	border-radius: 4px;
-	color: #555;
-	outline: none;
 }
 
 /* ========================================= */
@@ -338,7 +296,6 @@
 	margin-bottom: 15px;
 }
 
-/* ★ 추가: 모달창 빠른 선택 버튼 스타일 */
 .btn-quick {
 	padding: 6px 10px;
 	font-size: 13px;
@@ -355,7 +312,6 @@
 	background-color: #e2e6ea;
 }
 
-/* 모달창 내 입력 요소 공통 스타일 */
 #suspendDays,
 #actionReason {
 	width: 100%;
@@ -401,4 +357,129 @@
 
 .btn-submit:hover {
 	background: #1a252f;
+}
+
+/* ==========================================
+   좌우 분할 레이아웃 및 우측 상세 패널 (★ 핵심 추가)
+   ========================================== */
+.member-layout {
+	display: flex;
+	gap: 24px;
+	align-items: flex-start;
+	margin-top: 24px;
+}
+
+.member-list-area {
+	flex: 7;
+	min-width: 0;
+}
+
+.member-detail-area {
+	flex: 3;
+	background: #fff;
+	padding: 24px;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+	border: 1px solid #f0f0f0;
+	position: sticky;
+	top: 24px;
+	display: none; 
+}
+
+/* ==========================================
+   우측 패널 헤더 (이전/다음 버튼)
+   ========================================== */
+.detail-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	border-bottom: 2px solid #333;
+	padding-bottom: 12px;
+	margin-bottom: 20px;
+}
+
+.detail-header h3 {
+	margin: 0;
+	font-size: 16px;
+}
+
+.detail-nav-btn {
+	color: #666;
+	font-size: 12px;
+	border: 1px solid #ddd;
+	padding: 4px 8px;
+	border-radius: 4px;
+	display: flex;
+	align-items: center;
+}
+
+.detail-nav-btn .nav-arrow {
+	cursor: pointer;
+}
+
+.detail-nav-btn .nav-arrow:hover {
+	color: #901e2e;
+	font-weight: bold;
+}
+
+.detail-nav-btn .close-icon {
+	margin-left: 10px;
+	cursor: pointer;
+	font-size: 14px;
+	padding-left: 5px;
+	border-left: 1px solid #ddd;
+}
+
+/* ==========================================
+   하단 페이징 버튼 스타일
+   ========================================== */
+.pagination-wrapper {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 20px;
+	border-top: 1px solid #eee;
+}
+
+.pagination {
+	display: flex;
+	gap: 5px;
+	margin: 0 auto;
+	justify-content: center;
+}
+
+.pagination a, .pagination b {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 32px;
+	height: 32px;
+	padding: 0 6px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	color: #555;
+	text-decoration: none;
+	font-size: 13px;
+	background: #fff;
+	box-sizing: border-box;
+}
+
+.pagination b span {
+	color: #901e2e !important;
+	font-weight: bold;
+}
+
+.pagination a:hover {
+	background: #f8f9fa;
+	border-color: #901e2e;
+}
+
+.list-count-select {
+	padding: 6px 10px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	color: #555;
+	outline: none;
+	background: #fff;
+	font-size: 13px;
 }

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>제재 회원 관리 | Trady Admin</title>
+
+<!-- 보안을 위한 CSRF 토큰 유지 -->
+<meta name="_csrf" th:content="${_csrf?.token}" />
+<meta name="_csrf_header" th:content="${_csrf?.headerName}" />
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="/assets/css/adminSidebar.css">
+<!-- 제재 회원 전용 CSS 연결 -->
+<link rel="stylesheet" href="/assets/css/adminSanctions.css">
+<script defer src="/assets/js/adminSanction.js"></script>
+</head>
+<body>
+
+	<div class="wrapper">
+		<!-- 사이드바 연결 -->
+		<div th:replace="~{fragments/adminSidebar :: adminSidebar('sanction')}"></div>
+
+		<div class="content">
+			<!-- ★ 수정 포인트 1: 탭 메뉴 테마 적용 -->
+			<div class="page-header">
+				<h1>신고/제재 관리</h1>
+				<div class="tabs">
+					<!-- '미처리 신고' 탭은 active 제거 -->
+					<a href="/admin/report/unprocessed" class="tab-item">미처리 신고</a> 
+					<!-- ★ 현재 페이지인 '제재 회원' 탭에 active 클래스 추가! -->
+					<a href="/admin/sanction/list" class="tab-item active">제재 회원</a> 
+					<a href="/admin/objection/list" class="tab-item">이의 제기</a> 
+					<a href="/admin/forbidden/list" class="tab-item">금칙어 관리</a>
+				</div>
+			</div>
+
+			<div class="sanction-layout">
+
+				<div class="sanction-list-area table-container">
+					
+					<!-- ★ 수정 포인트 2: 신고 관리 테마처럼 건수 정보와 Select 박스 깔끔하게 배치 -->
+					<div class="member-top-panel" style="justify-content: space-between; display: flex; align-items: center; margin-bottom: 15px;">
+						<div class="list-count-info" style="margin: 0;">
+							총 <strong th:text="${count}">0</strong>건
+						</div>
+
+						<select class="list-count-select" onchange="changeListSize(this.value)">
+							<option value="10" th:selected="${size == 10}">10개씩 보기</option>
+							<option value="20" th:selected="${size == 20}">20개씩 보기</option>
+							<option value="50" th:selected="${size == 50}">50개씩 보기</option>
+						</select>
+					</div>
+
+					<!-- 제재 목록 테이블 -->
+					<table class="sanction-table">
+						<thead>
+							<tr>
+								<th style="width: 50px;"><input type="checkbox" id="checkAll"></th>
+								<th>제재 번호</th>
+								<th>닉네임</th>
+								<th>제재 종류</th>
+								<th>제재 사유</th>
+								<th>시작일</th>
+								<th>해제 예정일</th>
+								<th>관리</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:if="${#lists.isEmpty(list)}">
+								<td colspan="8" class="empty-state" style="padding: 30px; color: #999; text-align: center;">현재 제재 중인 회원이 없습니다.</td>
+							</tr>
+
+							<tr th:each="item : ${list}">
+								<td><input type="checkbox" class="check-item" th:value="${item.userNum}"></td>
+								<td th:text="${item.sancNum}">1</td>
+								<td th:text="${item.userNickname}">닉네임</td>
+								<td>
+									<span th:if="${item.period == null}" class="badge badge-danger">영구 제재</span> 
+									<span th:if="${item.period != null}" class="badge badge-warning" th:text="|${item.period}일 정지|">3일 정지</span>
+								</td>
+								<td style="text-align: left;" th:text="${item.reason}">사유</td>
+								<td th:text="${item.startDate}">2026-07-14 14:00</td>
+
+								<td th:text="${item.period == null ? '영구' : item.endDate}"
+									th:style="${item.period == null ? 'color:#901e2e; font-weight:bold;' : ''}">2026-07-17 14:00</td>
+								<td>
+									<button type="button" class="btn-outline"
+										th:onclick="openRightPanel([[${item.userNum}]], [[${item.userNickname}]])">이력보기</button>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+
+					<!-- ★ 수정 포인트 3: 페이징 레이아웃도 신고 관리와 동일한 flex 구조로 변경 -->
+					<div class="pagination-wrapper" style="justify-content: space-between; display: flex; padding: 20px 0; align-items: center;">
+						<div style="width: 100px;"></div> <!-- 좌측 여백 밸런스 -->
+						<div class="pagination" th:utext="${page}"></div>
+						<div style="width: 100px;"></div> <!-- 우측 여백 밸런스 (Select 박스는 위로 올림) -->
+					</div>
+				</div>
+
+				<!-- 우측 상세 이력 패널 -->
+				<div class="sanction-detail-area" id="rightDetailPanel">
+					<div class="detail-header">
+						<h3>
+							<span id="panelUserName" style="color: #901e2e; font-weight: bold;">회원</span>님의 제재 이력
+						</h3>
+						<div class="detail-nav-btn">
+							<span class="nav-arrow">&lt; 이전</span> <span>&nbsp;|&nbsp;</span>
+							<span class="nav-arrow">다음 &gt;</span> <i class="fa-solid fa-xmark close-icon" onclick="closeRightPanel()"></i>
+						</div>
+					</div>
+
+					<div class="detail-content">
+						<table class="history-table">
+							<thead>
+								<tr>
+									<th>처리일시</th>
+									<th>구분</th>
+									<th>기간</th>
+									<th>사유</th>
+									<th>처리자</th>
+								</tr>
+							</thead>
+							<tbody id="historyTableBody">
+								<!-- JS에서 동적으로 데이터 삽입 -->
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+</body>
+</html>

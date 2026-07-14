@@ -1,4 +1,4 @@
-package kr.spring.adminreport.vo; // 패키지명은 네 프로젝트 구조에 맞게 수정해!
+package kr.spring.adminreport.vo;
 
 import lombok.Data;
 
@@ -19,6 +19,9 @@ public class AdminReportVO {
 	private String status; // 처리 상태 (STATUS - 기본값 '0': 미처리)
 	private String createdAt; // 신고 일시 (CREATED_AT - 쿼리에서 TO_CHAR로 문자열 변환 예정)
 	private String image; // 첨부 이미지 파일명/경로 (IMAGE)
+	
+	// ★ 방금 추가한 관리자 처리 메모 컬럼!
+	private String processMemo; // 처리 메모 (PROCESS_MEMO)
 
 	// ==========================================
 	// 2. 관리자 화면 출력용 추가 필드 (JOIN 데이터용)

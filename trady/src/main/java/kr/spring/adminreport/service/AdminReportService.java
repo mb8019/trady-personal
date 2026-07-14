@@ -24,4 +24,9 @@ public class AdminReportService {
 	public int getRowCount(Map<String, Object> map) {
 		return adminReportMapper.selectRowCount(map);
 	}
+
+	// 기존 코드 아래에 추가
+	public void modifyReportStatus(AdminReportVO adminReportVO) {
+		adminReportMapper.updateReportStatus(adminReportVO);
+	}
 }

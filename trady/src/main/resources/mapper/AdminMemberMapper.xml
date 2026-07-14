@@ -36,8 +36,7 @@
 		SELECT * FROM (
 		SELECT a.*, ROWNUM rnum FROM (
 		SELECT
-		user_num AS
-		userNum,
+		user_num AS userNum,
 		nickname,
 		email,
 		TO_CHAR(created_at, 'YYYY-MM-DD') AS createdAt,
@@ -67,10 +66,8 @@
 
 	<insert id="insertStatusHistory">
 		INSERT INTO SANCTIONS (
-		SANC_NUM, USER_NUM, REASON,
-		PERIOD, START_DATE,
-		END_DATE,
-		CREATED_AT, ACTION_TYPE
+		SANC_NUM, USER_NUM, REASON, PERIOD, START_DATE, END_DATE, CREATED_AT,
+		ACTION_TYPE
 		) VALUES (
 		SANCTIONS_SEQ.NEXTVAL,
 		#{userNum},
@@ -91,7 +88,8 @@
 		</choose>
 		,
 		SYSDATE,
-		#{statusName} )
+		#{statusName}
+		)
 	</insert>
 
 	<update id="autoRestoreStatus">
@@ -99,17 +97,14 @@
 		SET status = 1
 		WHERE status = 2
 		AND user_num IN (
-		SELECT
-		user_num
+		SELECT user_num
 		FROM (
 		SELECT user_num, MAX(END_DATE) AS max_end_date
-		FROM
-		SANCTIONS
+		FROM SANCTIONS
 		WHERE END_DATE IS NOT NULL
 		GROUP BY user_num
 		)
-		WHERE
-		max_end_date <![CDATA[ <= ]]>
+		WHERE max_end_date <![CDATA[ <= ]]>
 		SYSDATE
 		)
 	</update>
@@ -126,38 +121,58 @@
 		SELECT
 		USER_NUM AS userNum,
 		USER_ID AS userId,
-		USER_NAME AS
-		userName,
+		USER_NAME AS userName,
 		NICKNAME AS nickname,
 		EMAIL AS email,
 		PHONE AS phone,
-		POINT AS
-		point,
+		POINT AS point,
 		STATUS AS status,
-		TO_CHAR(CREATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS
-		createdAt,
+		TO_CHAR(CREATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS createdAt,
 		TO_CHAR(LAST_LOGIN, 'YYYY-MM-DD HH24:MI:SS') AS lastLogin,
 		ADDRESS_1 AS address1,
 		ADDRESS_2 AS address2
-		FROM
-		USERS
-		WHERE
-		USER_NUM =
-		#{userNum}
+		FROM USERS
+		WHERE USER_NUM = #{userNum}
 	</select>
 
 	<select id="selectSanctionHistory" parameterType="int"
 		resultType="kr.spring.adminsanctions.vo.AdminSanctionVO">
 		SELECT
-		SANC_NUM AS sanctionId, USER_NUM AS userNum,
-		ACTION_TYPE AS statusName, PERIOD AS suspendDays, REASON AS reason,
+		SANC_NUM AS sancNum,
+		USER_NUM AS userNum,
+		ACTION_TYPE AS actionType,
+		PERIOD AS period,
+		REASON AS reason,
 		TO_CHAR(CREATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS createdAt
-		FROM
-		SANCTIONS
-		WHERE
-		USER_NUM = #{userNum}
-		ORDER BY
-		SANC_NUM DESC
+		FROM SANCTIONS
+		WHERE USER_NUM =
+		#{userNum}
+		ORDER BY SANC_NUM DESC
+	</select>
+
+	<select id="selectActiveSanctionList" parameterType="map"
+		resultType="kr.spring.adminsanctions.vo.AdminSanctionVO">
+		SELECT * FROM (
+		SELECT a.*, ROWNUM AS rnum FROM (
+		SELECT
+		s.SANC_NUM AS sancNum,
+		s.USER_NUM AS userNum,
+		s.REASON AS reason,
+		s.PERIOD AS period,
+		TO_CHAR(s.START_DATE, 'YYYY-MM-DD HH24:MI') AS startDate,
+		TO_CHAR(s.END_DATE, 'YYYY-MM-DD HH24:MI') AS endDate,
+		s.ACTION_TYPE AS actionType,
+		u.NICKNAME AS userNickname
+		FROM SANCTIONS s
+		JOIN USERS u ON s.USER_NUM = u.USER_NUM
+		WHERE (s.END_DATE IS NULL OR s.END_DATE > SYSDATE)
+		AND s.ACTION_TYPE != '정상복구'
+		ORDER BY s.START_DATE DESC
+		) a
+		) 
+		<![CDATA[
+		WHERE rnum >= #{page.startRow} AND rnum <= #{page.endRow}
+		]]>
 	</select>
 
 </mapper>

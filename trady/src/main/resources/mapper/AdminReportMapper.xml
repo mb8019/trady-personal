@@ -65,5 +65,14 @@
             )
         </if>
     </select>
+    
+    <update id="updateReportStatus" parameterType="kr.spring.adminreport.vo.AdminReportVO">
+        UPDATE REPORTS
+        SET 
+            STATUS = #{status},
+            PROCESS_MEMO = #{processMemo}
+        WHERE 
+            REPORT_NUM = #{reportNum}
+    </update>
 
 </mapper>

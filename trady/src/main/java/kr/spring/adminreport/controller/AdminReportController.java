@@ -8,10 +8,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import kr.spring.adminreport.service.AdminReportService;
 import kr.spring.adminreport.vo.AdminReportVO;
-import kr.spring.util.PagingUtil; // ★ 네 프로젝트의 PagingUtil 경로 확인해 줘!
+import kr.spring.util.PagingUtil;
 import lombok.RequiredArgsConstructor;
 
 @Controller
@@ -20,9 +22,9 @@ public class AdminReportController {
 
 	private final AdminReportService adminReportService;
 
-	// ★ 모든 파라미터를 받는 통합 메서드 하나만 유지
 	@GetMapping("/admin/report/unprocessed")
 	public String unprocessedList(@RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
+			@RequestParam(value = "size", defaultValue = "10") int size, // ★ 1. size 파라미터 추가!
 			@RequestParam(value = "targetType", required = false) String targetType,
 			@RequestParam(value = "startDate", required = false) String startDate,
 			@RequestParam(value = "endDate", required = false) String endDate,
@@ -38,8 +40,8 @@ public class AdminReportController {
 		// 2. 총 데이터 개수 구하기
 		int count = adminReportService.getRowCount(map);
 
-		// 3. 페이징 처리 (한 페이지에 10개, 페이지 블록 10개)
-		PagingUtil page = new PagingUtil(pageNum, count, 10, 10, "unprocessed");
+		// 3. 페이징 처리 (★ 2. 하드코딩 10 대신 size 변수 투입!)
+		PagingUtil page = new PagingUtil(pageNum, count, size, 10, "unprocessed");
 		map.put("start", page.getStartRow());
 		map.put("end", page.getEndRow());
 
@@ -50,7 +52,28 @@ public class AdminReportController {
 		model.addAttribute("list", list);
 		model.addAttribute("page", page);
 		model.addAttribute("searchParam", map);
+		model.addAttribute("size", size); // ★ 3. 콤보박스 선택 유지용으로 size 담기
 
 		return "thviews/admin/adminReport";
+	}
+
+	@PostMapping("/admin/report/updateStatus")
+	@ResponseBody
+	public Map<String, Object> updateStatus(AdminReportVO vo) {
+		Map<String, Object> mapJson = new HashMap<>();
+
+		try {
+			// 1. 서비스 호출해서 DB 업데이트 실행
+			adminReportService.modifyReportStatus(vo);
+
+			// 2. 성공 시 응답 데이터 세팅
+			mapJson.put("result", "success");
+		} catch (Exception e) {
+			e.printStackTrace();
+			// 3. 실패 시 에러 응답 세팅
+			mapJson.put("result", "fail");
+		}
+
+		return mapJson;
 	}
 }

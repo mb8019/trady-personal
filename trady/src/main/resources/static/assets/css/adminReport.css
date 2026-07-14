@@ -17,9 +17,10 @@
 	border-radius: 8px;
 	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 	border: 1px solid #f0f0f0;
+	min-width: 0; /* 내부 요소 넘침 방지 */
 }
 
-/* ★ 우측 패널 기본 숨김 처리 (JS로 컨트롤) */
+/* 우측 패널 기본 숨김 처리 (JS로 컨트롤) */
 .report-detail-area {
 	flex: 3;
 	background: #fff;
@@ -44,16 +45,17 @@
 }
 
 .tabs .tab-item {
+	text-decoration: none; /* ⬅️ 't' 추가! (a 태그 파란색 밑줄 제거) */
 	font-size: 15px;
-	color: #666;
+	color: #666; /* ⬅️ inherit 지우고 이걸로 통일 (기본 글씨색) */
 	cursor: pointer;
 	padding-bottom: 10px;
 }
 
 .tabs .tab-item.active {
 	font-weight: bold;
-	color: #d32f2f; /* Trady 레드 */
-	border-bottom: 2px solid #d32f2f;
+	color: #901e2e; /* Trady 레드 일관성 유지 */
+	border-bottom: 2px solid #901e2e;
 }
 
 /* ==========================================
@@ -147,25 +149,28 @@
 .badge-type-USER {
 	background: #f3e5f5;
 	color: #7b1fa2;
-} /* 회원: 보라 */
+}
+
 .badge-type-POST {
 	background: #e3f2fd;
 	color: #1976d2;
-} /* 게시글: 파랑 */
+}
+
 .badge-type-ITEM {
 	background: #e8f5e9;
 	color: #388e3c;
-} /* 상품: 초록 */
+}
 
 /* 상태별 뱃지 색상 */
 .badge-status-0 {
 	color: #d32f2f;
 	font-weight: bold;
-} /* 미처리 (빨간색) */
+}
+
 .badge-status-1 {
 	color: #388e3c;
 	font-weight: bold;
-} /* 처리완료 (초록색) */
+}
 
 /* ==========================================
    6. 우측 상세 패널 디자인
@@ -210,7 +215,6 @@
 	font-size: 14px;
 }
 
-/* 정보 라벨-값 정렬 */
 .detail-info-row {
 	display: flex;
 	margin-bottom: 12px;
@@ -228,7 +232,6 @@
 	margin-top: 15px;
 }
 
-/* 회색 배경 데이터 박스 */
 .detail-box-gray {
 	background: #f1f1f1;
 	padding: 10px;
@@ -240,7 +243,6 @@
 	line-height: 1.5;
 }
 
-/* 자세히 보기 버튼 */
 .btn-more-detail {
 	width: 100%;
 	margin-top: 10px;
@@ -253,7 +255,6 @@
 	color: #555;
 }
 
-/* 하단 라디오 버튼 그리드 */
 .status-radio-grid {
 	display: grid;
 	grid-template-columns: 1fr 1fr 1fr;
@@ -262,7 +263,6 @@
 	color: #333;
 }
 
-/* 하단 텍스트 에어리어 */
 .status-textarea {
 	width: 100%;
 	height: 80px;
@@ -275,10 +275,9 @@
 	font-size: 12px;
 }
 
-/* 빨간색 저장 버튼 */
 .btn-save-status {
 	width: 100%;
-	background: #b00020;
+	background: #901e2e;
 	color: white;
 	border: none;
 	padding: 12px;
@@ -288,7 +287,19 @@
 	cursor: pointer;
 	font-size: 14px;
 }
-/* adminMember.css 또는 adminReport.css에 추가 */
+
+/* ==========================================
+   7. 하단 페이징 컴포넌트 통일 영역 (★ 보완 완료)
+   ========================================== */
+.pagination-wrapper {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding-top: 20px;
+	margin-top: 20px;
+	border-top: 1px solid #eee;
+}
+
 .pagination {
 	display: flex;
 	gap: 5px;
@@ -296,26 +307,41 @@
 	justify-content: center;
 }
 
+/* PagingUtil이 생성하는 태그 정밀 매핑 */
 .pagination a, .pagination b {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 32px;
+	min-width: 32px;
 	height: 32px;
+	padding: 0 6px;
 	border: 1px solid #ddd;
 	border-radius: 4px;
 	color: #555;
 	text-decoration: none;
 	font-size: 13px;
 	background: #fff;
+	box-sizing: border-box;
 }
 
+/* 현재 활성화된 페이지 번호 빨간색 강조 */
 .pagination b span {
-	color: #901e2e !important; /* 활성화된 페이지 컬러 */
+	color: #901e2e !important;
 	font-weight: bold;
 }
 
 .pagination a:hover {
 	background: #f8f9fa;
 	border-color: #901e2e;
+}
+
+/* 보기 개수 설정 select 콤보박스 디자인 */
+.list-count-select {
+	padding: 6px 10px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	color: #555;
+	outline: none;
+	background: #fff;
+	font-size: 13px;
 }

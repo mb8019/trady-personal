@@ -21,4 +21,6 @@ public interface ReviewMapper {
     Long findCounterpart(@Param("itemNum") Long itemNum, @Param("writerNum") Long writerNum);
 
     int insert(ReviewVO review);
+
+	Long findUserNumById(String id);
 }

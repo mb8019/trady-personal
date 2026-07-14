@@ -143,16 +143,32 @@ function tradyFooterHTML(){
 }
 
 /* ---------- 드롭다운 내용 ---------- */
+/* 알림: NOTIFICATIONS 테이블은 TITLE/CONTENT만 있어 서버가 CONTENT를 "href|문구"로 내려줌(NotificationVO.splitContent).
+   안읽음은 로컬에 "마지막으로 알림함을 열어본 시각"을 저장해 그 이후 생성된 알림 수로 계산. */
+window.tradyNotifs = window.tradyNotifs || [];
+function tradyNotifSeenAt(){ try { return parseInt(localStorage.getItem('trady_notif_seen')||'0',10)||0; } catch(e){ return 0; } }
+function tradyNotifIcon(title){
+  if(/채팅|메시지/.test(title||'')) return ['채팅','#FBE8ED','#D62F54'];
+  if(/후기/.test(title||'')) return ['후기','#FCEEE3','#E8722B'];
+  if(/댓글/.test(title||'')) return ['댓글','#E7F0FB','#2F7DD6'];
+  return ['알림','#F1ECEE','#8a7f82'];
+}
+function tradyNotifTime(ts){
+  var t=new Date(ts).getTime(); if(isNaN(t)) return '';
+  var df=Math.floor((Date.now()-t)/1000);
+  if(df<60) return '방금 전'; if(df<3600) return Math.floor(df/60)+'분 전';
+  if(df<86400) return Math.floor(df/3600)+'시간 전'; return Math.floor(df/86400)+'일 전';
+}
 function buildNotifMenu(){
-  var d = window.TRADY_DATA;
-  var meta = { chat:['채팅','#FBE8ED','#D62F54'], comment:['댓글','#E7F0FB','#2F7DD6'], like:['찜','#FCEEE3','#E8722B'] };
-  var rows = d.notifications.map(function(n){
-    var m = meta[n.type]||meta.chat;
-    return '<a href="'+n.href+'" style="display:flex;gap:12px;padding:14px 18px;border-bottom:1px solid #f7f1f3;background:'+(n.unread?'#fdf6f8':'#fff')+'">'+
+  var seenAt = tradyNotifSeenAt();
+  var rows = (window.tradyNotifs||[]).map(function(n){
+    var m = tradyNotifIcon(n.title);
+    var unread = new Date(n.createdAt).getTime() > seenAt;
+    return '<a href="'+(n.href||'#')+'" style="display:flex;gap:12px;padding:14px 18px;border-bottom:1px solid #f7f1f3;background:'+(unread?'#fdf6f8':'#fff')+'">'+
       '<div style="width:36px;height:36px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:'+m[1]+';color:'+m[2]+';font-size:11px;font-weight:800">'+m[0]+'</div>'+
-      '<div style="flex:1;min-width:0"><div style="font-size:13.5px;color:#3a3133;line-height:1.45">'+n.text+'</div><div style="font-size:12px;color:#a3939a;margin-top:3px">'+n.time+'</div></div>'+
-      (n.unread?'<span style="width:8px;height:8px;border-radius:50%;background:#D62F54;flex-shrink:0;margin-top:6px"></span>':'')+'</a>';
-  }).join('');
+      '<div style="flex:1;min-width:0"><div style="font-size:13.5px;color:#3a3133;line-height:1.45">'+(n.text||'')+'</div><div style="font-size:12px;color:#a3939a;margin-top:3px">'+tradyNotifTime(n.createdAt)+'</div></div>'+
+      (unread?'<span style="width:8px;height:8px;border-radius:50%;background:#D62F54;flex-shrink:0;margin-top:6px"></span>':'')+'</a>';
+  }).join('') || '<div style="padding:34px 18px;text-align:center;color:#a3939a;font-size:13.5px">새 알림이 없어요</div>';
   return '<div style="display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border-bottom:1px solid #f4eef0"><span style="font-size:15px;font-weight:800">알림</span></div>'+
     '<div style="max-height:382px;overflow-y:auto">'+rows+'</div>';
 }
@@ -220,12 +236,21 @@ function tradyUpdateBadges(){
       el.classList.add('hidden');
     }
   }
-  var notifs = (window.TRADY_DATA && window.TRADY_DATA.notifications) || [];
-  var notifUnread = notifs.filter(function(n){ return !n.read; }).length;
+  var seenAt = tradyNotifSeenAt();
+  var notifUnread = (window.tradyNotifs||[]).filter(function(n){ return new Date(n.createdAt).getTime() > seenAt; }).length;
   var chatUnread = 0;
   try { chatUnread = parseInt(localStorage.getItem('trady_chat_unread') || '0', 10) || 0; } catch(e){}
   setBadge(document.getElementById('notifDot'), notifUnread, true);   // 벨: 점만
   setBadge(document.getElementById('chatBadge'), chatUnread, false);  // 채팅: 숫자
+}
+/* 서버에서 알림/채팅 안읽음을 불러와 배지 갱신 (모든 페이지 공통) */
+function tradyLoadNotifs(){
+  return fetch('/api/notifications').then(function(r){ return r.ok?r.json():[]; })
+    .then(function(list){ window.tradyNotifs = list||[]; tradyUpdateBadges(); }).catch(function(){});
+}
+function tradyLoadChatUnread(){
+  return fetch('/api/chat/unread').then(function(r){ return r.ok?r.json():{count:0}; })
+    .then(function(d){ try{ localStorage.setItem('trady_chat_unread', String((d&&d.count)||0)); }catch(e){} tradyUpdateBadges(); }).catch(function(){});
 }
 
 function tradyInitHeader(active){
@@ -256,8 +281,13 @@ function tradyInitHeader(active){
     }
   } catch(e){}
 
-  // ===== 안읽음 배지 (카카오톡식): 0이면 숨김 =====
+  // ===== 안읽음 배지 (카카오톡식): 서버에서 불러와 갱신 =====
   tradyUpdateBadges();
+  tradyLoadNotifs();
+  tradyLoadChatUnread();
+  if(!window.__tradyBadgeTimer){
+    window.__tradyBadgeTimer = setInterval(function(){ tradyLoadNotifs(); tradyLoadChatUnread(); }, 20000);
+  }
 
   function toggle(id){
     var menus = ['notifMenu','userMenu','regionMenu','catMenu'];
@@ -266,7 +296,14 @@ function tradyInitHeader(active){
     if(el) el.classList.toggle('hidden');
   }
   var bell = document.getElementById('bellBtn');
-  if(bell) bell.onclick = function(e){ e.stopPropagation(); var el=document.getElementById('notifMenu'); if(el.innerHTML==='') el.innerHTML=buildNotifMenu(); toggle('notifMenu'); };
+  if(bell) bell.onclick = function(e){
+    e.stopPropagation();
+    var el=document.getElementById('notifMenu');
+    el.innerHTML = buildNotifMenu();
+    toggle('notifMenu');
+    try { localStorage.setItem('trady_notif_seen', String(Date.now())); } catch(err){}
+    tradyUpdateBadges();
+  };
   var ub = document.getElementById('userBtn');
   if(ub) ub.onclick = function(e){ e.stopPropagation(); toggle('userMenu'); };
   var rb = document.getElementById('regionBtn');
@@ -309,9 +346,9 @@ window.tradyLikes = window.tradyLikes || {};
 function tradyToggleLike(e, id, sellerNum){
   e.preventDefault(); e.stopPropagation();
   var login = window.TRADY_LOGIN || {};
-  if(login.userNum == null){ alert('로그인 후 이용 가능합니다.'); location.href='/member/login'; return false; }
-  if(sellerNum != null && String(sellerNum) === String(login.userNum)){ tradyToast('내 판매글은 찜할 수 없어요.'); return false; }
-  fetch('/api/items/'+id+'/wish?userNum='+login.userNum, { method:'POST' })
+  if(sellerNum != null && login.userNum != null && String(sellerNum) === String(login.userNum)){ tradyToast('내 판매글은 찜할 수 없어요.'); return false; }
+  // 신원은 서버 세션으로 판단 (목록/홈에서도 동작). 로그인 안 된 경우 서버가 false 반환.
+  fetch('/api/items/'+id+'/wish', { method:'POST' })
     .then(function(r){ return r.json(); })
     .then(function(liked){
       window.tradyLikes[id] = liked;

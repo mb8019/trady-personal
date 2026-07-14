@@ -20,6 +20,9 @@ public interface ChatMapper {
     int insertMessage(ChatMessageVO message);
     int markRead(@Param("roomNum") Long roomNum, @Param("userNum") Long userNum);
 
+    // 내 전체 안읽음 메시지 수 (헤더 채팅 배지)
+    int countUnread(@Param("userNum") Long userNum);
+
     // 등록 보조
     Long findUserNumById(@Param("userId") String userId);
 

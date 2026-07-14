@@ -92,7 +92,13 @@ tradyInitHeader('market');
       };
     } else {
       var likeBtn = document.getElementById('dLike');
-      if(likeBtn) likeBtn.onclick = function(){ window.tradyLikes[v.itemNum]=!window.tradyLikes[v.itemNum]; this.classList.toggle('on', !!window.tradyLikes[v.itemNum]); };
+      if(likeBtn) likeBtn.onclick = function(){
+        var btn=this;
+        fetch('/api/items/'+v.itemNum+'/wish', { method:'POST' })
+          .then(function(r){ return r.json(); })
+          .then(function(liked){ window.tradyLikes[v.itemNum]=liked; btn.classList.toggle('on', !!liked); })
+          .catch(function(){ tradyToast('찜 처리 중 오류가 발생했습니다.'); });
+      };
       document.getElementById('dReport').onclick = function(){ tradyReport('ITEMS', v.itemNum, v.title); };
       var chatBtn = document.getElementById('dChat');
       if(chatBtn) chatBtn.onclick = function(){

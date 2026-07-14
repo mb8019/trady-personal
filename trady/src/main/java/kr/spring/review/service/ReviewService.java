@@ -21,7 +21,9 @@ public class ReviewService {
     public List<ReviewVO> writable(Long userNum) {
         return reviewMapper.findWritable(userNum);
     }
-
+    public Long findUserNumById(String id){
+        return reviewMapper.findUserNumById(id);
+    }
     /**
      * 후기 작성 — itemNum 에서 writerNum 의 실제 거래 상대(target)를 서버가 계산해서 사용.
      * - 그 거래(TRADE)에 writerNum 이 판매자/구매자로 참여하지 않았으면 실패(null 상대 = 자기 자신 리뷰/무관한 거래 차단)
@@ -43,4 +45,5 @@ public class ReviewService {
         reviewMapper.insert(r);
         return target;
     }
+    
 }

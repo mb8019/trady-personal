@@ -68,6 +68,11 @@ public class ChatService {
         return chatMapper.findUserNumById(userId);
     }
 
+    /** 헤더 채팅 배지용 — 내 전체 안읽음 메시지 수 */
+    public int totalUnread(Long userNum) {
+        return chatMapper.countUnread(userNum);
+    }
+
     /** 상품 상세에서 판매완료 시 사용할, 가장 최근 대화한 구매자 (없으면 null) */
     public Long findRecentBuyerForItem(Long itemNum) {
         return chatMapper.findRecentBuyerForItem(itemNum);

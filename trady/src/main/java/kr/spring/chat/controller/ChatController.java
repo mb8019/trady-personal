@@ -79,15 +79,24 @@ public class ChatController {
         boolean sent = chatService.send(message, myNum);
         res.put("ok", sent);
         if (!sent) { res.put("msg", "내 채팅방이 아니거나 존재하지 않는 방입니다."); return res; }
-
-        // 상대방에게 알림 생성
-        ChatRoomVO room = chatService.room(roomNum);
-        if (room != null) {
-            Long other = myNum.equals(room.getBuyerNum()) ? room.getSellerNum() : room.getBuyerNum();
-            String preview = message.getContent() == null ? "" :
-                (message.getContent().length() > 40 ? message.getContent().substring(0, 40) + "..." : message.getContent());
-            notificationService.notify(other, "새 채팅 메시지", "/chat.html?room=" + roomNum, preview);
+        // 상대방에게 "새 채팅 메시지" 알림 생성
+        ChatRoomVO r = chatService.room(roomNum);
+        if (r != null) {
+            Long opp = myNum.equals(r.getSellerNum()) ? r.getBuyerNum() : r.getSellerNum();
+            String preview = message.getContent() == null ? "" : message.getContent();
+            if (preview.length() > 30) preview = preview.substring(0, 30) + "…";
+            notificationService.notify(opp, "새 채팅 메시지", "/chat.html?room=" + roomNum, preview);
         }
+        return res;
+    }
+
+    /** 헤더 채팅 배지 — 내 전체 안읽음 메시지 수 */
+    @GetMapping("/api/chat/unread")
+    @ResponseBody
+    public Map<String, Object> apiUnread(Principal principal) {
+        Long myNum = myUserNum(principal);
+        Map<String, Object> res = new HashMap<>();
+        res.put("count", myNum == null ? 0 : chatService.totalUnread(myNum));
         return res;
     }
 

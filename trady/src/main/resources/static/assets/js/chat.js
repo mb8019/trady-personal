@@ -111,11 +111,13 @@ tradyInitHeader('chat');
     var doneBadge = r.itemStatus===3 ? '<span class="pdone">거래완료</span>' : '';
     var completeBtn = (isSeller && r.itemStatus!==3)
       ? '<button class="btn btn-ghost" id="crComplete" style="padding:9px 16px;font-size:13px;border-radius:10px;margin-right:8px">✓ 판매완료</button>' : '';
+    var reviewBtn = (r.itemStatus===3)
+      ? '<button class="btn btn-ghost" id="crReview" style="padding:9px 16px;font-size:13px;border-radius:10px;margin-right:8px">⭐ 거래후기 작성</button>' : '';
     document.getElementById('chatRoom').innerHTML =
       '<div class="cr-head"><div class="avatar" style="width:40px;height:40px;font-size:20px">'+userSvg()+'</div>'+
         '<div><div style="display:flex;align-items:center;gap:7px"><span class="nm">'+esc(r.opponentName||'상대')+'</span><button class="report-btn" id="crReport" style="margin-left:4px">🚨 신고</button></div></div></div>'+
       '<div class="cr-prod"><div class="pimg th-elec">📦</div><div class="pinfo"><div style="display:flex;align-items:center;gap:8px"><span class="ptitle">'+esc(r.itemTitle||'삭제된 상품')+'</span>'+doneBadge+'</div><div class="pprice">'+(r.itemPrice!=null?won(r.itemPrice):'')+'</div></div>'+
-        completeBtn+
+        completeBtn+reviewBtn+
         (r.itemNum? '<a class="btn btn-ghost" href="/item-detail.html?id='+r.itemNum+'" style="padding:9px 16px;font-size:13px;border-radius:10px">상품 보기</a>' : '')+'</div>'+
       '<div class="cr-msgs" id="crMsgs"></div>'+
       '<div class="cr-input"><div class="box"><input id="crInput" placeholder="메시지를 입력하세요" autocomplete="off"></div><button class="send" id="crSend">전송</button></div>';
@@ -123,6 +125,8 @@ tradyInitHeader('chat');
     document.getElementById('crInput').onkeydown = function(e){ if(e.key==='Enter'){ e.preventDefault(); send(); } };
     var completeEl = document.getElementById('crComplete');
     var reportEl = document.getElementById('crReport');
+    var reviewEl = document.getElementById('crReview');
+    if(reviewEl) reviewEl.onclick = function(){ openReviewModal(r); };
     if(reportEl) reportEl.onclick = function(){ tradyReport('USERS', null, r.opponentName||'상대'); };
     if(completeEl) completeEl.onclick = function(){
       if(!confirm('판매완료 처리하시겠습니까?')) return;
@@ -138,6 +142,37 @@ tradyInitHeader('chat');
   }
 
   function renderRoom(){ renderRoomShell(); renderMessages(); }
+
+  /* 거래완료 후 거래후기 작성 모달 (상대방 대상) */
+  function openReviewModal(r){
+    var targetNum = String(r.sellerNum)===String(myNum) ? r.buyerNum : r.sellerNum;
+    if(targetNum==null){ tradyToast('상대 정보를 찾을 수 없어요.'); return; }
+    var old=document.getElementById('revModal'); if(old) old.remove();
+    var score=5;
+    var m=document.createElement('div'); m.id='revModal';
+    m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999';
+    m.innerHTML='<div style="background:#fff;border-radius:18px;width:400px;max-width:92vw;padding:26px">'+
+      '<div style="font-size:17px;font-weight:800;margin-bottom:6px">거래 후기 작성</div>'+
+      '<div style="font-size:13px;color:#8a8082;margin-bottom:16px">'+esc(r.opponentName||'상대')+'님과의 거래는 어떠셨나요?</div>'+
+      '<div id="revStars" style="display:flex;gap:4px;font-size:30px;margin-bottom:16px"></div>'+
+      '<textarea id="revText" rows="4" placeholder="거래 경험을 남겨주세요" style="width:100%;border:1px solid #e3d5da;border-radius:12px;padding:12px;font-size:14px;resize:none;box-sizing:border-box"></textarea>'+
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">'+
+        '<button id="revCancel" class="btn" style="border:1px solid #e3d5da;background:#fff;padding:10px 18px">취소</button>'+
+        '<button id="revOk" class="btn btn-primary" style="padding:10px 20px">등록</button></div></div>';
+    document.body.appendChild(m);
+    function paint(){ document.getElementById('revStars').innerHTML=[1,2,3,4,5].map(function(n){return '<span data-s="'+n+'" style="cursor:pointer;color:'+(n<=score?'#F0A500':'#dcd2d5')+'">★</span>';}).join(''); document.querySelectorAll('#revStars [data-s]').forEach(function(s){ s.onclick=function(){ score=+s.getAttribute('data-s'); paint(); }; }); }
+    paint();
+    m.onclick=function(e){ if(e.target===m) m.remove(); };
+    document.getElementById('revCancel').onclick=function(){ m.remove(); };
+    document.getElementById('revOk').onclick=function(){
+      var txt=document.getElementById('revText').value.trim();
+      if(!txt){ tradyToast('후기 내용을 입력해 주세요.'); return; }
+      fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({itemNum:r.itemNum,targetNum:targetNum,score:score,content:txt})})
+        .then(function(resp){return resp.json().catch(function(){return{ok:false};});})
+        .then(function(res){ if(res&&res.ok){ m.remove(); tradyToast('후기가 등록되었습니다.'); } else { tradyToast((res&&res.msg)||'등록에 실패했습니다.'); } })
+        .catch(function(){ tradyToast('등록 중 오류가 발생했습니다.'); });
+    };
+  }
 
   function renderMessages(){
     var wrap = document.getElementById('crMsgs');

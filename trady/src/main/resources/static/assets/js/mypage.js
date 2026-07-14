@@ -31,6 +31,21 @@ tradyInitHeader('mypage');
   function normItem(v){ var ic=mIcon(v.cateName); return { id:v.itemNum, title:v.title||'', price:v.price||0, th:ic[0], icon:(v.thumbnail?'':ic[1]), thumbnail:v.thumbnail||'', status:STATUS_LABEL[v.status]||'판매중' }; }
   function loadMine(){ fetch('/api/items/mine').then(function(r){return r.ok?r.json():[];}).then(function(l){ myListings=(l||[]).map(normItem); if(tab==='listings'||tab==='profile') render(); }).catch(function(){ myListings=[]; }); }
   function loadWish(){ fetch('/api/items/wish').then(function(r){return r.ok?r.json():[];}).then(function(l){ wishItems=(l||[]).map(normItem); if(tab==='wishlist'||tab==='profile') render(); }).catch(function(){ wishItems=[]; }); }
+  function fmtD(ts){ if(!ts) return ''; var x=new Date(ts); if(isNaN(x)) return ''; return x.getFullYear()+'.'+String(x.getMonth()+1).padStart(2,'0')+'.'+String(x.getDate()).padStart(2,'0'); }
+  // 거래후기: 내가 받은 후기 (targetNum = 로그인 userNum)
+  function loadReviews(){
+    var uid = d.user && d.user.userNum; if(uid==null) return;
+    fetch('/api/reviews/received?targetNum='+uid).then(function(r){return r.ok?r.json():[];})
+      .then(function(l){ reviews=(l||[]).map(function(v){ return { name:v.writerName||'익명', rating:v.score||0, date:fmtD(v.createdAt), text:v.content||'' }; }); if(tab==='reviews'||tab==='profile') render(); })
+      .catch(function(){ reviews=[]; });
+  }
+  // 거래내역: 완료된 거래(TRADE)
+  function loadTrades(){
+    var uid = d.user && d.user.userNum;
+    fetch('/api/trades/mine').then(function(r){return r.ok?r.json():[];})
+      .then(function(l){ trades=(l||[]).map(function(v){ var sell=(uid!=null&&String(v.sellerNum)===String(uid)); return { type:sell?'sell':'buy', title:v.itemTitle||'', price:v.itemPrice||0, counter:v.opponentName||'상대', date:'', status:'거래완료', th:'th-elec', icon:'📦' }; }); if(tab==='trades'||tab==='profile') render(); })
+      .catch(function(){ trades=[]; });
+  }
 
   function renderNav(){
     document.getElementById('mpNav').innerHTML = navDefs.map(function(a){
@@ -157,6 +172,6 @@ tradyInitHeader('mypage');
     };
   }
 
-  loadMine(); loadWish();
+  loadMine(); loadWish(); loadReviews(); loadTrades();
   render();
 })();

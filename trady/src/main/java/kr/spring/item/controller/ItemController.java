@@ -209,7 +209,11 @@ public class ItemController {
 
     @PostMapping("/api/items/{itemNum}/wish")
     @ResponseBody
-    public boolean apiWish(@PathVariable Long itemNum, @RequestParam Long userNum) {
+    public boolean apiWish(@PathVariable Long itemNum, Principal principal) {
+        // 신원은 로그인 세션에서 결정 (클라이언트 userNum 신뢰 안 함 → 목록/홈에서도 정상 동작)
+        if (principal == null) return false;
+        Long userNum = itemService.findUserNumById(principal.getName());
+        if (userNum == null) return false;
         return itemService.toggleWish(userNum, itemNum);   // true=찜 추가, false=해제
     }
 

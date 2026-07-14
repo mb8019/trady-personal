@@ -18,6 +18,17 @@
         <result property="unreadCount" column="UNREAD_COUNT"/>
     </resultMap>
 
+    <!-- 내 전체 안읽음 메시지 수 (내 방들 중 상대가 보낸 미열람) -->
+    <select id="countUnread" parameterType="long" resultType="int">
+        SELECT COUNT(*)
+          FROM CHAT_MESSAGES m
+          JOIN CHAT_ROOMS r ON m.ROOM_NUM = r.ROOM_NUM
+         WHERE (r.BUYER_NUM = #{userNum} OR r.SELLER_NUM = #{userNum})
+           AND r.IS_DELETED = 0
+           AND m.IS_READ = 'N'
+           AND m.SENDER_NUM != #{userNum}
+    </select>
+
     <!-- 내 채팅방 목록 (상대 = 내가 구매자면 판매자, 판매자면 구매자) -->
     <select id="findRooms" parameterType="long" resultMap="roomMap">
         SELECT r.*, i.TITLE AS ITEM_TITLE, i.PRICE AS ITEM_PRICE, i.STATUS AS ITEM_STATUS,

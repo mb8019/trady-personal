@@ -7,7 +7,7 @@
 
     <title>FAQ 관리 | Trady Admin</title>
 
-    <!-- CSRF -->
+    <!-- Spring Security CSRF -->
     <meta name="_csrf"
           th:content="${_csrf != null ? _csrf.token : ''}">
 
@@ -22,7 +22,7 @@
     <link rel="stylesheet"
           th:href="@{/assets/css/adminSidebar.css}">
 
-    <!-- FAQ 관리 CSS -->
+    <!-- FAQ 관리자 CSS -->
     <link rel="stylesheet"
           th:href="@{/assets/css/adminFaq.css}">
 </head>
@@ -34,17 +34,19 @@
     <!-- 관리자 사이드바 -->
     <div th:replace="~{fragments/adminSidebar :: adminSidebar('faq')}"></div>
 
-    <!-- 오른쪽 콘텐츠 -->
+    <!-- 오른쪽 콘텐츠 영역 -->
     <main class="content">
 
-        <!-- 페이지 상단 -->
+        <!-- =========================
+             페이지 상단
+        ========================== -->
         <div class="page-header">
 
             <div>
                 <h1>FAQ 관리</h1>
 
                 <p>
-                    고객센터에 노출되는 자주 묻는 질문을 등록하고 관리합니다.
+                    고객센터에 노출되는 자주 묻는 질문과 답변을 관리합니다.
                 </p>
             </div>
 
@@ -55,7 +57,9 @@
         </div>
 
 
-        <!-- 전체 FAQ 통계 -->
+        <!-- =========================
+             요약 카드
+        ========================== -->
         <section class="summary-area">
 
             <div class="summary-card">
@@ -81,10 +85,12 @@
         </section>
 
 
-        <!-- FAQ 관리 영역 -->
+        <!-- =========================
+             FAQ 관리 카드
+        ========================== -->
         <section class="faq-management-card">
 
-            <!-- 검색 + 등록 버튼 -->
+            <!-- 검색창 / FAQ 추가 버튼 -->
             <div class="faq-toolbar">
 
                 <form class="faq-search-form"
@@ -110,10 +116,12 @@
 
                     </select>
 
+
                     <input type="search"
                            name="keyword"
                            th:value="${keyword}"
                            placeholder="FAQ 검색어를 입력하세요">
+
 
                     <button type="submit"
                             class="btn-search">
@@ -126,87 +134,258 @@
                 </form>
 
 
-                <a th:href="@{/admin/customer/faq/write}"
-                   class="btn-write">
+                <button type="button"
+                        id="btnAddFaq"
+                        class="btn-write">
 
                     <i class="fa-solid fa-plus"></i>
-                    FAQ 등록
+                    FAQ 추가
 
-                </a>
+                </button>
 
             </div>
 
 
-            <!-- FAQ 목록 -->
-            <div class="faq-list">
+            <!-- =========================
+                 FAQ 목록
+            ========================== -->
+            <div class="faq-list"
+                 id="faqList">
 
-                <!-- FAQ 반복 -->
-                <div class="faq-item"
-                     th:each="faq : ${faqList}"
-                     th:data-faq-id="${faq.faqId}">
 
-                    <!-- 질문 영역 -->
-                    <div class="faq-question-row js-faq-toggle">
+                <!-- =========================
+                     신규 FAQ 등록 폼
+                ========================== -->
+                <div class="faq-add-form"
+                     id="faqAddForm"
+                     style="display:none;">
 
-                        <div class="faq-number"
-                             th:text="${faq.faqId}">
-                            1
+                    <div class="faq-add-header">
+
+                        <div>
+                            <strong>새 FAQ 등록</strong>
+                            <p>고객이 자주 묻는 질문과 답변을 입력하세요.</p>
                         </div>
 
-                        <div class="faq-question">
-
-                            <span class="question-mark">Q</span>
-
-                            <strong th:text="${faq.question}">
-                                FAQ 질문이 표시됩니다.
-                            </strong>
-
-                        </div>
-
-                        <div class="faq-row-actions">
-
-                            <a th:href="@{/admin/customer/faq/update(
-                                    faqId=${faq.faqId}
-                               )}"
-                               class="btn-edit"
-                               onclick="event.stopPropagation();">
-
-                                <i class="fa-solid fa-pen"></i>
-                                수정
-                            </a>
-
-                            <button type="button"
-                                    class="btn-delete js-faq-delete"
-                                    th:data-faq-id="${faq.faqId}"
-                                    th:data-question="${faq.question}">
-
-                                <i class="fa-solid fa-trash"></i>
-                                삭제
-                            </button>
-
-                            <i class="fa-solid fa-chevron-down faq-arrow"></i>
-
-                        </div>
+                      
 
                     </div>
 
 
-                    <!-- 답변 영역 -->
-                    <div class="faq-answer-area">
+                    <!-- 질문 -->
+                    <div class="faq-form-row">
 
-                        <div class="answer-mark">A</div>
+                        <label for="newQuestion">
+                            질문
+                        </label>
 
-                        <div class="faq-answer"
-                             th:text="${faq.answer}">
-                            FAQ 답변이 표시됩니다.
-                        </div>
+                        <input type="text"
+                               id="newQuestion"
+                               maxlength="200"
+                               placeholder="질문을 입력하세요">
+
+                    </div>
+
+
+                    <!-- 답변 -->
+                    <div class="faq-form-row">
+
+                        <label for="newAnswer">
+                            답변
+                        </label>
+
+                        <textarea id="newAnswer"
+                                  rows="6"
+                                  placeholder="답변을 입력하세요"></textarea>
+
+                    </div>
+
+
+                    <!-- 등록 버튼 -->
+                    <div class="faq-form-actions">
+
+                        <button type="button"
+                                id="btnCancelAddFaq"
+                                class="btn-form-cancel">
+
+                            취소
+
+                        </button>
+
+                        <button type="button"
+                                id="btnConfirmAddFaq"
+                                class="btn-form-confirm">
+
+                            등록
+
+                        </button>
 
                     </div>
 
                 </div>
 
 
-                <!-- FAQ 없음 -->
+                <!-- =========================
+                     FAQ 반복 시작
+                ========================== -->
+                <div class="faq-item"
+                     th:each="faq : ${faqList}"
+                     th:data-faq-id="${faq.faqId}">
+
+
+                    <!-- =========================
+                         일반 보기 상태
+                    ========================== -->
+                    <div class="faq-view-mode">
+
+                        <!-- 질문 행 -->
+                        <div class="faq-question-row js-faq-toggle">
+
+                            <!-- FAQ 번호 -->
+                            <div class="faq-number"
+                                 th:text="${faq.faqId}">
+                                1
+                            </div>
+
+
+                            <!-- 질문 -->
+                            <div class="faq-question">
+
+                                <span class="question-mark">
+                                    Q
+                                </span>
+
+                                <strong class="faq-question-text"
+                                        th:text="${faq.question}">
+                                    FAQ 질문이 표시됩니다.
+                                </strong>
+
+                            </div>
+
+
+                            <!-- 관리 버튼 -->
+                            <div class="faq-row-actions">
+
+                                <button type="button"
+                                        class="btn-edit js-faq-edit">
+
+                                    <i class="fa-solid fa-pen"></i>
+                                    수정
+
+                                </button>
+
+
+                                <button type="button"
+                                        class="btn-delete js-faq-delete"
+                                        th:data-faq-id="${faq.faqId}"
+                                        th:data-question="${faq.question}">
+
+                                    <i class="fa-solid fa-trash"></i>
+                                    삭제
+
+                                </button>
+
+
+                                <i class="fa-solid fa-chevron-down faq-arrow"></i>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- 답변 영역 -->
+                        <div class="faq-answer-area">
+
+                            <div class="answer-mark">
+                                A
+                            </div>
+
+                            <div class="faq-answer faq-answer-text"
+                                 th:text="${faq.answer}">
+                                FAQ 답변이 표시됩니다.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =========================
+                         수정 상태
+                    ========================== -->
+                    <div class="faq-edit-mode"
+                         style="display:none;">
+
+                        <div class="faq-edit-header">
+
+                            <div>
+                                <strong>FAQ 수정</strong>
+
+                                <span th:text="'FAQ 번호 ' + ${faq.faqId}">
+                                    FAQ 번호 1
+                                </span>
+                            </div>
+
+                        </div>
+
+
+                        <!-- 수정 질문 -->
+                        <div class="faq-form-row">
+
+                            <label>
+                                질문
+                            </label>
+
+                            <input type="text"
+                                   class="edit-question"
+                                   maxlength="200"
+                                   th:value="${faq.question}">
+
+                        </div>
+
+
+                        <!-- 수정 답변 -->
+                        <div class="faq-form-row">
+
+                            <label>
+                                답변
+                            </label>
+
+                            <textarea class="edit-answer"
+                                      rows="6"
+                                      th:text="${faq.answer}"></textarea>
+
+                        </div>
+
+
+                        <!-- 수정 버튼 -->
+                        <div class="faq-form-actions">
+
+                            <button type="button"
+                                    class="btn-form-cancel js-faq-edit-cancel">
+
+                                취소
+
+                            </button>
+
+                            <button type="button"
+                                    class="btn-form-confirm js-faq-edit-confirm">
+
+                                확인
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+                <!-- FAQ 반복 끝 -->
+
+
+                <!-- =========================
+                     FAQ가 없는 경우
+                ========================== -->
                 <div class="faq-empty"
                      th:if="${faqList == null or #lists.isEmpty(faqList)}">
 
@@ -214,10 +393,12 @@
                         <i class="fa-regular fa-circle-question"></i>
                     </div>
 
-                    <strong>등록된 FAQ가 없습니다.</strong>
+                    <strong>
+                        등록된 FAQ가 없습니다.
+                    </strong>
 
                     <span>
-                        FAQ 등록 버튼을 눌러 새로운 질문과 답변을 등록해 주세요.
+                        FAQ 추가 버튼을 눌러 새로운 질문과 답변을 등록해 주세요.
                     </span>
 
                 </div>
@@ -231,9 +412,13 @@
 </div>
 
 
+<!-- jQuery -->
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
+<!-- 관리자 사이드바 -->
 <script th:src="@{/assets/js/adminSidebar.js}"></script>
+
+<!-- FAQ 관리자 -->
 <script th:src="@{/assets/js/adminFaq.js}"></script>
 
 </body>

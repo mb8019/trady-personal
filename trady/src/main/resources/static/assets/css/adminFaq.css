@@ -536,3 +536,111 @@ body {
         padding: 20px;
     }
 }
+/* =========================================================
+   FAQ 등록·수정 폼
+========================================================= */
+
+.faq-add-form,
+.faq-edit-mode {
+    padding: 24px;
+    background: #fffafb;
+    border: 1px solid #ead6dc;
+    border-radius: 11px;
+}
+
+.faq-add-form {
+    margin-bottom: 12px;
+}
+
+.faq-add-header {
+    margin-bottom: 18px;
+ 
+    font-size: 16px;
+}
+
+.faq-form-row{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-bottom:18px;
+}
+
+.faq-add-header{
+    margin-bottom:20px;
+}
+
+.faq-form-row label {
+    color: #2e333b;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.faq-form-row input,
+.faq-form-row textarea {
+    width: 100%;
+    border: 1px solid #d9dde3;
+    border-radius: 8px;
+    background: #fff;
+    color: #2f353d;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.faq-form-row input {
+    height: 44px;
+    padding: 0 14px;
+}
+
+.faq-form-row textarea {
+    min-height: 140px;
+    padding: 14px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.faq-form-row input:focus,
+.faq-form-row textarea:focus {
+    outline: none;
+    border-color: #9d2340;
+    box-shadow: 0 0 0 3px rgba(157, 35, 64, 0.08);
+}
+
+.faq-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+}
+
+.btn-form-cancel,
+.btn-form-confirm {
+    min-width: 88px;
+    height: 39px;
+    padding: 0 16px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-form-cancel {
+    border: 1px solid #d5d9df;
+    background: #fff;
+    color: #68707a;
+}
+
+.btn-form-confirm {
+    border: 1px solid #9d2340;
+    background: #9d2340;
+    color: #fff;
+}
+
+.btn-form-confirm:hover {
+    background: #811c34;
+}
+
+.btn-form-confirm:disabled {
+    background: #b9a2a9;
+    border-color: #b9a2a9;
+    cursor: not-allowed;
+}

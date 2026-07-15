@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.spring.bannedword.dao.BannedWordMapper">
+
+    <select id="selectBannedWordCount" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM BANNED_WORDS
+    </select>
+
+    <select id="selectBannedWordList" parameterType="map" resultType="kr.spring.bannedword.vo.BannedWordVO">
+        SELECT * FROM (
+            SELECT a.*, ROWNUM AS rnum FROM (
+                SELECT 
+                    WORD_NUM AS wordNum,
+                    BANNED_TEXT AS bannedText
+                FROM BANNED_WORDS
+                ORDER BY WORD_NUM DESC
+            ) a
+        )
+        <![CDATA[
+        WHERE rnum >= #{start} AND rnum <= #{end}
+        ]]>
+    </select>
+
+    <insert id="insertBannedWord" parameterType="kr.spring.bannedword.vo.BannedWordVO">
+        INSERT INTO BANNED_WORDS (WORD_NUM, BANNED_TEXT)
+        VALUES (BANNED_WORDS_SEQ.NEXTVAL, #{bannedText}) </insert>
+
+    <delete id="deleteBannedWord" parameterType="int">
+        DELETE FROM BANNED_WORDS WHERE WORD_NUM = #{wordNum}
+    </delete>
+
+    <select id="selectAllBannedTexts" resultType="string">
+        SELECT BANNED_TEXT FROM BANNED_WORDS
+    </select>
+
+</mapper>

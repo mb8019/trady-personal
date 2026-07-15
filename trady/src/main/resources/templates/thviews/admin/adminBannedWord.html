@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>금칙어 관리 | Trady Admin</title>
+
+<meta name="_csrf" th:content="${_csrf?.token}" />
+<meta name="_csrf_header" th:content="${_csrf?.headerName}" />
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="/assets/css/adminSidebar.css">
+<link rel="stylesheet" href="/assets/css/adminBannedWord.css">
+<script defer src="/assets/js/adminBannedWord.js"></script>
+</head>
+<body>
+
+	<div class="wrapper">
+		<div th:replace="~{fragments/adminSidebar :: adminSidebar('forbidden')}"></div>
+
+		<div class="content">
+			<div class="page-header">
+				<h1>신고/제재 관리</h1>
+				<div class="tabs">
+					<a href="/admin/report/unprocessed" class="tab-item">미처리 신고</a> 
+					<a href="/admin/sanction/list" class="tab-item">제재 회원</a> 
+					<a href="/admin/objection/list" class="tab-item">이의 제기</a> 
+					<a href="/admin/forbidden/list" class="tab-item active">금칙어 관리</a>
+				</div>
+			</div>
+
+			<div class="forbidden-layout">
+
+				<div class="forbidden-list-area table-container">
+					<div class="member-top-panel" style="justify-content: space-between; display: flex; align-items: center; margin-bottom: 15px;">
+						<div class="list-count-info" style="margin: 0;">
+							총 <strong th:text="${count}">0</strong>건
+						</div>
+
+						<select class="list-count-select" onchange="changeListSize(this.value)">
+							<option value="10" th:selected="${size == 10}">10개씩 보기</option>
+							<option value="20" th:selected="${size == 20}">20개씩 보기</option>
+							<option value="50" th:selected="${size == 50}">50개씩 보기</option>
+						</select>
+					</div>
+
+					<table class="forbidden-table">
+						<thead>
+							<tr>
+								<th style="width: 80px;">번호</th>
+								<th>금칙어 내용</th>
+								<th style="width: 120px;">관리</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:if="${#lists.isEmpty(list)}">
+								<td colspan="3" class="empty-state" style="padding: 30px; color: #999; text-align: center;">등록된 금칙어가 없습니다.</td>
+							</tr>
+
+							<tr th:each="item : ${list}">
+								<td th:text="${item.wordNum}">1</td>
+								<td style="text-align: left; font-weight: 500;" th:text="${item.bannedText}">금칙어</td>
+								<td>
+									<button type="button" class="btn-delete" th:onclick="deleteBannedWord([[${item.wordNum}]])">삭제</button>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+
+					<div class="pagination-wrapper" style="justify-content: space-between; display: flex; padding: 20px 0; align-items: center;">
+						<div style="width: 100px;"></div>
+						<div class="pagination" th:utext="${page}"></div>
+						<div style="width: 100px;"></div>
+					</div>
+				</div>
+
+				<div class="forbidden-detail-area">
+					<div class="detail-header">
+						<h3>금칙어 추가</h3>
+					</div>
+
+					<div class="detail-content">
+						<div class="info-group">
+							<label for="newBannedText">새로 추가할 단어</label>
+							<input type="text" id="newBannedText" placeholder="예: 바보, 광고 등" maxlength="50">
+							<p class="input-helper">※ 공백 없이 문자만 등록하는 것을 권장함.</p>
+						</div>
+
+						<button type="button" class="btn-save" onclick="addBannedWord()">금칙어 등록 완료</button>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+</body>
+</html>

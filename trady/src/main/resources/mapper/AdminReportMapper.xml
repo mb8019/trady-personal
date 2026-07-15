@@ -69,8 +69,8 @@
     <update id="updateReportStatus" parameterType="kr.spring.adminreport.vo.AdminReportVO">
         UPDATE REPORTS
         SET 
-            STATUS = #{status},
-            PROCESS_MEMO = #{processMemo}
+            STATUS = #{status, jdbcType=VARCHAR},
+            PROCESS_MEMO = #{processMemo, jdbcType=VARCHAR}
         WHERE 
             REPORT_NUM = #{reportNum}
     </update>

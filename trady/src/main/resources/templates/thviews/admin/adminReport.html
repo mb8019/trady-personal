@@ -4,10 +4,13 @@
 <meta charset="UTF-8">
 <title>미처리 신고 관리 | Trady Admin</title>
 
+<meta name="_csrf" th:content="${_csrf?.token}" />
+<meta name="_csrf_header" th:content="${_csrf?.headerName}" />
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 <link rel="stylesheet" href="/assets/css/adminSidebar.css">
 <link rel="stylesheet" href="/assets/css/adminReport.css">
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
 <script defer src="/assets/js/adminReport.js"></script>
 </head>
 <body>
@@ -19,7 +22,6 @@
 			<div class="page-header">
 				<h1>신고/제재 관리</h1>
 				<div class="tabs">
-					<!-- ★ 수정: <span> 대신 페이지 이동이 가능한 <a> 태그로 원복 -->
 					<a href="/admin/report/unprocessed" class="tab-item active">미처리 신고</a> 
 					<a href="/admin/sanction/list" class="tab-item">제재 회원</a> 
 					<a href="/admin/objection/list" class="tab-item">이의 제기</a> 
@@ -29,8 +31,8 @@
 
 			<div class="report-layout">
 
-				<!-- 좌측: 리스트 영역 시작 -->
 				<div class="report-list-area">
+					
 					<form action="/admin/report/unprocessed" method="get" class="filter-box">
 						<select name="targetType">
 							<option value="" th:selected="${searchParam == null or searchParam.targetType == null or searchParam.targetType == ''}">신고 유형 전체</option>
@@ -47,7 +49,7 @@
 					</form>
 					
 					<div class="list-count-info">
-						총 <strong th:text="${#lists.size(list)}">0</strong>건
+						총 <strong th:text="${count}">0</strong>건
 					</div>
 
 					<table class="member-table">
@@ -100,9 +102,8 @@
 						</tbody>
 					</table>
 
-					<!-- ★ 수정: CSS와 완벽 호환되는 래퍼(wrapper) 및 콤보박스 적용 페이징 블럭 -->
 					<div class="pagination-wrapper">
-						<div style="width: 100px;"></div> <!-- 좌측 빈 공간 (레이아웃 밸런스) -->
+						<div style="width: 100px;"></div>
 						
 						<div class="pagination" th:utext="${page.page}"></div>
 						
@@ -114,15 +115,12 @@
 					</div>
 					
 				</div> 
-				<!-- // 좌측: 리스트 영역 끝 (★ 여기에 닫는 태그 </div>가 있어야 좌/우가 분리됨!) -->
-
-
-				<!-- 우측: 상세 이력 패널 시작 -->
 				<div class="report-detail-area" id="reportDetailArea">
 					<div class="detail-header">
 						<h3>신고 상세 / 처리</h3>
 						<div class="detail-nav-btn">
-							<span>&lt; 이전 &nbsp;|&nbsp; 다음 &gt;</span> <i class="fa-solid fa-xmark close-icon" onclick="closeReportDetail()"></i>
+							<span>&lt; 이전 &nbsp;|&nbsp; 다음 &gt;</span> 
+							<i class="fa-solid fa-xmark close-icon" onclick="closeReportDetail()"></i>
 						</div>
 					</div>
 
@@ -130,9 +128,7 @@
 					<div>
 						<div class="detail-info-row">
 							<div class="label">유형</div>
-							<div id="dt-type">
-								<span class="badge badge-type-ITEM">상품</span>
-							</div>
+							<div id="dt-type"><span class="badge badge-type-ITEM">상품</span></div>
 						</div>
 						<div class="detail-info-row">
 							<div class="label">대상번호</div>
@@ -171,26 +167,22 @@
 
 					<h4 class="detail-section-title">상태 변경</h4>
 					<form id="statusChangeForm">
+						
+						<input type="hidden" id="form-report-num" name="reportNum">
+
 						<div class="status-radio-grid">
-							<label><input type="radio" name="newStatus" value="review" checked> 검토중</label> 
-							<label><input type="radio" name="newStatus" value="warn"> 경고</label> 
-							<label><input type="radio" name="newStatus" value="hide"> 숨김</label> 
-							<label><input type="radio" name="newStatus" value="delete"> 삭제</label> 
-							<label><input type="radio" name="newStatus" value="suspend"> 정지</label> 
-							<label><input type="radio" name="newStatus" value="reject"> 기각</label>
+    						<label><input type="radio" name="status" value="1" checked> 검토중</label> 
+    						<label><input type="radio" name="status" value="2"> 경고</label> 
+    						<label><input type="radio" name="status" value="3"> 숨김</label> 
+						    <label><input type="radio" name="status" value="4"> 삭제</label> 
+    						<label><input type="radio" name="status" value="5"> 정지</label> 
+    						<label><input type="radio" name="status" value="6"> 기각</label>
 						</div>
 
-						<textarea class="status-textarea" placeholder="처리 내역을 입력하세요."></textarea>
+						<textarea class="status-textarea" name="processMemo" placeholder="처리 내역을 입력하세요."></textarea>
 
-						<button type="button" class="btn-save-status">상태 변경 저장</button>
+						<button type="button" class="btn-save-status" onclick="submitStatusChange()">상태 변경 저장</button>
 					</form>
 				</div>
-				<!-- // 우측: 상세 이력 패널 끝 -->
-				
-			</div> <!-- // report-layout 끝 -->
-		</div> <!-- // content 끝 -->
-	</div> <!-- // wrapper 끝 -->
-	
-	<script th:src="@{/assets/js/adminSidebar.js}"></script>
-</body>
+				</div> </div> </div> </body>
 </html>

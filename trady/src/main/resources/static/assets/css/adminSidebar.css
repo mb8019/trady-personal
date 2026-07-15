@@ -123,8 +123,8 @@ body {
 	color: #fff;
 }
 
-/* 여기서 범인 검거! (마진 20px 만큼 너비에서 빼줌) */
-.sidebar-nav a.active {
+/* 대메뉴만 붉은 배경 */
+.sidebar-nav .menu-list > li > a.active {
 	background-color: #7c2d3c;
 	color: #fff;
 	border-radius: 4px;

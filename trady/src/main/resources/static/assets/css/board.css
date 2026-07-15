@@ -1797,3 +1797,257 @@
 		height: 220px;
 	}
 }
+
+/* ==================================================
+   댓글 / 대댓글 최종 적용본
+================================================== */
+.cmt-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+}
+
+.cmt {
+	display: flex;
+	gap: 12px;
+	padding: 18px 0;
+	border-bottom: 1px solid #f0e4e6;
+}
+
+.cmt:last-child {
+	border-bottom: 0;
+}
+
+.cmt .cavatar, .cavatar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 34px;
+	height: 34px;
+	background: #f4e9ec;
+	border-radius: 50%;
+	color: #6b2b3a;
+	font-size: 15px;
+}
+
+.cmt-content {
+	flex: 1;
+	min-width: 0;
+}
+
+.cmt-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 8px;
+}
+
+.cmt .cname, .cname {
+	font-size: 14px;
+	font-weight: 700;
+	color: #3b252a;
+}
+
+.cmt .ctime, .ctime {
+	margin-left: 6px;
+	font-size: 12px;
+	color: #b49a9f;
+}
+
+.cmt .ctext, .ctext {
+	margin-top: 6px;
+	font-size: 14px;
+	line-height: 1.7;
+	color: #3f3336;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.cmt-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+.cmt-actions button, .cmt-edit-buttons button, .cmt-reply-buttons button
+	{
+	border: 0;
+	background: transparent;
+	color: #8a5a65;
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+	padding: 4px 6px;
+	border-radius: 6px;
+}
+
+.cmt-actions button:hover, .cmt-edit-buttons button:hover,
+	.cmt-reply-buttons button:hover {
+	background: #f7edf0;
+	color: #6b2b3a;
+}
+
+/* 대댓글 카드 */
+.cmt-child {
+	position: relative;
+	display: flex;
+	gap: 12px;
+	margin-left: 46px;
+	margin-top: 10px;
+	padding: 16px 18px !important;
+	background: #fff8fa !important;
+	border: 1px solid #f1dfe4 !important;
+	border-radius: 14px !important;
+	border-bottom: 1px solid #f1dfe4 !important;
+}
+
+.cmt-child::before {
+	content: "" !important;
+	position: absolute;
+	left: -24px;
+	top: 24px;
+	width: 18px;
+	height: 18px;
+	border-left: 2px solid #e4cdd3;
+	border-bottom: 2px solid #e4cdd3;
+	border-radius: 0 0 0 8px;
+}
+
+.cmt-child .cavatar {
+	width: 28px !important;
+	height: 28px !important;
+	background: #f0dde3 !important;
+	font-size: 13px !important;
+}
+
+.cmt-reply-label {
+	display: inline-flex;
+	align-items: center;
+	margin-right: 6px;
+	padding: 2px 7px;
+	border-radius: 999px;
+	background: #ead6dc;
+	color: #7b3344;
+	font-size: 11px;
+	font-weight: 700;
+}
+
+/* 수정폼 / 답글폼 */
+.cmt-edit-form, .cmt-reply-form {
+	margin-top: 12px;
+}
+
+.cmt-edit-form[hidden], .cmt-reply-form[hidden] {
+	display: none !important;
+}
+
+.cmt-reply-form {
+	display: block;
+	padding: 12px;
+	background: #fffafb;
+	border: 1px solid #f1dfe4;
+	border-radius: 12px;
+}
+
+.cmt-edit-input, .cmt-reply-input {
+	width: 100%;
+	height: 38px;
+	padding: 0 13px;
+	background: #ffffff;
+	border: 1px solid #ead6dc;
+	border-radius: 10px;
+	box-sizing: border-box;
+	font-family: inherit;
+	font-size: 14px;
+	color: #3f3336;
+	outline: none;
+}
+
+.cmt-edit-input:focus, .cmt-reply-input:focus {
+	border-color: #a7475b;
+	box-shadow: 0 0 0 3px rgba(167, 71, 91, 0.1);
+}
+
+.cmt-edit-buttons, .cmt-reply-buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 6px;
+	margin-top: 8px;
+}
+
+.cmt-save-button, .cmt-reply-submit-button {
+	padding: 7px 13px !important;
+	background: #8b263a !important;
+	border: 1px solid #8b263a !important;
+	border-radius: 8px !important;
+	color: #ffffff !important;
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.cmt-save-button:hover, .cmt-reply-submit-button:hover {
+	background: #741f30 !important;
+	border-color: #741f30 !important;
+}
+
+.cmt-cancel-button, .cmt-reply-cancel-button {
+	padding: 7px 13px !important;
+	background: #f5edf0 !important;
+	border: 1px solid #ead6dc !important;
+	border-radius: 8px !important;
+	color: #76545c !important;
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.cmt-cancel-button:hover, .cmt-reply-cancel-button:hover {
+	background: #ead6dc !important;
+}
+
+.cmt-reply-button {
+	padding: 0;
+	background: none;
+	border: none;
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	color: #988a8e;
+	cursor: pointer;
+}
+
+.cmt-reply-button:hover {
+	color: var(--maroon);
+}
+
+@media ( max-width : 768px) {
+	.cmt {
+		gap: 10px;
+	}
+	.cmt-head {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.cmt-actions {
+		gap: 4px;
+	}
+	.cmt-child {
+		margin-left: 24px;
+		padding: 14px !important;
+	}
+	.cmt-child::before {
+		left: -16px;
+		width: 12px;
+	}
+	.cmt-reply-buttons {
+		flex-direction: row;
+	}
+}

@@ -36,20 +36,19 @@
 
 				<nav class="board-side-nav">
 
-					<a class="board-side-link" th:href="@{/board-main-list.html}">
-						인기글 </a> <a class="board-side-link"
+						<a class="board-side-link" th:href="@{/board-main-list.html}">인기글 </a> 
+						<a class="board-side-link"
 						th:classappend="${board.category == 'FREE'} ? ' active' : ''"
-						th:href="@{/board-free-list.html}"> 자유게시판 </a> <a
-						class="board-side-link"
-						th:classappend="${board.category == 'INFO'} ? ' active' : ''"
-						th:href="@{/board-category-list.html(category='INFO')}"> 정보공유
-					</a> <a class="board-side-link"
+						th:href="@{/board-free-list.html}"> 자유게시판 </a> 
+						<a class="board-side-link" th:classappend="${board.category == 'INFO'} ? ' active' : ''"
+						th:href="@{/board-category-list.html(category='INFO')}">정보공유</a> 
+					<a class="board-side-link"
 						th:classappend="${board.category == 'REVIEW'} ? ' active' : ''"
 						th:href="@{/board-category-list.html(category='REVIEW')}">
-						거래후기 </a> <a class="board-side-link"
+						거래후기 </a> 
+					<a class="board-side-link"
 						th:classappend="${board.category == 'QUESTION'} ? ' active' : ''"
-						th:href="@{/board-category-list.html(category='QUESTION')}">
-						동네질문 </a>
+						th:href="@{/board-question-list.html}"> 동네질문 </a>
 
 				</nav>
 
@@ -188,13 +187,18 @@
 
 							</div>
 
-
 							<div class="cmt-list" id="replyList">
 
 								<div class="cmt" th:each="reply : ${replyList}"
-									th:attr="data-reply-num=${reply.replyNum}">
+									th:classappend="${reply.parentReplyNum != null} ? ' cmt-child' : ''"
+									th:attr="data-reply-num=${reply.replyNum},
+				 data-parent-reply-num=${reply.parentReplyNum},
+				 data-reply-target-num=${reply.parentReplyNum != null ? reply.parentReplyNum : reply.replyNum}">
 
-									<div class="cavatar">👤</div>
+									<div class="cavatar">
+										<span th:if="${reply.parentReplyNum == null}">👤</span> <span
+											th:if="${reply.parentReplyNum != null}">↳</span>
+									</div>
 
 									<div class="cmt-content">
 
@@ -202,22 +206,31 @@
 
 											<div>
 
-												<span class="cname" th:text="${reply.writerName}">
-													작성자 </span> <span class="ctime"
+												<span class="cmt-reply-label"
+													th:if="${reply.parentReplyNum != null}"> 답글 </span> <span
+													class="cname" th:text="${reply.writerName}"> 작성자 </span> <span
+													class="ctime"
 													th:text="${reply.createdAt != null
-														? #dates.format(reply.createdAt, 'yyyy.MM.dd HH:mm')
-														: ''}">
+							? #dates.format(reply.createdAt, 'yyyy.MM.dd HH:mm')
+							: ''}">
 													2026.07.08 </span>
 
 											</div>
 
-											<div class="cmt-actions"
-												th:if="${loginMember != null and loginMember.userNum == reply.userNum}">
+											<div class="cmt-actions">
 
-												<button type="button" class="cmt-edit-button">수정</button>
+												<button type="button" class="cmt-reply-button"
+													th:if="${loginMember != null and reply.parentReplyNum == null}">답글</button>
 
-												<button type="button" class="cmt-delete-button">삭제
-												</button>
+												<th:block
+													th:if="${loginMember != null and loginMember.userNum == reply.userNum}">
+
+													<button type="button" class="cmt-edit-button">수정</button>
+
+													<button type="button" class="cmt-delete-button">
+														삭제</button>
+
+												</th:block>
 
 											</div>
 
@@ -244,6 +257,24 @@
 
 										</div>
 
+
+										<div class="cmt-reply-form" hidden>
+
+											<input type="text" class="cmt-reply-input"
+												placeholder="답글을 입력해주세요." maxlength="500">
+
+											<div class="cmt-reply-buttons">
+
+												<button type="button" class="cmt-reply-submit-button">
+													답글 등록</button>
+
+												<button type="button" class="cmt-reply-cancel-button">
+													취소</button>
+
+											</div>
+
+										</div>
+
 									</div>
 
 								</div>
@@ -254,6 +285,7 @@
 									등록된 댓글이 없습니다.</div>
 
 							</div>
+
 
 						</section>
 

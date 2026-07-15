@@ -30,6 +30,23 @@
 		<result property="categoryName" column="CATEGORY_NAME" />
 
 	</resultMap>
+	
+	<!-- ================================================== 댓글 RESULT MAP ================================================== -->
+
+	<resultMap id="replyResultMap"
+		type="kr.spring.board.vo.BoardReplyVO">
+
+		<id property="replyNum" column="REPLY_NUM" />
+
+		<result property="boardNum" column="BOARD_NUM" />
+		<result property="parentReplyNum" column="PARENT_REPLY_NUM" />
+		<result property="userNum" column="USER_NUM" />
+		<result property="content" column="CONTENT" />
+		<result property="createdAt" column="CREATED_AT" />
+		<result property="isDeleted" column="IS_DELETED" />
+		<result property="writerName" column="WRITER_NAME" />
+
+	</resultMap>
 
 
 	<!-- ================================================== 게시글 공통 SELECT ================================================== -->
@@ -281,7 +298,8 @@
 
 		)
 
-		WHERE ROWNUM &lt;= 5
+		WHERE ROWNUM &lt;=
+		5
 
 	</select>
 
@@ -529,7 +547,7 @@
 		<selectKey keyProperty="boardNum" resultType="long"
 			order="BEFORE">
 
-			SELECT SEQ_BOARDS.NEXTVAL
+			SELECT BOARDS_SEQ.NEXTVAL
 			FROM DUAL
 
 		</selectKey>
@@ -620,30 +638,34 @@
 
 	<!-- ================================================== 댓글 목록 ================================================== -->
 
-	<select id="findReplies"
-		resultType="kr.spring.board.vo.BoardReplyVO">
+	<select id="findReplies" resultMap="replyResultMap">
 
 		SELECT
 		r.REPLY_NUM,
 		r.BOARD_NUM,
+		r.PARENT_REPLY_NUM,
 		r.USER_NUM,
 		r.CONTENT,
 		r.CREATED_AT,
 		r.IS_DELETED,
 		u.NICKNAME AS WRITER_NAME
 
-		FROM BOARD_REPLIES
-		r
+		FROM BOARD_REPLIES r
 
-		LEFT JOIN USERS u
-		ON r.USER_NUM =
-		u.USER_NUM
+		LEFT JOIN
+		USERS u
+		ON r.USER_NUM = u.USER_NUM
 
-		WHERE r.BOARD_NUM =
-		#{boardNum}
-		AND r.IS_DELETED = 0
+		WHERE r.BOARD_NUM = #{boardNum}
+		AND
+		r.IS_DELETED = 0
 
 		ORDER BY
+		NVL(r.PARENT_REPLY_NUM, r.REPLY_NUM) ASC,
+		CASE
+		WHEN r.PARENT_REPLY_NUM IS NULL THEN 0
+		ELSE 1
+		END ASC,
 		r.CREATED_AT ASC
 
 	</select>
@@ -657,7 +679,7 @@
 		<selectKey keyProperty="replyNum" resultType="long"
 			order="BEFORE">
 
-			SELECT SEQ_BOARD_REPLIES.NEXTVAL
+			SELECT BOARD_REPLIES_SEQ.NEXTVAL
 			FROM DUAL
 
 		</selectKey>
@@ -666,6 +688,7 @@
 		(
 		REPLY_NUM,
 		BOARD_NUM,
+		PARENT_REPLY_NUM,
 		USER_NUM,
 		CONTENT,
 		CREATED_AT,
@@ -675,6 +698,7 @@
 		(
 		#{replyNum},
 		#{boardNum},
+		#{parentReplyNum, jdbcType=NUMERIC},
 		#{userNum},
 		#{content},
 		SYSDATE,
@@ -682,7 +706,6 @@
 		)
 
 	</insert>
-
 
 	<!-- ================================================== 댓글 수정 ================================================== -->
 

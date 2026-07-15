@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <title>공지사항 상세 | Trady Admin</title>
+
+    <!-- Spring Security CSRF -->
+    <meta name="_csrf"
+          th:content="${_csrf != null ? _csrf.token : ''}">
+
+    <meta name="_csrf_header"
+          th:content="${_csrf != null ? _csrf.headerName : ''}">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- 관리자 사이드바 -->
+    <link rel="stylesheet"
+          th:href="@{/assets/css/adminSidebar.css}">
+
+    <!-- 공지 상세 CSS -->
+    <link rel="stylesheet"
+          th:href="@{/assets/css/adminNoticeDetail.css}">
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <!-- 관리자 사이드바 -->
+    <div th:replace="~{fragments/adminSidebar :: adminSidebar('notice')}"></div>
+
+    <!-- 오른쪽 콘텐츠 -->
+    <main class="content">
+
+        <!-- 페이지 상단 -->
+        <div class="page-header">
+
+            <div>
+                <h1>공지사항 상세</h1>
+                <p>등록된 공지사항의 내용을 확인합니다.</p>
+            </div>
+
+            <div class="breadcrumb">
+                홈 &gt; 고객센터 &gt; 공지사항 관리 &gt; 상세
+            </div>
+
+        </div>
+
+
+        <!-- 상세 카드 -->
+        <section class="notice-detail-card">
+
+            <!-- 공지 상단 정보 -->
+            <div class="notice-detail-header">
+
+                <div class="notice-type-area">
+
+                    <!-- 중요 공지 -->
+                    <span class="notice-type important"
+                          th:if="${notice.important == 1}">
+
+                        <i class="fa-solid fa-star"></i>
+                        중요 공지
+                    </span>
+
+                    <!-- 일반 공지 -->
+                    <span class="notice-type normal"
+                          th:unless="${notice.important == 1}">
+
+                        일반 공지
+                    </span>
+
+                </div>
+
+
+                <!-- 제목 -->
+                <h2 th:text="${notice.title}">
+                    공지사항 제목입니다.
+                </h2>
+
+
+                <!-- 작성 정보 -->
+                <div class="notice-meta">
+
+                    <div class="meta-item">
+                        <span class="meta-label">작성자</span>
+
+                        <strong th:text="${notice.nickname}">
+                            관리자
+                        </strong>
+                    </div>
+
+                    <div class="meta-divider"></div>
+
+                    <div class="meta-item">
+                        <span class="meta-label">작성일</span>
+
+                        <strong th:text="${#dates.format(
+                            notice.regDate,
+                            'yyyy.MM.dd'
+                        )}">
+                            2026.07.15
+                        </strong>
+                    </div>
+
+                    <!-- 수정일이 있을 때만 표시 -->
+                    <th:block th:if="${notice.modifyDate != null}">
+
+                        <div class="meta-divider"></div>
+
+                        <div class="meta-item">
+                            <span class="meta-label">수정일</span>
+
+                            <strong th:text="${#dates.format(
+                                notice.modifyDate,
+                                'yyyy.MM.dd'
+                            )}">
+                                2026.07.15
+                            </strong>
+                        </div>
+
+                    </th:block>
+
+                    <div class="meta-divider"></div>
+
+                    <div class="meta-item">
+                        <span class="meta-label">조회수</span>
+
+                        <strong th:text="${notice.hit}">
+                            0
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- 공지 내용 -->
+            <div class="notice-content"
+                 th:text="${notice.content}">
+
+                공지사항의 상세 내용이 표시됩니다.
+
+            </div>
+
+
+            <!-- 하단 버튼 -->
+            <div class="detail-actions">
+
+                <a th:href="@{/admin/customer/notice}"
+                   class="btn-list">
+
+                    <i class="fa-solid fa-list"></i>
+                    목록
+                </a>
+
+
+                <div class="right-actions">
+
+                    <a th:href="@{/admin/customer/notice/update(
+                            noticeNum=${notice.noticeNum}
+                       )}"
+                       class="btn-edit">
+
+                        <i class="fa-solid fa-pen"></i>
+                        수정
+                    </a>
+
+
+                    <button type="button"
+                            class="btn-delete"
+                            id="noticeDeleteButton"
+                            th:data-notice-num="${notice.noticeNum}"
+                            th:data-title="${notice.title}">
+
+                        <i class="fa-solid fa-trash"></i>
+                        삭제
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<script th:src="@{/assets/js/adminSidebar.js}"></script>
+<script th:src="@{/assets/js/adminNoticeDetail.js}"></script>
+
+</body>
+</html>

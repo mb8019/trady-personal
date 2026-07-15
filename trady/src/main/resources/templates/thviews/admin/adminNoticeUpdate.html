@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta charset="UTF-8">
+<title>공지사항 수정 | Trady Admin</title>
+
+<meta name="_csrf"
+      th:content="${_csrf != null ? _csrf.token : ''}">
+
+<meta name="_csrf_header"
+      th:content="${_csrf != null ? _csrf.headerName : ''}">
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<link rel="stylesheet"
+      th:href="@{/assets/css/adminSidebar.css}">
+
+<link rel="stylesheet"
+      th:href="@{/assets/css/adminNoticeUpdate.css}">
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <!-- 관리자 사이드바 -->
+    <div th:replace="~{fragments/adminSidebar :: adminSidebar('notice')}"></div>
+
+    <main class="content">
+
+        <!-- 페이지 상단 -->
+        <div class="page-header">
+
+            <div>
+                <h1>공지사항 수정</h1>
+                <p>등록된 공지사항의 제목과 내용을 수정합니다.</p>
+            </div>
+
+            <div class="breadcrumb">
+                홈 &gt; 고객센터 &gt; 공지사항 관리 &gt; 수정
+            </div>
+
+        </div>
+
+
+        <!-- 수정 카드 -->
+        <div class="update-card">
+
+            <form id="noticeUpdateForm">
+
+                <!-- 수정할 공지사항 번호 -->
+                <input type="hidden"
+                       id="noticeNum"
+                       name="noticeNum"
+                       th:value="${notice.noticeNum}">
+
+
+                <!-- 제목 -->
+                <div class="form-group">
+
+                    <label for="title">제목</label>
+
+                    <input type="text"
+                           id="title"
+                           name="title"
+                           maxlength="200"
+                           th:value="${notice.title}"
+                           placeholder="공지사항 제목을 입력하세요">
+
+                </div>
+
+
+                <!-- 중요공지 -->
+                <div class="form-group important-group">
+
+                    <span class="group-title">공지 옵션</span>
+
+                    <label class="checkbox">
+
+                        <input type="checkbox"
+                               id="important"
+                               name="important"
+                               value="1"
+                               th:checked="${notice.important == 1}">
+
+                        <span>중요공지로 설정</span>
+
+                    </label>
+
+                </div>
+
+
+                <!-- 내용 -->
+                <div class="form-group">
+
+                    <label for="content">내용</label>
+
+                    <textarea id="content"
+                              name="content"
+                              rows="15"
+                              placeholder="공지사항 내용을 입력하세요."
+                              th:text="${notice.content}"></textarea>
+
+                </div>
+
+
+                <!-- 버튼 -->
+                <div class="button-area">
+
+                    <a th:href="@{/admin/customer/notice/detail(
+                            noticeNum=${notice.noticeNum}
+                       )}"
+                       class="btn-cancel">
+
+                        취소
+                    </a>
+
+
+                    <button type="submit"
+                            class="btn-save">
+
+                        수정하기
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<script th:src="@{/assets/js/adminSidebar.js}"></script>
+<script th:src="@{/assets/js/adminNoticeUpdate.js}"></script>
+
+</body>
+</html>

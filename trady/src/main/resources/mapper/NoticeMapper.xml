@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.spring.notice.dao.NoticeMapper">
+
+    <!-- ==============================
+         AdminNoticeVO 매핑
+    =============================== -->
+    <resultMap id="adminNoticeMap"
+               type="kr.spring.notice.vo.AdminNoticeVO">
+
+        <id property="noticeNum"
+            column="NOTICE_NUM"/>
+
+        <result property="memNum"
+                column="MEM_NUM"/>
+
+        <result property="title"
+                column="TITLE"/>
+
+        <result property="content"
+                column="CONTENT"/>
+
+        <result property="important"
+                column="IMPORTANT"/>
+
+        <result property="hit"
+                column="HIT"/>
+
+        <result property="regDate"
+                column="REG_DATE"/>
+
+        <result property="modifyDate"
+                column="MODIFY_DATE"/>
+
+        <!-- USERS 조인 화면 표시용 -->
+        <result property="nickname"
+                column="NICKNAME"/>
+
+    </resultMap>
+
+
+    <!-- ==============================
+         검색 조건
+         keyfield
+         1 : 제목
+         2 : 내용
+         그 외 : 제목 + 내용
+    =============================== -->
+    <sql id="noticeSearch">
+
+        <if test="keyword != null and keyword != ''">
+
+            <choose>
+
+                <when test="keyfield == '1'">
+                    AND n.TITLE LIKE '%' || #{keyword} || '%'
+                </when>
+
+                <when test="keyfield == '2'">
+                    AND DBMS_LOB.INSTR(
+                        n.CONTENT,
+                        #{keyword}
+                    ) &gt; 0
+                </when>
+
+                <otherwise>
+                    AND (
+                        n.TITLE LIKE '%' || #{keyword} || '%'
+                        OR DBMS_LOB.INSTR(
+                            n.CONTENT,
+                            #{keyword}
+                        ) &gt; 0
+                    )
+                </otherwise>
+
+            </choose>
+
+        </if>
+
+    </sql>
+
+
+    <!-- ==============================
+         공지사항 목록
+    =============================== -->
+    <select id="selectNoticeList"
+            parameterType="kr.spring.notice.vo.AdminNoticeVO"
+            resultMap="adminNoticeMap">
+
+        SELECT n.NOTICE_NUM,
+               n.MEM_NUM,
+               n.TITLE,
+               n.CONTENT,
+               n.IMPORTANT,
+               n.HIT,
+               n.REG_DATE,
+               n.MODIFY_DATE,
+               u.NICKNAME
+        FROM NOTICE n
+        JOIN USERS u
+          ON n.MEM_NUM = u.USER_NUM
+        WHERE 1 = 1
+
+        <include refid="noticeSearch"/>
+
+        ORDER BY n.IMPORTANT DESC,
+                 n.NOTICE_NUM DESC
+
+    </select>
+
+
+    <!-- ==============================
+         공지사항 개수
+    =============================== -->
+    <select id="selectNoticeCount"
+            parameterType="kr.spring.notice.vo.AdminNoticeVO"
+            resultType="int">
+
+        SELECT COUNT(*)
+        FROM NOTICE n
+        WHERE 1 = 1
+
+        <include refid="noticeSearch"/>
+
+    </select>
+
+
+    <!-- ==============================
+         공지사항 상세
+    =============================== -->
+    <select id="selectNotice"
+            parameterType="long"
+            resultMap="adminNoticeMap">
+
+        SELECT n.NOTICE_NUM,
+               n.MEM_NUM,
+               n.TITLE,
+               n.CONTENT,
+               n.IMPORTANT,
+               n.HIT,
+               n.REG_DATE,
+               n.MODIFY_DATE,
+               u.NICKNAME
+        FROM NOTICE n
+        JOIN USERS u
+          ON n.MEM_NUM = u.USER_NUM
+        WHERE n.NOTICE_NUM = #{noticeNum}
+
+    </select>
+
+
+    <!-- ==============================
+         공지사항 등록
+    =============================== -->
+    <insert id="insertNotice"
+            parameterType="kr.spring.notice.vo.AdminNoticeVO">
+
+        INSERT INTO NOTICE (
+            NOTICE_NUM,
+            MEM_NUM,
+            TITLE,
+            CONTENT,
+            IMPORTANT,
+            HIT,
+            REG_DATE
+        )
+        VALUES (
+            NOTICE_SEQ.NEXTVAL,
+            #{memNum},
+            #{title},
+            #{content},
+            NVL(#{important}, 0),
+            0,
+            SYSDATE
+        )
+
+    </insert>
+
+
+    <!-- ==============================
+         공지사항 수정
+    =============================== -->
+    <update id="updateNotice"
+            parameterType="kr.spring.notice.vo.AdminNoticeVO">
+
+        UPDATE NOTICE
+        SET TITLE = #{title},
+            CONTENT = #{content},
+            IMPORTANT = NVL(#{important}, 0),
+            MODIFY_DATE = SYSDATE
+        WHERE NOTICE_NUM = #{noticeNum}
+
+    </update>
+
+
+    <!-- ==============================
+         공지사항 삭제
+    =============================== -->
+    <delete id="deleteNotice"
+            parameterType="long">
+
+        DELETE FROM NOTICE
+        WHERE NOTICE_NUM = #{noticeNum}
+
+    </delete>
+
+
+    <!-- ==============================
+         조회수 증가
+    =============================== -->
+    <update id="updateHit"
+            parameterType="long">
+
+        UPDATE NOTICE
+        SET HIT = HIT + 1
+        WHERE NOTICE_NUM = #{noticeNum}
+
+    </update>
+
+
+    <!-- ==============================
+         중요공지 개수
+    =============================== -->
+    <select id="selectImportantCount"
+            resultType="int">
+
+        SELECT COUNT(*)
+        FROM NOTICE
+        WHERE IMPORTANT = 1
+
+    </select>
+
+</mapper>

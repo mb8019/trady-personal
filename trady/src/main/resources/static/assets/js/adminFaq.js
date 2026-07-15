@@ -1,166 +1,181 @@
 $(function () {
 
     /*
-    ===============================
-    FAQ 펼치기 / 접기
-    ===============================
-    */
+     * CSRF 헤더 설정
+     */
+    function setCsrfHeader(xhr) {
 
-    $(document).on('click', '.js-faq-toggle', function () {
+        const csrfHeader =
+            $('meta[name="_csrf_header"]').attr('content');
 
-        const item = $(this).closest('.faq-admin-item');
+        const csrfToken =
+            $('meta[name="_csrf"]').attr('content');
 
-        // 다른 FAQ 닫기
-        $('.faq-admin-item').not(item).removeClass('open');
-
-        // 현재 FAQ 토글
-        item.toggleClass('open');
-
-    });
-
-
-
+        if (csrfHeader && csrfToken) {
+            xhr.setRequestHeader(csrfHeader, csrfToken);
+        }
+    }
 
 
     /*
-    ===============================
-    FAQ 삭제
-    ===============================
-    */
+     * 질문 클릭 시 답변 펼치기 / 접기
+     */
+    $(document).on(
+        'click',
+        '.js-faq-toggle',
+        function (event) {
 
-    $(document).on('click', '.js-faq-delete', function (event) {
-
-        event.stopPropagation();
-
-        const faqNum = $(this).data('faq-num');
-        const question = $(this).data('question');
-
-        if (!confirm('"' + question + '" FAQ를 삭제하시겠습니까?')) {
-            return;
-        }
-
-        $.ajax({
-
-            url: '/admin/customer/faq/delete',
-
-            type: 'post',
-
-            data: {
-
-                faqNum: faqNum
-
-            },
-
-            dataType: 'json',
-
-            beforeSend: function (xhr) {
-
-                xhr.setRequestHeader(
-                    $('meta[name="_csrf_header"]').attr('content'),
-                    $('meta[name="_csrf"]').attr('content')
-                );
-
-            },
-
-            success: function (param) {
-
-                if (param.result == 'success') {
-
-                    alert('FAQ가 삭제되었습니다.');
-                    location.reload();
-
-                } else {
-
-                    alert('삭제 실패');
-
-                }
-
-            },
-
-            error: function () {
-
-                alert('네트워크 오류');
-
+            /*
+             * 수정·삭제 버튼 클릭 시
+             * 아코디언 동작을 막음
+             */
+            if ($(event.target).closest('a, button').length > 0) {
+                return;
             }
 
-        });
+            const item =
+                $(this).closest('.faq-item');
 
-    });
+            /*
+             * 다른 FAQ는 닫고
+             * 현재 FAQ만 토글
+             */
+            $('.faq-item')
+                .not(item)
+                .removeClass('open');
 
-
-
-
-
-
-    /*
-    ===============================
-    수정 버튼
-    ===============================
-    */
-
-	$(document).on('click', '.js-faq-edit', function(event){
-
-	    event.stopPropagation();
-
-	    const faqNum = $(this).data('faq-num');
-
-	    location.href =
-	        '/admin/customer/faq/update?faqNum=' + faqNum;
-	});
-
-
-
-
-
-    /*
-    ===============================
-    FAQ 등록
-    ===============================
-    */
-
-    $('#btnFaqWrite').click(function () {
-
-        location.href =
-            '/admin/customer/faq/write';
-
-    });
-
-
-
-
-
-
-    /*
-    ===============================
-    검색창 Enter
-    ===============================
-    */
-
-    $('.search-form input').keydown(function (event) {
-
-        if (event.key == 'Enter') {
-
-            $(this).closest('form').submit();
-
+            item.toggleClass('open');
         }
-
-    });
-
-
-
-
+    );
 
 
     /*
-    ===============================
-    카테고리 변경시 자동 검색
-    ===============================
-    */
+     * FAQ 삭제
+     */
+    $(document).on(
+        'click',
+        '.js-faq-delete',
+        function (event) {
 
-    $('select[name=category]').change(function () {
+            event.stopPropagation();
 
-        $(this).closest('form').submit();
+            const button =
+                $(this);
 
-    });
+            const faqId =
+                button.data('faq-id');
+
+            const question =
+                button.data('question');
+
+            if (!faqId) {
+                alert('FAQ 번호를 확인할 수 없습니다.');
+                return;
+            }
+
+            if (!confirm(
+                '"' + question + '" FAQ를 삭제하시겠습니까?'
+            )) {
+                return;
+            }
+
+            if (button.prop('disabled')) {
+                return;
+            }
+
+            button
+                .prop('disabled', true)
+                .html(
+                    '<i class="fa-solid fa-spinner fa-spin"></i>' +
+                    ' 삭제 중'
+                );
+
+            $.ajax({
+                url: '/admin/customer/faq/delete',
+                type: 'post',
+
+                data: {
+                    faqId: faqId
+                },
+
+                dataType: 'json',
+
+                beforeSend: function (xhr) {
+                    setCsrfHeader(xhr);
+                },
+
+                success: function (param) {
+
+                    if (param.result === 'success') {
+
+                        alert('FAQ가 삭제되었습니다.');
+
+                        /*
+                         * 삭제된 FAQ만 화면에서 제거
+                         */
+                        button
+                            .closest('.faq-item')
+                            .slideUp(200, function () {
+                                $(this).remove();
+
+                                /*
+                                 * 모든 항목이 삭제되면 새로고침해서
+                                 * 빈 목록 화면을 표시
+                                 */
+                                if ($('.faq-item').length === 0) {
+                                    location.reload();
+                                }
+                            });
+
+                    } else if (param.result === 'notFound') {
+
+                        alert(
+                            '이미 삭제되었거나 존재하지 않는 FAQ입니다.'
+                        );
+
+                        location.reload();
+
+                    } else {
+
+                        alert('FAQ 삭제 중 오류가 발생했습니다.');
+                    }
+                },
+
+                error: function (xhr) {
+
+                    console.log(xhr.responseText);
+
+                    alert('FAQ 삭제 요청에 실패했습니다.');
+                },
+
+                complete: function () {
+
+                    button
+                        .prop('disabled', false)
+                        .html(
+                            '<i class="fa-solid fa-trash"></i>' +
+                            ' 삭제'
+                        );
+                }
+            });
+        }
+    );
+
+
+    /*
+     * 검색창에서 Enter
+     */
+    $('.faq-search-form input[name="keyword"]')
+        .keydown(function (event) {
+
+            if (event.key === 'Enter') {
+
+                event.preventDefault();
+
+                $(this)
+                    .closest('form')
+                    .submit();
+            }
+        });
 
 });

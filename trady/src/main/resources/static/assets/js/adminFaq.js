@@ -349,7 +349,7 @@ $(function () {
             return;
         }
 
-        if (button.prop('disabled')) {
+        if (button.prop('disabled')) {  
             return;
         }
 

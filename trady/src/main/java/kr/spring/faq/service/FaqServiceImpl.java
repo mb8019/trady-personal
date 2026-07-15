@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import kr.spring.faq.dao.FaqMapper;
 import kr.spring.faq.vo.AdminFaqVO;
-import lombok.RequiredArgsConstructor;
+import lombok.RequiredArgsConstructor;  
 
 @Service
 @RequiredArgsConstructor

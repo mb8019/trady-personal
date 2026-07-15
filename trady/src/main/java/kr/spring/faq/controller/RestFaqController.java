@@ -60,7 +60,7 @@ public class RestFaqController {
      *
      * POST /admin/customer/faq/update
      */
-    @PostMapping("/update")
+    @PostMapping("/update")  
     public Map<String, String> updateFaq(
             AdminFaqVO faqVO) {
 

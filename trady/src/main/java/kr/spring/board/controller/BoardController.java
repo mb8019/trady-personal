@@ -88,13 +88,9 @@ public class BoardController {
 		return switch (normalizeCategory(category)) {
 
 		case "INFO" -> "거래와 생활에 도움이 되는 정보를 자유롭게 공유해보세요.";
-
 		case "REVIEW" -> "Trady에서 경험한 거래 이야기를 자유롭게 남겨보세요.";
-
 		case "QUESTION" -> "우리 동네와 거래에 대해 궁금한 점을 질문해보세요.";
-
 		case "SHARE" -> "필요한 사람과 따뜻한 나눔을 이어보세요.";
-
 		default -> "자유롭게 이야기를 나눠보세요.";
 		};
 	}
@@ -106,13 +102,9 @@ public class BoardController {
 		return switch (value) {
 
 		case "INFO" -> "/board-info-list.html";
-
 		case "REVIEW" -> "/board-review-list.html";
-
 		case "QUESTION" -> "/board-question-list.html";
-
 		case "SHARE" -> "/board-category-list.html?category=SHARE";
-
 		default -> "/board-free-list.html";
 		};
 	}
@@ -121,9 +113,7 @@ public class BoardController {
 
 		MemberVO loginMember = loginMember(authentication);
 
-		if (loginMember != null) {
-			model.addAttribute("loginMember", loginMember);
-		}
+		model.addAttribute("loginMember", loginMember);
 	}
 
 	private String userRegion(MemberVO loginMember) {
@@ -153,9 +143,7 @@ public class BoardController {
 
 		MemberVO loginMember = loginMember(authentication);
 
-		if (loginMember != null) {
-			model.addAttribute("loginMember", loginMember);
-		}
+		model.addAttribute("loginMember", loginMember);
 
 		String region = userRegion(loginMember);
 
@@ -200,9 +188,7 @@ public class BoardController {
 
 		MemberVO loginMember = loginMember(authentication);
 
-		if (loginMember != null) {
-			model.addAttribute("loginMember", loginMember);
-		}
+		model.addAttribute("loginMember", loginMember);
 
 		if (keyword.trim().isEmpty()) {
 
@@ -231,9 +217,7 @@ public class BoardController {
 
 		MemberVO loginMember = loginMember(authentication);
 
-		if (loginMember != null) {
-			model.addAttribute("loginMember", loginMember);
-		}
+		model.addAttribute("loginMember", loginMember);
 
 		if (keyword.trim().isEmpty()) {
 
@@ -262,9 +246,7 @@ public class BoardController {
 
 		MemberVO loginMember = loginMember(authentication);
 
-		if (loginMember != null) {
-			model.addAttribute("loginMember", loginMember);
-		}
+		model.addAttribute("loginMember", loginMember);
 
 		if (keyword.trim().isEmpty()) {
 
@@ -293,10 +275,6 @@ public class BoardController {
 
 		MemberVO loginMember = loginMember(authentication);
 
-		if (loginMember == null) {
-			return "redirect:/member/login";
-		}
-
 		String region = userRegion(loginMember);
 
 		model.addAttribute("loginMember", loginMember);
@@ -308,6 +286,7 @@ public class BoardController {
 		model.addAttribute("keyword", keyword);
 
 		if (region == null) {
+
 			model.addAttribute("regionRequired", true);
 			model.addAttribute("boardList", List.of());
 
@@ -320,8 +299,7 @@ public class BoardController {
 
 		} else {
 
-			model.addAttribute("boardList",
-					boardService.questionSearchList(region, searchType, keyword.trim()));
+			model.addAttribute("boardList", boardService.questionSearchList(region, searchType, keyword.trim()));
 		}
 
 		return "thviews/board/board-question-list";
@@ -369,6 +347,7 @@ public class BoardController {
 
 		return "thviews/board/board-free-list";
 	}
+
 	/*
 	 * ================================================== 내가 작성한 글
 	 * ==================================================
@@ -384,14 +363,10 @@ public class BoardController {
 		}
 
 		model.addAttribute("loginMember", loginMember);
-
 		model.addAttribute("boardList", boardService.myPosts(loginMember.getUserNum()));
-
 		model.addAttribute("myPostsMode", true);
 		model.addAttribute("category", "FREE");
-
 		model.addAttribute("categoryName", "내가 작성한 글");
-
 		model.addAttribute("boardDescription", "내가 작성한 커뮤니티 게시글을 확인할 수 있어요.");
 
 		return "thviews/board/board-free-list";
@@ -407,9 +382,7 @@ public class BoardController {
 
 		MemberVO loginMember = loginMember(authentication);
 
-		if (loginMember != null) {
-			model.addAttribute("loginMember", loginMember);
-		}
+		model.addAttribute("loginMember", loginMember);
 
 		BoardVO board = boardService.detail(boardNum);
 
@@ -421,17 +394,13 @@ public class BoardController {
 
 		model.addAttribute("board", board);
 		model.addAttribute("myPost", myPost);
-
 		model.addAttribute("boardListUrl", boardListUrl(board.getCategory()));
-
 		model.addAttribute("replyList", boardService.replies(boardNum));
-
 		model.addAttribute("likeCount", boardService.likeCount(boardNum));
 
 		boolean liked = false;
 
 		if (loginMember != null) {
-
 			liked = boardService.likedByUser(boardNum, loginMember.getUserNum());
 		}
 
@@ -487,13 +456,11 @@ public class BoardController {
 		}
 
 		if (!loginMember.getUserNum().equals(board.getUserNum())) {
-
 			return "redirect:/board-detail.html?id=" + boardNum;
 		}
 
 		model.addAttribute("loginMember", loginMember);
 		model.addAttribute("board", board);
-
 		model.addAttribute("boardListUrl", boardListUrl(board.getCategory()));
 
 		return "thviews/board/board-edit";
@@ -561,12 +528,10 @@ public class BoardController {
 		}
 
 		if (title == null || title.trim().isEmpty()) {
-
 			return "emptyTitle";
 		}
 
 		if (content == null || content.trim().isEmpty()) {
-
 			return "emptyContent";
 		}
 
@@ -585,17 +550,13 @@ public class BoardController {
 		BoardVO board = new BoardVO();
 
 		board.setUserNum(loginMember.getUserNum());
-
 		board.setType("FREE");
-
 		board.setCategory(selectedCategory);
 		board.setRegion(region);
-
 		board.setTitle(title.trim());
 		board.setContent(content.trim());
 
 		if (photo != null && !photo.isEmpty()) {
-
 			board.setPhoto(FileUtil.createFile(request, photo));
 		}
 
@@ -623,19 +584,16 @@ public class BoardController {
 		}
 
 		if (title == null || title.trim().isEmpty()) {
-
 			return "emptyTitle";
 		}
 
 		if (content == null || content.trim().isEmpty()) {
-
 			return "emptyContent";
 		}
 
 		BoardVO board = boardService.find(boardNum);
 
 		if (board == null || !loginMember.getUserNum().equals(board.getUserNum())) {
-
 			return "forbidden";
 		}
 
@@ -643,7 +601,6 @@ public class BoardController {
 		String newPhoto = oldPhoto;
 
 		if (photo != null && !photo.isEmpty()) {
-
 			newPhoto = FileUtil.createFile(request, photo);
 		}
 
@@ -656,7 +613,6 @@ public class BoardController {
 		if (!result) {
 
 			if (photo != null && !photo.isEmpty()) {
-
 				FileUtil.removeFile(request, newPhoto);
 			}
 
@@ -664,7 +620,6 @@ public class BoardController {
 		}
 
 		if (photo != null && !photo.isEmpty() && oldPhoto != null) {
-
 			FileUtil.removeFile(request, oldPhoto);
 		}
 
@@ -720,14 +675,11 @@ public class BoardController {
 		}
 
 		if (reply.getContent() == null || reply.getContent().trim().isEmpty()) {
-
 			return "emptyContent";
 		}
 
 		reply.setBoardNum(boardNum);
-
 		reply.setUserNum(loginMember.getUserNum());
-
 		reply.setContent(reply.getContent().trim());
 
 		boardService.addReply(reply);
@@ -752,7 +704,6 @@ public class BoardController {
 		}
 
 		if (reply.getContent() == null || reply.getContent().trim().isEmpty()) {
-
 			return "emptyContent";
 		}
 

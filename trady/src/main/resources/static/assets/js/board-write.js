@@ -33,10 +33,10 @@ document.addEventListener("DOMContentLoaded", () => {
 				return "/board-info-list.html";
 
 			case "REVIEW":
-				return "/board-category-list.html?category=REVIEW";
+				return "/board-review-list.html";
 
 			case "QUESTION":
-				return "/board-category-list.html?category=QUESTION";
+				return "/board-question-list.html";
 
 			case "SHARE":
 				return "/board-category-list.html?category=SHARE";
@@ -44,6 +44,65 @@ document.addEventListener("DOMContentLoaded", () => {
 			default:
 				return "/board-free-list.html";
 		}
+	}
+
+
+	function categoryName(category) {
+
+		switch (category) {
+
+			case "INFO":
+				return "정보공유";
+
+			case "REVIEW":
+				return "거래후기";
+
+			case "QUESTION":
+				return "동네질문";
+
+			case "SHARE":
+				return "나눔";
+
+			default:
+				return "자유게시판";
+		}
+	}
+
+
+	if (boardCategory) {
+
+		boardCategory.addEventListener("change", () => {
+
+			const selectedCategory = boardCategory.value || "FREE";
+
+			document.querySelectorAll(".board-side-link").forEach((link) => {
+				link.classList.remove("active");
+			});
+
+			const sidebarTargetMap = {
+				FREE: "/board-free-list.html",
+				INFO: "/board-info-list.html",
+				REVIEW: "/board-review-list.html",
+				QUESTION: "/board-question-list.html",
+				SHARE: "/board-category-list.html?category=SHARE"
+			};
+
+			const targetUrl = sidebarTargetMap[selectedCategory];
+
+			if (!targetUrl) {
+				return;
+			}
+
+			document.querySelectorAll(".board-side-link").forEach((link) => {
+
+				const href = link.getAttribute("href");
+
+				if (href === targetUrl) {
+					link.classList.add("active");
+				}
+			});
+
+		});
 	}
 
 
@@ -68,6 +127,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
 				if (imagePreview) {
 					imagePreview.hidden = true;
+					imagePreview.removeAttribute("src");
+				}
+
+				if (imagePreviewEmpty) {
+					imagePreviewEmpty.hidden = false;
+				}
+
+				return;
+			}
+
+			if (!photo.type.startsWith("image/")) {
+
+				alert("이미지 파일만 선택할 수 있어요.");
+
+				boardPhoto.value = "";
+
+				if (boardFileName) {
+					boardFileName.textContent = "선택된 파일 없음";
+				}
+
+				if (imagePreview) {
+					imagePreview.hidden = true;
+					imagePreview.removeAttribute("src");
 				}
 
 				if (imagePreviewEmpty) {
@@ -160,6 +242,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 			if (result === "loginRequired") {
 
+				alert("로그인 후 글을 작성할 수 있어요.");
+
 				location.href = "/member/login";
 
 				return;
@@ -168,6 +252,13 @@ document.addEventListener("DOMContentLoaded", () => {
 			if (result === "invalidCategory") {
 
 				alert("게시판을 다시 선택해주세요.");
+
+				return;
+			}
+
+			if (result === "regionRequired") {
+
+				alert("마이페이지에 주소를 등록하면 동네질문을 작성할 수 있어요.");
 
 				return;
 			}
@@ -192,7 +283,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 			if (result === "ok") {
 
-				alert("게시글이 등록되었습니다.");
+				alert(categoryName(category) + "에 게시글이 등록되었습니다.");
 
 				location.href = boardListUrl(category);
 
@@ -206,6 +297,15 @@ document.addEventListener("DOMContentLoaded", () => {
 			console.error(error);
 
 			alert("게시글 등록 중 오류가 발생했습니다.");
+		}
+
+	});
+
+
+	window.addEventListener("beforeunload", () => {
+
+		if (previewUrl) {
+			URL.revokeObjectURL(previewUrl);
 		}
 
 	});

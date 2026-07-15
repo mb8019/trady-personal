@@ -39,9 +39,9 @@
 						th:href="@{/board-info-list.html}"> 정보공유 </a> <a
 						class="board-side-link active"
 						th:href="@{/board-review-list.html}"> 거래후기 </a> <a
-						class="board-side-link" href="#" onclick="return false;"> 동네질문
-					</a> <a class="board-side-link" href="#" onclick="return false;">
-						나눔 </a>
+						class="board-side-link" th:href="@{/board-question-list.html}">
+						동네질문 </a> <a class="board-side-link"
+						th:href="@{/board-category-list.html(category='SHARE')}"> 나눔 </a>
 
 				</nav>
 
@@ -49,7 +49,6 @@
 					th:href="@{/board-write.html(category='REVIEW')}"> 글쓰기 </a>
 
 			</aside>
-
 
 			<section class="free-board-section">
 
@@ -65,15 +64,14 @@
 
 						</div>
 
-
 						<div class="free-board-user-actions">
 
 							<div class="free-board-user-menu">
 
 								<a class="free-board-user" th:if="${loginMember != null}"
-									th:href="@{/mypage}"> <span class="free-board-user-avatar">
-										👤 </span> <strong th:text="${loginMember.nickname + '님'}">
-										닉네임 </strong>
+									th:href="@{/mypage}"> <span class="free-board-user-avatar">👤</span>
+
+									<strong th:text="${loginMember.nickname + '님'}"> 닉네임 </strong>
 
 								</a> <a class="free-board-user-link" th:if="${loginMember != null}"
 									th:href="@{/board/my-posts}"> 내가 작성한 글 </a> <a
@@ -85,7 +83,6 @@
 						</div>
 
 					</header>
-
 
 					<form class="free-board-search"
 						th:action="@{/board-review-list.html}" method="get">
@@ -110,7 +107,6 @@
 						<button type="submit">검색</button>
 
 					</form>
-
 
 					<section class="free-board-list-section">
 
@@ -139,7 +135,6 @@
 
 									</tr>
 
-
 									<tr th:each="board : ${boardList}">
 
 										<td th:text="${board.boardNum}">1</td>
@@ -149,21 +144,39 @@
 											th:text="${board.title}"> 게시글 제목 </a> <span
 											class="free-board-reply-count"
 											th:if="${board.replyCount > 0}"
-											th:text="'[' + ${board.replyCount} + ']'"> [1] </span></td>
+											th:text="|[${board.replyCount}]|"> [1] </span></td>
 
 										<td th:text="${board.writerName}">닉네임</td>
 
-										<td th:text="${board.createdAt != null ? #dates.format(board.createdAt, 'yyyy.MM.dd')
+										<td
+											th:text="${board.createdAt != null
+												? #dates.format(board.createdAt, 'yyyy.MM.dd')
 												: ''}">
 											2026.07.08</td>
+
 										<td th:text="${board.viewCount}">0</td>
+
 									</tr>
+
 								</tbody>
+
 							</table>
+
 						</div>
+
+						<div class="free-board-bottom-actions">
+
+							<a class="btn btn-maroon community-write-button"
+								th:href="@{/board-write.html(category='REVIEW')}"> 글쓰기 </a>
+
+						</div>
+
 					</section>
+
 				</div>
+
 			</section>
+
 		</main>
 
 		<div th:replace="~{fragments/footer :: siteFooter}"></div>

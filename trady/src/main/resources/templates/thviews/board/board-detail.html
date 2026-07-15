@@ -36,19 +36,22 @@
 
 				<nav class="board-side-nav">
 
-						<a class="board-side-link" th:href="@{/board-main-list.html}">인기글 </a> 
-						<a class="board-side-link"
+					<a class="board-side-link" th:href="@{/board-main-list.html}">
+						인기글 </a> <a class="board-side-link"
 						th:classappend="${board.category == 'FREE'} ? ' active' : ''"
-						th:href="@{/board-free-list.html}"> 자유게시판 </a> 
-						<a class="board-side-link" th:classappend="${board.category == 'INFO'} ? ' active' : ''"
-						th:href="@{/board-category-list.html(category='INFO')}">정보공유</a> 
-					<a class="board-side-link"
+						th:href="@{/board-free-list.html}"> 자유게시판 </a> <a
+						class="board-side-link"
+						th:classappend="${board.category == 'INFO'} ? ' active' : ''"
+						th:href="@{/board-info-list.html}"> 정보공유 </a> <a
+						class="board-side-link"
 						th:classappend="${board.category == 'REVIEW'} ? ' active' : ''"
-						th:href="@{/board-category-list.html(category='REVIEW')}">
-						거래후기 </a> 
-					<a class="board-side-link"
+						th:href="@{/board-review-list.html}"> 거래후기 </a> <a
+						class="board-side-link"
 						th:classappend="${board.category == 'QUESTION'} ? ' active' : ''"
-						th:href="@{/board-question-list.html}"> 동네질문 </a>
+						th:href="@{/board-question-list.html}"> 동네질문 </a> <a
+						class="board-side-link"
+						th:classappend="${board.category == 'SHARE'} ? ' active' : ''"
+						th:href="@{/board-category-list.html(category='SHARE')}"> 나눔 </a>
 
 				</nav>
 
@@ -58,16 +61,14 @@
 
 			</aside>
 
-
 			<section class="board-main-section">
 
 				<div class="board-detail-container">
 
 					<a class="back-link" th:href="${boardListUrl}"> ← 목록으로 </a>
 
-
 					<article class="post-detail" id="postDetail"
-						th:attr="data-board-num=${board.boardNum},data-list-url=${boardListUrl}">
+						th:attr="data-board-num=${board.boardNum}, data-list-url=${boardListUrl}">
 
 						<section class="board-card post-header-card">
 
@@ -88,9 +89,7 @@
 
 							</div>
 
-
 							<h1 class="pd-title" th:text="${board.title}">게시글 제목</h1>
-
 
 							<div class="pd-author">
 
@@ -107,7 +106,7 @@
 												? #dates.format(board.createdAt, 'yyyy.MM.dd HH:mm')
 												: ''}">
 											2026.07.08 </span> <span>·</span> <span
-											th:text="'조회 ' + ${board.viewCount}"> 조회 0 </span>
+											th:text="|조회 ${board.viewCount}|"> 조회 0 </span>
 
 									</div>
 
@@ -117,11 +116,12 @@
 
 						</section>
 
-
 						<section class="board-card post-content-card">
 
 							<div class="board-card-heading">
+
 								<h2>게시글</h2>
+
 							</div>
 
 							<div class="post-content-area">
@@ -145,7 +145,7 @@
 									th:classappend="${liked} ? ' on' : ''">
 
 									<span>♥</span> <span>좋아요</span> <span id="likeCount"
-										th:text="${likeCount}"> 0 </span>
+										th:text="${likeCount}">0</span>
 
 								</button>
 
@@ -153,19 +153,17 @@
 
 						</section>
 
-
 						<section class="board-card comment-card">
 
 							<div class="comment-card-heading">
 
 								<h2
-									th:text="'댓글 ' + ${replyList != null ? #lists.size(replyList) : 0}">
+									th:text="|댓글 ${replyList != null ? #lists.size(replyList) : 0}|">
 									댓글 0</h2>
 
 								<p>게시글에 자유롭게 의견을 남겨보세요.</p>
 
 							</div>
-
 
 							<div class="cmt-input" th:if="${loginMember != null}">
 
@@ -180,7 +178,6 @@
 
 							</div>
 
-
 							<div class="cmt-login-guide" th:if="${loginMember == null}">
 
 								<a th:href="@{/member/login}"> 로그인 후 댓글을 작성할 수 있습니다. </a>
@@ -191,13 +188,13 @@
 
 								<div class="cmt" th:each="reply : ${replyList}"
 									th:classappend="${reply.parentReplyNum != null} ? ' cmt-child' : ''"
-									th:attr="data-reply-num=${reply.replyNum},
-				 data-parent-reply-num=${reply.parentReplyNum},
-				 data-reply-target-num=${reply.parentReplyNum != null ? reply.parentReplyNum : reply.replyNum}">
+									th:attr="data-reply-num=${reply.replyNum}, data-parent-reply-num=${reply.parentReplyNum}, data-reply-target-num=${reply.parentReplyNum != null ? reply.parentReplyNum : reply.replyNum}">
 
 									<div class="cavatar">
+
 										<span th:if="${reply.parentReplyNum == null}">👤</span> <span
 											th:if="${reply.parentReplyNum != null}">↳</span>
+
 									</div>
 
 									<div class="cmt-content">
@@ -211,8 +208,8 @@
 													class="cname" th:text="${reply.writerName}"> 작성자 </span> <span
 													class="ctime"
 													th:text="${reply.createdAt != null
-							? #dates.format(reply.createdAt, 'yyyy.MM.dd HH:mm')
-							: ''}">
+														? #dates.format(reply.createdAt, 'yyyy.MM.dd HH:mm')
+														: ''}">
 													2026.07.08 </span>
 
 											</div>
@@ -220,7 +217,8 @@
 											<div class="cmt-actions">
 
 												<button type="button" class="cmt-reply-button"
-													th:if="${loginMember != null and reply.parentReplyNum == null}">답글</button>
+													th:if="${loginMember != null and reply.parentReplyNum == null}">
+													답글</button>
 
 												<th:block
 													th:if="${loginMember != null and loginMember.userNum == reply.userNum}">
@@ -236,10 +234,8 @@
 
 										</div>
 
-
 										<div class="ctext cmt-text" th:text="${reply.content}">
 											댓글 내용</div>
-
 
 										<div class="cmt-edit-form" hidden>
 
@@ -256,7 +252,6 @@
 											</div>
 
 										</div>
-
 
 										<div class="cmt-reply-form" hidden>
 
@@ -279,13 +274,11 @@
 
 								</div>
 
-
 								<div class="free-board-empty"
 									th:if="${replyList == null or #lists.isEmpty(replyList)}">
 									등록된 댓글이 없습니다.</div>
 
 							</div>
-
 
 						</section>
 

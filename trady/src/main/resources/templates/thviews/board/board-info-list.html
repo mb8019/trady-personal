@@ -39,51 +39,88 @@
 						th:href="@{/board-info-list.html}"> 정보공유 </a> <a
 						class="board-side-link" th:href="@{/board-review-list.html}">
 						거래후기 </a> <a class="board-side-link"
-						th:href="@{/board-category-list.html(category='QUESTION')}">
-						동네질문 </a> <a class="board-side-link"
+						th:href="@{/board-question-list.html}"> 동네질문 </a> <a
+						class="board-side-link"
 						th:href="@{/board-category-list.html(category='SHARE')}"> 나눔 </a>
+
 				</nav>
+
 				<a class="btn btn-maroon sidebar-write-button"
 					th:href="@{/board-write.html(category='INFO')}"> 글쓰기 </a>
+
 			</aside>
+
 			<section class="free-board-section">
+
 				<div class="free-board-container">
+
 					<header class="free-board-header">
+
 						<div class="free-board-title-area">
+
 							<h1>정보공유</h1>
+
 							<p>거래와 생활에 도움이 되는 정보를 자유롭게 공유해보세요.</p>
+
 						</div>
+
 						<div class="free-board-user-actions">
+
 							<div class="free-board-user-menu" th:if="${loginMember != null}">
+
 								<a class="free-board-user" th:href="@{/board/my-posts}"> <span
 									class="free-board-user-avatar">👤</span> <strong
 									th:text="${loginMember.nickname}"> 사용자 </strong>
-								</a> <a class="free-board-user-link" th:href="@{/board/my-posts}">내 글 보기 </a>
+
+								</a> <a class="free-board-user-link" th:href="@{/board/my-posts}">
+									내 글 보기 </a>
+
 							</div>
+
 							<div class="free-board-user-menu"
 								th:unless="${loginMember != null}">
-								<a class="free-board-user-link" th:href="@{/member/login}">로그인 </a>
+
+								<a class="free-board-user-link" th:href="@{/member/login}">
+									로그인 </a>
+
 							</div>
+
 						</div>
+
 					</header>
+
 					<form class="free-board-search"
 						th:action="@{/board-info-list.html}" method="get">
+
 						<select name="searchType">
-							<option value="all" th:selected="${searchType == 'all'}">전체</option>
 
-							<option value="title" th:selected="${searchType == 'title'}">제목</option>
+							<option value="all" th:selected="${searchType == 'all'}">
+								전체</option>
 
-							<option value="content" th:selected="${searchType == 'content'}">내용</option>
+							<option value="title" th:selected="${searchType == 'title'}">
+								제목</option>
 
-							<option value="writer" th:selected="${searchType == 'writer'}">작성자</option>
+							<option value="content" th:selected="${searchType == 'content'}">
+								내용</option>
+
+							<option value="writer" th:selected="${searchType == 'writer'}">
+								작성자</option>
+
 						</select> <input type="text" name="keyword" th:value="${keyword}"
 							placeholder="정보공유 게시글을 검색해보세요.">
+
 						<button type="submit">검색</button>
+
 					</form>
+
 					<section class="free-board-list-section">
+
 						<div class="free-board-table-wrap">
+
 							<table class="free-board-table">
+
 								<thead>
+
 									<tr>
 										<th>번호</th>
 										<th>제목</th>
@@ -91,37 +128,66 @@
 										<th>작성일</th>
 										<th>조회</th>
 									</tr>
+
 								</thead>
+
 								<tbody>
-									<tr th:if="${#lists.isEmpty(boardList)}">
-										<td colspan="5" class="free-board-empty">등록된 정보공유 게시글이 없습니다.</td>
+
+									<tr th:if="${boardList == null or #lists.isEmpty(boardList)}">
+
+										<td colspan="5" class="free-board-empty">등록된 정보공유 게시글이
+											없습니다.</td>
+
 									</tr>
+
 									<tr th:each="board : ${boardList}">
+
 										<td th:text="${board.boardNum}">1</td>
+
 										<td class="free-board-title-cell"><a
 											th:href="@{/board-detail.html(id=${board.boardNum})}"
 											th:text="${board.title}"> 게시글 제목 </a> <span
 											class="free-board-reply-count"
 											th:if="${board.replyCount > 0}"
-											th:text="'[' + ${board.replyCount} + ']'"> [1] </span></td>
+											th:text="|[${board.replyCount}]|"> [1] </span></td>
+
 										<td th:text="${board.writerName}">작성자</td>
-										<td th:text="${#dates.format(board.createdAt, 'yyyy.MM.dd')}">
+
+										<td
+											th:text="${board.createdAt != null
+												? #dates.format(board.createdAt, 'yyyy.MM.dd')
+												: ''}">
 											2026.07.10</td>
+
 										<td th:text="${board.viewCount}">0</td>
+
 									</tr>
+
 								</tbody>
+
 							</table>
+
 						</div>
+
 						<div class="free-board-bottom-actions">
+
 							<a class="btn btn-maroon community-write-button"
 								th:href="@{/board-write.html(category='INFO')}"> 글쓰기 </a>
+
 						</div>
+
 					</section>
+
 				</div>
+
 			</section>
+
 		</main>
+
 		<div th:replace="~{fragments/footer :: siteFooter}"></div>
+
 	</div>
+
 	<script th:src="@{/assets/js/regions.js}"></script>
 	<script th:src="@{/assets/js/common.js}"></script>
 

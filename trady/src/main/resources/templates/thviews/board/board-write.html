@@ -23,122 +23,203 @@
 </head>
 
 <body>
+
 	<div class="page">
+
 		<div th:replace="~{fragments/header :: siteHeader('community')}"></div>
+
 		<main class="with-sidebar">
+
 			<aside class="sidebar">
+
 				<div class="side-title">게시판</div>
+
 				<nav class="board-side-nav">
 
-						<a class="board-side-link" th:href="@{/board-main-list.html}">
-						인기글 </a> 
-						
-						<a class="board-side-link"
+					<a class="board-side-link" th:href="@{/board-main-list.html}">
+						인기글 </a> <a class="board-side-link"
 						th:classappend="${selectedCategory == 'FREE'} ? ' active' : ''"
-						th:href="@{/board-free-list.html}"> 자유게시판 </a> 
-						
-						<a class="board-side-link"
+						th:href="@{/board-free-list.html}"> 자유게시판 </a> <a
+						class="board-side-link"
 						th:classappend="${selectedCategory == 'INFO'} ? ' active' : ''"
-						th:href="@{/board-info-list.html}"> 정보공유 </a> 
-						
-						<a class="board-side-link"
+						th:href="@{/board-info-list.html}"> 정보공유 </a> <a
+						class="board-side-link"
 						th:classappend="${selectedCategory == 'REVIEW'} ? ' active' : ''"
-						th:href="@{/board-review-list.html}"> 거래후기 </a> 
-						
-						<a class="board-side-link"
+						th:href="@{/board-review-list.html}"> 거래후기 </a> <a
+						class="board-side-link"
 						th:classappend="${selectedCategory == 'QUESTION'} ? ' active' : ''"
-						th:href="@{/board-category-list.html(category='QUESTION')}">
-						동네질문 </a> 
-						
-						<a class="board-side-link"
+						th:href="@{/board-question-list.html}"> 동네질문 </a> <a
+						class="board-side-link"
 						th:classappend="${selectedCategory == 'SHARE'} ? ' active' : ''"
 						th:href="@{/board-category-list.html(category='SHARE')}"> 나눔 </a>
+
 				</nav>
+
 				<a class="btn btn-maroon sidebar-write-button"
-					th:href="@{/board-write.html(category=${selectedCategory})}">글쓰기 </a>
+					th:href="@{/board-write.html(category=${selectedCategory})}">
+					글쓰기 </a>
+
 			</aside>
+
 			<section class="board-main-section">
+
 				<div class="board-write-container">
-					<a class="back-link" th:href="@{/board-main-list.html}"> ← 커뮤니티로 </a>
+
+					<a class="back-link" th:href="@{/board-main-list.html}"> ←
+						커뮤니티로 </a>
+
 					<header class="board-write-header">
+
 						<h1>게시글 작성</h1>
+
 						<p>게시판을 선택하고 자유롭게 이야기를 작성해보세요.</p>
+
 					</header>
+
 					<form class="board-write-form" id="boardWriteForm">
+
 						<input type="hidden" id="boardType" name="type" value="FREE">
+
 						<section class="board-form-card">
+
 							<div class="board-form-card-heading">
+
 								<h2>게시판 선택</h2>
+
 								<p>작성할 게시판을 선택해주세요.</p>
+
 							</div>
+
 							<div class="board-write-field">
+
 								<label for="boardCategory">게시판</label>
+
 								<div class="board-category-select-wrap">
+
 									<select id="boardCategory" name="category">
-									
+
 										<option value="FREE"
 											th:selected="${selectedCategory == 'FREE'}">자유게시판</option>
+
 										<option value="INFO"
 											th:selected="${selectedCategory == 'INFO'}">정보공유</option>
+
 										<option value="REVIEW"
 											th:selected="${selectedCategory == 'REVIEW'}">거래후기</option>
+
 										<option value="QUESTION"
 											th:selected="${selectedCategory == 'QUESTION'}">
 											동네질문</option>
+
 										<option value="SHARE"
 											th:selected="${selectedCategory == 'SHARE'}">나눔</option>
+
 									</select>
+
 								</div>
+
 							</div>
+
+							<div class="free-board-empty" th:if="${regionRequired == true}">
+								마이페이지에 주소를 등록하면 동네질문을 작성할 수 있어요.</div>
+
+							<div class="board-list-kind"
+								th:if="${selectedCategory == 'QUESTION' and userRegion != null}"
+								th:text="${'📍 ' + userRegion}">📍 서울특별시</div>
+
 						</section>
+
 						<section class="board-form-card">
+
 							<div class="board-form-card-heading">
+
 								<h2>게시글 이미지</h2>
+
 								<p>이미지를 선택하면 미리보기에서 바로 확인할 수 있어요.</p>
+
 							</div>
+
 							<div class="board-image-edit-area">
+
 								<div class="board-image-preview">
+
 									<img id="imagePreview" alt="이미지 미리보기" hidden>
+
 									<div id="imagePreviewEmpty" class="board-image-preview-empty">
+
 										<span>▧</span>
+
 										<p>이미지 미리보기</p>
+
 									</div>
+
 								</div>
+
 								<div class="board-image-select-area">
+
 									<label class="board-file-box" for="boardPhoto"> <span
 										class="board-file-icon">▧</span> <span
 										class="board-file-title">이미지 선택</span>
+
 									</label> <input type="file" id="boardPhoto" name="photo"
 										accept="image/*">
+
 									<div class="board-file-name">
-										<span>선택 파일</span> <strong id="boardFileName">선택된 파일 없음</strong>
+
+										<span>선택 파일</span> <strong id="boardFileName">선택된 파일
+											없음</strong>
+
 									</div>
+
 								</div>
+
 							</div>
+
 						</section>
+
 						<section class="board-form-card">
+
 							<div class="board-write-field">
+
 								<label for="boardTitle">제목</label> <input type="text"
 									id="boardTitle" name="title" placeholder="제목을 입력해주세요."
 									maxlength="100" required>
+
 							</div>
+
 							<div class="board-write-field">
+
 								<label for="boardContent">내용</label>
+
 								<textarea id="boardContent" name="content"
 									placeholder="내용을 입력해주세요." required></textarea>
+
 							</div>
+
 						</section>
+
 						<div class="board-write-buttons">
+
 							<a class="btn board-write-cancel"
-									th:href="@{/board-main-list.html}"> 취소 </a>
-							<button type="submit" class="btn btn-maroon board-submit-button">등록</button>
+								th:href="@{/board-main-list.html}"> 취소 </a>
+
+							<button type="submit" class="btn btn-maroon board-submit-button">
+								등록</button>
+
 						</div>
+
 					</form>
+
 				</div>
+
 			</section>
+
 		</main>
+
 		<div th:replace="~{fragments/footer :: siteFooter}"></div>
+
 	</div>
+
 	<script th:src="@{/assets/js/regions.js}"></script>
 	<script th:src="@{/assets/js/common.js}"></script>
 	<script th:src="@{/assets/js/board-write.js}"></script>

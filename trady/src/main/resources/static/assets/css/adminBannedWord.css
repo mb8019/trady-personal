@@ -1,7 +1,40 @@
 @charset "UTF-8";
 
 /* ==========================================
-   1. 페이지 헤더 & 상단 탭 메뉴 (100% 동일)
+   1. 전체 레이아웃 (좌우 분할 - 여백, 그림자 완벽 일치)
+   ========================================== */
+.forbidden-layout {
+	display: flex;
+	gap: 24px;
+	align-items: flex-start;
+	margin-top: 24px;
+}
+
+.forbidden-list-area {
+	flex: 7;
+	background: #fff;
+	padding: 24px;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+	border: 1px solid #f0f0f0;
+	min-width: 0; /* 내부 요소 넘침 방지 */
+}
+
+/* 우측 패널 (금칙어는 폼이 항상 보여야 하므로 display: block 처리) */
+.forbidden-detail-area {
+	flex: 3;
+	background: #fff;
+	padding: 24px;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+	border: 1px solid #f0f0f0;
+	position: sticky;
+	top: 24px;
+	display: block;
+}
+
+/* ==========================================
+   2. 상단 헤더 및 탭 메뉴 (폰트, 여백 완벽 일치)
    ========================================== */
 .page-header {
 	margin-bottom: 20px;
@@ -14,34 +47,29 @@
 }
 
 .tabs {
-	display: flex;
+	margin-top: 15px;
 	border-bottom: 1px solid #ddd;
-	margin-bottom: 20px;
+	padding-bottom: 10px;
+	display: flex;
 	gap: 20px;
 }
 
 .tabs .tab-item {
-	padding: 12px 10px;
-	color: #666;
 	text-decoration: none;
-	font-weight: 500;
 	font-size: 15px;
-	border-bottom: 3px solid transparent;
+	color: #666;
 	cursor: pointer;
-}
-
-.tabs .tab-item:hover {
-	color: #333;
+	padding-bottom: 10px;
 }
 
 .tabs .tab-item.active {
-	color: #901e2e; /* Trady Red 통일 */
-	border-bottom-color: #901e2e;
 	font-weight: bold;
+	color: #901e2e;
+	border-bottom: 2px solid #901e2e;
 }
 
 /* ==========================================
-   2. 상단 요약 및 필터 (건수, n개씩 보기)
+   3. 검색 및 필터 영역 (건수, select 박스 일치)
    ========================================== */
 .member-top-panel {
 	display: flex;
@@ -51,6 +79,7 @@
 }
 
 .list-count-info {
+	margin-bottom: 12px;
 	font-size: 14px;
 	color: #555;
 }
@@ -60,100 +89,64 @@
 }
 
 .list-count-select {
-	padding: 5px 10px;
+	padding: 6px 10px;
 	border: 1px solid #ddd;
 	border-radius: 4px;
-	outline: none;
 	color: #555;
+	outline: none;
+	background: #fff;
 	font-size: 13px;
-	background: #fff;
 }
 
 /* ==========================================
-   3. 좌우 레이아웃 (제재 회원 CSS와 완벽 일치)
-   ========================================== */
-.forbidden-layout {
-	display: flex;
-	gap: 20px; /* 제재 관리와 동일한 간격 */
-	align-items: flex-start;
-}
-
-/* [좌측] 리스트 영역 */
-.forbidden-list-area {
-	flex: 7;
-	min-width: 0;
-	background: #fff;
-	border: 1px solid #eee;
-	border-radius: 8px;
-	box-shadow: 0 2px 5px rgba(0,0,0,0.02); /* 부드러운 그림자 통일 */
-	padding: 24px;
-}
-
-/* [우측] 등록 패널 (금칙어는 항상 보여야 하므로 display: block) */
-.forbidden-detail-area {
-	flex: 3;
-	background: #fff;
-	border: 1px solid #eee;
-	border-radius: 8px;
-	box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-	padding: 24px;
-	position: sticky;
-	top: 20px;
-	display: block; /* 신고/제재와 달리 금칙어 추가창은 항상 오픈! */
-}
-
-/* ==========================================
-   4. 금칙어 리스트 테이블
+   4. 리스트 테이블 (선 굵기, 색상, 높이 일치)
    ========================================== */
 .forbidden-table {
 	width: 100%;
-	border-collapse: collapse;
 	text-align: center;
+	border-collapse: collapse;
 	font-size: 13px;
 }
 
-.forbidden-table th {
-	background: #fbfbfc; /* 제재 관리 테이블 헤더 색상 통일 */
-	padding: 14px 10px;
-	border-bottom: 1px solid #eee;
-	color: #333;
-	font-weight: 600;
+.forbidden-table thead {
+	border-top: 1px solid #333;
+	border-bottom: 1px solid #ddd;
+	height: 40px;
 }
 
-.forbidden-table td {
-	padding: 14px 10px;
+.forbidden-table tbody tr {
 	border-bottom: 1px solid #eee;
-	vertical-align: middle;
-	color: #555;
+	height: 50px;
 }
 
 .forbidden-table .empty-state {
+	text-align: center;
 	padding: 40px;
 	color: #999;
 }
 
 /* ==========================================
-   5. 버튼 디자인 (Trady 테마 완벽 통일)
+   5. 버튼 디자인 (크기, 폰트, hover 일치)
    ========================================== */
-/* 리스트 내 [삭제] 버튼 (제재 관리의 btn-outline과 동일) */
-.btn-outline {
-	background: #fff;
-	border: 1px solid #ddd;
-	padding: 5px 12px;
+/* 리스트 내 [삭제] 버튼 (리포트의 .btn-detail 과 규격 동일) */
+.btn-delete {
+	padding: 4px 10px;
+	background: white;
+	border: 1px solid #ccc;
 	border-radius: 4px;
 	cursor: pointer;
 	font-size: 12px;
-	color: #555;
+	color: #333;
 	transition: all 0.2s ease;
 }
 
-.btn-outline:hover {
-	background: #fff5f5;
-	border-color: #dc3545; /* 금칙어 삭제니까 호버시 빨간색 경고 느낌 */
+.btn-delete:hover {
+	border-color: #dc3545;
 	color: #dc3545;
+	background: #fff5f5;
 }
 
-/* 우측 패널 [금칙어 등록 완료] 버튼 (신고 관리의 btn-save-status와 동일) */
+/* 우측 패널 [등록] 버튼 (리포트의 .btn-save-status 와 규격 동일) */
 .btn-save {
 	width: 100%;
 	background: #901e2e;
@@ -165,7 +158,6 @@
 	font-weight: bold;
 	cursor: pointer;
 	font-size: 14px;
-	transition: background-color 0.2s;
 }
 
 .btn-save:hover {
@@ -173,21 +165,20 @@
 }
 
 /* ==========================================
-   6. 우측 등록 패널 내부 폼
+   6. 우측 등록 패널 상세 폼 (간격 일치)
    ========================================== */
 .detail-header {
 	display: flex;
 	justify-content: space-between;
-	align-items: center;
 	border-bottom: 2px solid #333;
 	padding-bottom: 12px;
 	margin-bottom: 20px;
+	align-items: center;
 }
 
 .detail-header h3 {
 	margin: 0;
 	font-size: 16px;
-	color: #333;
 }
 
 .info-group {
@@ -204,12 +195,11 @@
 
 .info-group input[type="text"] {
 	width: 100%;
-	padding: 10px 12px;
+	padding: 8px 12px;
 	border: 1px solid #ddd;
 	border-radius: 4px;
 	font-size: 13px;
 	box-sizing: border-box;
-	transition: border-color 0.2s;
 }
 
 .info-group input[type="text"]:focus {
@@ -224,33 +214,38 @@
 }
 
 /* ==========================================
-   7. 페이징 컴포넌트 (100% 동일)
+   7. 하단 페이징 (선, 여백, 상자 크기 완벽 일치)
    ========================================== */
 .pagination-wrapper {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	padding: 20px 0;
+	padding-top: 20px;
+	margin-top: 20px;
+	border-top: 1px solid #eee;
 }
 
 .pagination {
 	display: flex;
 	gap: 5px;
+	margin: 0 auto;
+	justify-content: center;
 }
 
 .pagination a, .pagination b {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 32px;
+	min-width: 32px;
 	height: 32px;
+	padding: 0 6px;
 	border: 1px solid #ddd;
 	border-radius: 4px;
 	color: #555;
 	text-decoration: none;
 	font-size: 13px;
 	background: #fff;
-	transition: all 0.2s ease;
+	box-sizing: border-box;
 }
 
 .pagination b span {
@@ -261,5 +256,4 @@
 .pagination a:hover {
 	background: #f8f9fa;
 	border-color: #901e2e;
-	color: #901e2e;
 }

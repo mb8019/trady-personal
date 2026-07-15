@@ -55,7 +55,7 @@ public class AdminSanctionsController {
 		model.addAttribute("size", size);
 
 		// ★ 타임리프(HTML) 파일이 있는 경로를 리턴! (예: templates/admin/adminSanctionList.html)
-		return "thviews/admin/adminSanctions"; 
+		return "thviews/admin/adminSanctions";
 	}
 
 	// ==========================================

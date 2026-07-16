@@ -2,48 +2,54 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+
     <title>1:1 문의 관리 | Trady Admin</title>
 
+    <!-- Spring Security CSRF -->
     <meta name="_csrf" th:content="${_csrf?.token}">
     <meta name="_csrf_header" th:content="${_csrf?.headerName}">
 
+    <!-- 아이콘 -->
     <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
-    <link rel="stylesheet" th:href="@{/assets/css/adminSidebar.css}">
-    <link rel="stylesheet" th:href="@{/assets/css/adminCustomer.css}">
+    <!-- 관리자 공통 사이드바 -->
+    <link rel="stylesheet"
+          th:href="@{/assets/css/adminSidebar.css}">
+
+    <!-- 문의 관리 CSS -->
+    <link rel="stylesheet"
+          th:href="@{/assets/css/adminInquiry.css}">
 </head>
 
 <body>
 
-<div class="admin-wrapper">
+<div class="wrapper">
 
-    <!-- 기존 관리자 사이드바 -->
-    <div th:replace="~{fragments/adminSidebar :: adminSidebar}"></div>
+    <!-- 관리자 사이드바 -->
+    <div th:replace="~{fragments/adminSidebar :: adminSidebar('inquiry')}"></div>
 
-    <main class="admin-content">
+    <!-- 오른쪽 본문 -->
+    <div class="content">
 
+        <!-- 페이지 제목 -->
         <div class="page-header">
-            <div>
-                <h1>1:1 문의 관리</h1>
-                <p>사용자가 등록한 문의를 확인하고 답변을 작성합니다.</p>
-            </div>
-
+            <h1>1:1 문의 관리</h1>
             <div class="breadcrumb">
-                홈 &gt; 고객센터 &gt; 1:1 문의 관리
+                홈 &gt; 1:1 문의 관리
             </div>
         </div>
 
-        <!-- 문의 통계 -->
-        <div class="summary-grid inquiry-summary">
+        <!-- 문의 요약 -->
+        <div class="inquiry-summary">
 
             <div class="summary-card">
                 <div>
-                    <span class="summary-label">전체 문의</span>
-                    <strong class="summary-value"
-                            th:text="${inquiryCount != null ? inquiryCount : 15}">
-                        15
-                    </strong>
+                    <span class="summary-title">전체 문의</span>
+
+                    <div class="summary-count">
+                        <strong th:text="${count}">0</strong>건
+                    </div>
                 </div>
 
                 <div class="summary-icon">
@@ -51,235 +57,188 @@
                 </div>
             </div>
 
-            <div class="summary-card">
-                <div>
-                    <span class="summary-label">미답변 문의</span>
-                    <strong class="summary-value warning"
-                            th:text="${waitingCount != null ? waitingCount : 6}">
-                        6
-                    </strong>
-                </div>
+        </div>
 
-                <div class="summary-icon">
-                    <i class="fa-solid fa-clock"></i>
-                </div>
-            </div>
+        <!-- 검색 및 상태 필터 -->
+        <div class="search-box">
 
-            <div class="summary-card">
-                <div>
-                    <span class="summary-label">답변 완료</span>
-                    <strong class="summary-value complete"
-                            th:text="${completedCount != null ? completedCount : 9}">
-                        9
-                    </strong>
-                </div>
+            <form th:action="@{/admin/inquiry/list}"
+                  method="get"
+                  class="search-form">
 
-                <div class="summary-icon">
-                    <i class="fa-solid fa-circle-check"></i>
-                </div>
-            </div>
+                <!-- 검색 기준 -->
+                <select name="keyfield"
+                        class="search-select">
+
+                    <option value="1"
+                            th:selected="${param.keyfield != null
+                            and param.keyfield[0] == '1'}">
+                        제목
+                    </option>
+
+                    <option value="2"
+                            th:selected="${param.keyfield != null
+                            and param.keyfield[0] == '2'}">
+                        문의 내용
+                    </option>
+
+                    <option value="3"
+                            th:selected="${param.keyfield != null
+                            and param.keyfield[0] == '3'}">
+                        작성자
+                    </option>
+                </select>
+
+                <!-- 검색어 -->
+                <input type="search"
+                       name="keyword"
+                       class="search-input"
+                       placeholder="검색어를 입력하세요"
+                       th:value="${param.keyword != null
+                       ? param.keyword[0]
+                       : ''}">
+
+                <!-- 답변 상태 -->
+                <select name="searchStatus"
+                        class="status-select">
+
+                    <option value="">
+                        전체 상태
+                    </option>
+
+                    <option value="0"
+                            th:selected="${param.searchStatus != null
+                            and param.searchStatus[0] == '0'}">
+                        미답변
+                    </option>
+
+                    <option value="1"
+                            th:selected="${param.searchStatus != null
+                            and param.searchStatus[0] == '1'}">
+                        답변완료
+                    </option>
+                </select>
+
+                <button type="submit"
+                        class="btn-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    검색
+                </button>
+
+                <button type="button"
+                        class="btn-reset"
+                        th:onclick="|location.href='@{/admin/inquiry/list}'|">
+                    초기화
+                </button>
+
+            </form>
 
         </div>
 
-        <section class="management-card">
+        <!-- 문의 목록 -->
+        <div class="table-container">
 
-            <!-- 검색 및 상태 필터 -->
-            <div class="management-toolbar">
+            <table class="inquiry-table">
 
-                <form class="search-form"
-                      th:action="@{/admin/customer/inquiry}"
-                      method="get">
-
-                    <select name="status">
-                        <option value="">전체 상태</option>
-                        <option value="WAITING">미답변</option>
-                        <option value="COMPLETED">답변 완료</option>
-                    </select>
-
-                    <select name="keyfield">
-                        <option value="nickname">문의자</option>
-                        <option value="title">제목</option>
-                        <option value="content">문의 내용</option>
-                    </select>
-
-                    <input type="search"
-                           name="keyword"
-                           placeholder="검색어를 입력하세요">
-
-                    <button type="submit" class="btn-search">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        검색
-                    </button>
-                </form>
-
-            </div>
-
-            <!-- 문의 목록 -->
-            <div class="table-wrap">
-
-                <table class="admin-table inquiry-table">
-                    <thead>
+                <thead>
                     <tr>
                         <th>번호</th>
-                        <th>분류</th>
-                        <th>문의자</th>
-                        <th class="title-column">제목</th>
-                        <th>문의일</th>
-                        <th>상태</th>
-                        <th>관리</th>
+                        <th>제목</th>
+                        <th>작성자</th>
+                        <th>아이디</th>
+                        <th>답변 상태</th>
+                        <th>작성일</th>
                     </tr>
-                    </thead>
+                </thead>
 
-                    <tbody>
+                <tbody>
 
-                    <tr th:each="inquiry : ${inquiryList}">
+                    <!-- 문의 목록 -->
+                    <tr th:each="inquiry : ${list}">
 
-                        <td th:text="${inquiry.inquiryNum}">1</td>
-
-                        <td th:text="${inquiry.categoryName}">
-                            거래
+                        <!-- 문의 번호 -->
+                        <td th:text="${inquiry.inqNum}">
+                            1
                         </td>
 
-                        <td th:text="${inquiry.nickname}">
+                        <!-- 제목 -->
+                        <td class="title-cell">
+
+                            <a th:href="@{/admin/inquiry/detail(
+                                    inqNum=${inquiry.inqNum})}"
+                               th:text="${inquiry.title}">
+                                문의 제목
+                            </a>
+
+                        </td>
+
+                        <!-- 작성자 -->
+                        <td th:text="${inquiry.writerName}">
                             홍길동
                         </td>
 
-                        <td class="text-left">
-                            <button type="button"
-                                    class="inquiry-title-button js-inquiry-open"
-                                    th:data-inquiry-num="${inquiry.inquiryNum}"
-                                    th:text="${inquiry.title}">
-                                거래 관련 문의드립니다.
-                            </button>
+                        <!-- 사용자 아이디 -->
+                        <td th:text="${inquiry.userId}">
+                            user01
                         </td>
 
-                        <td th:text="${inquiry.regDate}">
-                            2026-07-13
-                        </td>
-
+                        <!-- 답변 상태 -->
                         <td>
-                            <span class="status-badge waiting"
-                                  th:if="${inquiry.status == 'WAITING'}">
+
+                            <span class="status-badge status-waiting"
+                                  th:if="${inquiry.status == null
+                                  or inquiry.status == 0}">
                                 미답변
                             </span>
 
-                            <span class="status-badge completed"
-                                  th:if="${inquiry.status == 'COMPLETED'}">
-                                답변 완료
+                            <span class="status-badge status-completed"
+                                  th:if="${inquiry.status == 1}">
+                                답변완료
                             </span>
+
                         </td>
 
-                        <td>
-                            <button type="button"
-                                    class="btn-answer js-inquiry-open"
-                                    th:data-inquiry-num="${inquiry.inquiryNum}"
-                                    th:text="${inquiry.status == 'WAITING'
-                                             ? '답변하기' : '상세보기'}">
-                                답변하기
-                            </button>
+                        <!-- 작성일 -->
+                        <td th:text="${#dates.format(
+                                inquiry.createdAt,
+                                'yyyy-MM-dd')}">
+                            2026-07-16
                         </td>
 
                     </tr>
 
-                    <tr th:if="${inquiryList == null or #lists.isEmpty(inquiryList)}">
-                        <td colspan="7" class="empty-cell">
-                            등록된 문의가 없습니다.
+                    <!-- 문의가 없는 경우 -->
+                    <tr th:if="${#lists.isEmpty(list)}">
+
+                        <td colspan="6"
+                            class="empty-state">
+
+                            <i class="fa-regular fa-comment-dots"></i>
+
+                            <p>등록된 문의가 없습니다.</p>
+
                         </td>
+
                     </tr>
 
-                    </tbody>
-                </table>
+                </tbody>
 
-            </div>
-
-        </section>
-
-    </main>
-</div>
-
-<!-- 문의 상세 및 답변 모달 -->
-<div class="modal-overlay hidden" id="inquiryModal">
-
-    <div class="inquiry-modal">
-
-        <button type="button"
-                class="modal-close"
-                id="inquiryModalClose">
-            ×
-        </button>
-
-        <div class="modal-header">
-            <span class="status-badge waiting"
-                  id="modalInquiryStatus">
-                미답변
-            </span>
-
-            <h2 id="modalInquiryTitle">
-                거래 관련 문의드립니다.
-            </h2>
-        </div>
-
-        <div class="inquiry-info-grid">
-
-            <div>
-                <span>문의자</span>
-                <strong id="modalInquiryWriter">홍길동</strong>
-            </div>
-
-            <div>
-                <span>문의 분류</span>
-                <strong id="modalInquiryCategory">거래</strong>
-            </div>
-
-            <div>
-                <span>문의일</span>
-                <strong id="modalInquiryDate">2026-07-13</strong>
-            </div>
+            </table>
 
         </div>
-
-        <section class="inquiry-content-section">
-            <h3>문의 내용</h3>
-
-            <div class="inquiry-content"
-                 id="modalInquiryContent">
-                문의 내용이 이곳에 표시됩니다.
-            </div>
-        </section>
-
-        <section class="answer-section">
-
-            <h3>관리자 답변</h3>
-
-            <textarea id="adminAnswer"
-                      placeholder="문의에 대한 답변을 작성해 주세요."></textarea>
-
-            <input type="hidden"
-                   id="modalInquiryNum">
-
-            <div class="modal-actions">
-                <button type="button"
-                        class="btn-cancel"
-                        id="inquiryCancelButton">
-                    취소
-                </button>
-
-                <button type="button"
-                        class="btn-primary"
-                        id="answerSaveButton">
-                    답변 등록
-                </button>
-            </div>
-
-        </section>
 
     </div>
 
 </div>
 
+<!-- jQuery -->
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- 문의 관리 JS -->
 <script th:src="@{/assets/js/adminInquiry.js}"></script>
- <script th:src="@{/assets/js/adminSidebar.js}"></script>
+
+<!-- 관리자 사이드바 JS -->
+<script th:src="@{/assets/js/adminSidebar.js}"></script>
 
 </body>
 </html>

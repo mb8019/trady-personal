@@ -1,0 +1,243 @@
+/* 전체 콘텐츠 영역 */
+.admin-content {
+    width: 100%;
+    padding: 35px 40px;
+}
+
+/* 페이지 제목 */
+.page-header {
+    margin-bottom: 28px;
+}
+
+.page-header h2 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #222;
+}
+
+.page-header p {
+    margin: 0;
+    font-size: 14px;
+    color: #777;
+}
+
+/* 상세 전체 박스 */
+.inquiry-detail {
+    overflow: hidden;
+    border: 1px solid #e2e5e9;
+    border-radius: 10px;
+    background: #fff;
+}
+
+/* 상세 상단 */
+.detail-header {
+    padding: 28px 32px;
+    border-bottom: 1px solid #e7e9ec;
+}
+
+/* 제목과 상태 */
+.detail-title-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.detail-title-area h3 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: #222;
+}
+
+/* 답변 상태 */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 68px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.status-waiting {
+    color: #d94848;
+    background: #fff0f0;
+}
+
+.status-completed {
+    color: #26734d;
+    background: #eaf8f1;
+}
+
+/* 작성 정보 */
+.detail-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 30px;
+    font-size: 14px;
+    color: #555;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #333;
+}
+
+/* 문의 내용, 답변 영역 */
+.detail-section {
+    padding: 28px 32px;
+    border-bottom: 1px solid #e7e9ec;
+}
+
+.detail-section:last-child {
+    border-bottom: none;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.section-title h4 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #222;
+}
+
+.reply-date {
+    font-size: 13px;
+    color: #888;
+}
+
+/* 문의 본문 */
+.inquiry-content {
+    min-height: 180px;
+    padding: 22px;
+    border: 1px solid #eceef1;
+    border-radius: 7px;
+    background: #fafbfc;
+    color: #333;
+    font-size: 15px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+/* 답변 입력창 */
+#reply_content {
+    width: 100%;
+    min-height: 220px;
+    padding: 18px;
+    border: 1px solid #d9dde2;
+    border-radius: 7px;
+    outline: none;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+#reply_content:focus {
+    border-color: #333;
+}
+
+/* 버튼 영역 */
+.button-area {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 22px;
+}
+
+.right-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    min-width: 92px;
+    height: 42px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.btn-list {
+    border: 1px solid #cfd3d8;
+    background: #fff;
+    color: #444;
+}
+
+.btn-delete {
+    border: 1px solid #e25858;
+    background: #fff;
+    color: #d94848;
+}
+
+.btn-reply {
+    background: #222;
+    color: #fff;
+}
+
+.btn:hover {
+    opacity: 0.88;
+}
+
+/* 데이터 없음 */
+.empty-inquiry {
+    padding: 80px 20px;
+    border: 1px solid #e2e5e9;
+    border-radius: 10px;
+    background: #fff;
+    text-align: center;
+    color: #777;
+}
+
+/* 반응형 */
+@media (max-width: 768px) {
+    .admin-content {
+        padding: 25px 20px;
+    }
+
+    .detail-header,
+    .detail-section {
+        padding: 22px 20px;
+    }
+
+    .detail-info {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .button-area {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .right-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .btn {
+        width: 100%;
+    }
+}

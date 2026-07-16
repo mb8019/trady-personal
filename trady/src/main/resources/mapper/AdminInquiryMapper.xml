@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.spring.admininquiry.dao.AdminInquiryMapper">
+
+    <!-- =========================
+            ResultMap
+    ========================== -->
+    <resultMap id="adminInquiryMap" type="kr.spring.admininquiry.vo.AdminInquiryVO">
+
+        <id property="inqNum" column="inq_num"/>
+        <result property="userNum" column="user_num"/>
+
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+
+        <result property="status" column="status"/>
+
+        <result property="replyContent" column="reply_content"/>
+
+        <result property="createdAt" column="created_at"/>
+        <result property="replyAt" column="reply_at"/>
+
+        <!-- USERS -->
+        <result property="writerName" column="writer_name"/>
+        <result property="userId" column="user_id"/>
+
+    </resultMap>
+
+
+
+    <!-- =========================
+            문의 목록
+    ========================== -->
+    <select id="selectInquiryList"
+            parameterType="adminInquiryVO"
+            resultMap="adminInquiryMap">
+
+        SELECT
+            i.inq_num,
+            i.user_num,
+            i.title,
+            i.content,
+            i.status,
+            i.reply_content,
+            i.created_at,
+            i.reply_at,
+
+            u.user_name AS writer_name,
+            u.user_id
+
+        FROM inquiries i
+        JOIN users u
+        ON i.user_num = u.user_num
+
+        <where>
+
+            <if test="searchStatus != null">
+                i.status = #{searchStatus}
+            </if>
+
+            <if test="keyword != null and keyword != ''">
+
+                <if test="keyfield == '1'">
+                    AND i.title LIKE '%' || #{keyword} || '%'
+                </if>
+
+                <if test="keyfield == '2'">
+                    AND i.content LIKE '%' || #{keyword} || '%'
+                </if>
+
+                <if test="keyfield == '3'">
+                    AND u.user_name LIKE '%' || #{keyword} || '%'
+                </if>
+
+            </if>
+
+        </where>
+
+        ORDER BY i.inq_num DESC
+
+    </select>
+
+
+
+    <!-- =========================
+            문의 개수
+    ========================== -->
+    <select id="selectRowCount"
+            parameterType="adminInquiryVO"
+            resultType="int">
+
+        SELECT COUNT(*)
+
+        FROM inquiries i
+        JOIN users u
+        ON i.user_num = u.user_num
+
+        <where>
+
+            <if test="searchStatus != null">
+                i.status = #{searchStatus}
+            </if>
+
+            <if test="keyword != null and keyword != ''">
+
+                <if test="keyfield == '1'">
+                    AND i.title LIKE '%' || #{keyword} || '%'
+                </if>
+
+                <if test="keyfield == '2'">
+                    AND i.content LIKE '%' || #{keyword} || '%'
+                </if>
+
+                <if test="keyfield == '3'">
+                    AND u.user_name LIKE '%' || #{keyword} || '%'
+                </if>
+
+            </if>
+
+        </where>
+
+    </select>
+
+
+
+    <!-- =========================
+            문의 상세
+    ========================== -->
+    <select id="selectInquiry"
+            parameterType="long"
+            resultMap="adminInquiryMap">
+
+        SELECT
+
+            i.inq_num,
+            i.user_num,
+            i.title,
+            i.content,
+            i.status,
+            i.reply_content,
+            i.created_at,
+            i.reply_at,
+
+            u.user_name AS writer_name,
+            u.user_id
+
+        FROM inquiries i
+        JOIN users u
+        ON i.user_num = u.user_num
+
+        WHERE i.inq_num = #{inqNum}
+
+    </select>
+
+
+
+    <!-- =========================
+            답변 등록
+    ========================== -->
+    <update id="updateReply"
+            parameterType="adminInquiryVO">
+
+        UPDATE inquiries
+        SET
+
+            reply_content = #{replyContent},
+            status = 1,
+            reply_at = SYSDATE
+
+        WHERE inq_num = #{inqNum}
+
+    </update>
+
+
+
+    <!-- =========================
+            문의 삭제
+    ========================== -->
+    <delete id="deleteInquiry"
+            parameterType="long">
+
+        DELETE
+        FROM inquiries
+        WHERE inq_num = #{inqNum}
+
+    </delete>
+
+</mapper>

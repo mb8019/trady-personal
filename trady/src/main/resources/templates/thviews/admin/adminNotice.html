@@ -97,7 +97,7 @@
                     <i class="fa-solid fa-plus"></i>
                     공지 등록
                 </a>
-<button type="button" id="deleteSelectedNotice" class="btn-delete"> 선택삭제 </button>이걸 어디에 넣어 ?
+
             </div>
 
             <!-- 공지사항 테이블 -->
@@ -150,8 +150,8 @@
                             </a>
                         </td>
 
-                        <td th:text="${notice.regDate}">2026-07-13</td>
-                        <td th:text="${notice.viewCount}">0</td>
+                       <td th:text="${#dates.format(notice.regDate, 'yyyy.MM.dd')}"></td>
+                        <td th:text="${notice.hit}">0</td>
 
                         <td>
                             <div class="action-buttons">

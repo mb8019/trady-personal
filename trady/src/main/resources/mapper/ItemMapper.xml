@@ -19,6 +19,7 @@
         <result property="compleAt" column="COMPLE_AT"/>
         <result property="isDeleted" column="IS_DELETED"/>
         <result property="sellerName" column="SELLER_NAME"/>
+        <result property="sellerPhoto" column="SELLER_PHOTO"/>
         <result property="cateName" column="CATE_NAME"/>
         <result property="thumbnail" column="THUMBNAIL"/>
     </resultMap>
@@ -63,7 +64,7 @@
     </select>
 
     <select id="findByNum" parameterType="long" resultMap="itemMap">
-        SELECT i.*, u.NICKNAME AS SELLER_NAME, c.NAME AS CATE_NAME
+        SELECT i.*, u.NICKNAME AS SELLER_NAME, u.PHOTO AS SELLER_PHOTO, c.NAME AS CATE_NAME
           FROM ITEMS i
           LEFT JOIN USERS u ON i.SELLER_NUM = u.USER_NUM
           LEFT JOIN CATEGORIES c ON i.CATE_NUM = c.CATE_NUM

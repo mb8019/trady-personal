@@ -1,7 +1,7 @@
 @charset "UTF-8";
 
 /* ==========================================
-   1. 전체 레이아웃 (좌우 분할)
+   1. 전체 레이아웃 (좌우 분할 - 여백 24px 통일)
    ========================================== */
 .report-layout {
 	display: flex;
@@ -36,6 +36,16 @@
 /* ==========================================
    2. 상단 헤더 및 탭 메뉴
    ========================================== */
+.page-header {
+	margin-bottom: 20px;
+}
+
+.page-header h1 {
+	font-size: 24px;
+	color: #333;
+	margin-bottom: 5px;
+}
+
 .tabs {
 	margin-top: 15px;
 	border-bottom: 1px solid #ddd;
@@ -45,9 +55,9 @@
 }
 
 .tabs .tab-item {
-	text-decoration: none; /* ⬅️ 't' 추가! (a 태그 파란색 밑줄 제거) */
+	text-decoration: none;
 	font-size: 15px;
-	color: #666; /* ⬅️ inherit 지우고 이걸로 통일 (기본 글씨색) */
+	color: #666;
 	cursor: pointer;
 	padding-bottom: 10px;
 }
@@ -77,6 +87,11 @@
 	border: 1px solid #ddd;
 	border-radius: 4px;
 	font-size: 13px;
+	outline: none;
+}
+
+.filter-box input[type="text"]:focus {
+	border-color: #901e2e;
 }
 
 .filter-box input[type="text"] {
@@ -89,6 +104,13 @@
 	border: 1px solid #ddd;
 	border-radius: 4px;
 	cursor: pointer;
+	color: #555;
+	transition: all 0.2s ease;
+}
+
+.btn-search:hover {
+	border-color: #901e2e;
+	color: #901e2e;
 }
 
 /* ==========================================
@@ -98,6 +120,10 @@
 	margin-bottom: 12px;
 	font-size: 14px;
 	color: #555;
+}
+
+.list-count-info strong {
+	color: #901e2e;
 }
 
 .member-table {
@@ -132,6 +158,14 @@
 	border-radius: 4px;
 	cursor: pointer;
 	font-size: 12px;
+	color: #333;
+	transition: all 0.2s ease;
+}
+
+.btn-detail:hover {
+	background: #f8f9fa;
+	border-color: #901e2e;
+	color: #901e2e;
 }
 
 /* ==========================================
@@ -145,32 +179,12 @@
 	display: inline-block;
 }
 
-/* 유형별 뱃지 색상 */
-.badge-type-USER {
-	background: #f3e5f5;
-	color: #7b1fa2;
-}
+.badge-type-USER { background: #f3e5f5; color: #7b1fa2; }
+.badge-type-POST { background: #e3f2fd; color: #1976d2; }
+.badge-type-ITEM { background: #e8f5e9; color: #388e3c; }
 
-.badge-type-POST {
-	background: #e3f2fd;
-	color: #1976d2;
-}
-
-.badge-type-ITEM {
-	background: #e8f5e9;
-	color: #388e3c;
-}
-
-/* 상태별 뱃지 색상 */
-.badge-status-0 {
-	color: #d32f2f;
-	font-weight: bold;
-}
-
-.badge-status-1 {
-	color: #388e3c;
-	font-weight: bold;
-}
+.badge-status-0 { color: #d32f2f; font-weight: bold; }
+.badge-status-1 { color: #388e3c; font-weight: bold; }
 
 /* ==========================================
    6. 우측 상세 패널 디자인
@@ -203,6 +217,11 @@
 	cursor: pointer;
 }
 
+.detail-nav-btn span:hover {
+	color: #901e2e;
+	font-weight: bold;
+}
+
 .detail-nav-btn .close-icon {
 	margin-left: 10px;
 	cursor: pointer;
@@ -213,6 +232,7 @@
 .detail-section-title {
 	margin: 20px 0 10px 0;
 	font-size: 14px;
+	font-weight: bold;
 }
 
 .detail-info-row {
@@ -253,6 +273,12 @@
 	border-radius: 4px;
 	font-size: 12px;
 	color: #555;
+	transition: all 0.2s ease;
+}
+
+.btn-more-detail:hover {
+	border-color: #901e2e;
+	color: #901e2e;
 }
 
 .status-radio-grid {
@@ -273,6 +299,11 @@
 	box-sizing: border-box;
 	resize: none;
 	font-size: 12px;
+	outline: none;
+}
+
+.status-textarea:focus {
+	border-color: #901e2e;
 }
 
 .btn-save-status {
@@ -286,10 +317,15 @@
 	font-weight: bold;
 	cursor: pointer;
 	font-size: 14px;
+	transition: background-color 0.2s;
+}
+
+.btn-save-status:hover {
+	background: #721622;
 }
 
 /* ==========================================
-   7. 하단 페이징 컴포넌트 통일 영역 (★ 보완 완료)
+   7. 하단 페이징 (★ HTML 수정 없이 CSS로 완벽 중앙 정렬 패치)
    ========================================== */
 .pagination-wrapper {
 	display: flex;
@@ -300,6 +336,11 @@
 	border-top: 1px solid #eee;
 }
 
+/* 왼쪽 빈 div 영역 (select 박스와 동일한 너비 강제 부여) */
+.pagination-wrapper > div:first-child {
+	width: 110px !important; 
+}
+
 .pagination {
 	display: flex;
 	gap: 5px;
@@ -307,7 +348,6 @@
 	justify-content: center;
 }
 
-/* PagingUtil이 생성하는 태그 정밀 매핑 */
 .pagination a, .pagination b {
 	display: flex;
 	align-items: center;
@@ -324,7 +364,6 @@
 	box-sizing: border-box;
 }
 
-/* 현재 활성화된 페이지 번호 빨간색 강조 */
 .pagination b span {
 	color: #901e2e !important;
 	font-weight: bold;
@@ -335,8 +374,9 @@
 	border-color: #901e2e;
 }
 
-/* 보기 개수 설정 select 콤보박스 디자인 */
+/* 보기 개수 설정 select 콤보박스 (왼쪽 빈칸과 동일한 너비 부여) */
 .list-count-select {
+	width: 110px; /* 오른쪽 너비 고정 */
 	padding: 6px 10px;
 	border: 1px solid #ddd;
 	border-radius: 4px;

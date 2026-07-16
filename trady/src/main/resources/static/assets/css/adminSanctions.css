@@ -1,7 +1,40 @@
 @charset "UTF-8";
 
 /* ==========================================
-   페이지 헤더 & 빵부스러기
+   1. 전체 레이아웃 (좌우 분할 - 여백, 그림자, 테두리 완벽 통일)
+   ========================================== */
+.sanction-layout {
+	display: flex;
+	gap: 24px;
+	align-items: flex-start;
+	margin-top: 24px;
+}
+
+.sanction-list-area {
+	flex: 7;
+	background: #fff;
+	padding: 24px;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+	border: 1px solid #f0f0f0;
+	min-width: 0; /* 내부 요소 넘침 방지 */
+}
+
+/* 우측 패널 기본 숨김 처리 (JS로 컨트롤) */
+.sanction-detail-area {
+	flex: 3;
+	background: #fff;
+	padding: 24px;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+	border: 1px solid #f0f0f0;
+	position: sticky;
+	top: 24px;
+	display: none;
+}
+
+/* ==========================================
+   2. 페이지 헤더 & 상단 탭 메뉴 (폰트, 여백 완벽 일치)
    ========================================== */
 .page-header {
 	margin-bottom: 20px;
@@ -13,30 +46,20 @@
 	margin-bottom: 5px;
 }
 
-.breadcrumb {
-	font-size: 13px;
-	color: #888;
-	margin-bottom: 20px;
-}
-
-/* ==========================================
-   상단 탭 메뉴 (신고 관리와 100% 동일한 테마)
-   ========================================== */
 .tabs {
-	display: flex;
+	margin-top: 15px;
 	border-bottom: 1px solid #ddd;
-	margin-bottom: 20px;
+	padding-bottom: 10px;
+	display: flex;
 	gap: 20px;
 }
 
 .tabs .tab-item {
-	padding: 12px 10px;
-	color: #666;
 	text-decoration: none;
-	font-weight: 500;
 	font-size: 15px;
-	border-bottom: 3px solid transparent;
+	color: #666;
 	cursor: pointer;
+	padding-bottom: 10px;
 }
 
 .tabs .tab-item:hover {
@@ -44,13 +67,13 @@
 }
 
 .tabs .tab-item.active {
-	color: #901e2e; /* 프로젝트 포인트 컬러 */
-	border-bottom-color: #901e2e;
 	font-weight: bold;
+	color: #901e2e; /* Trady 레드 일관성 유지 */
+	border-bottom: 2px solid #901e2e;
 }
 
 /* ==========================================
-   상단 요약 및 필터 (건수, n개씩 보기)
+   3. 상단 데이터 요약 (건수, Select 박스 일치)
    ========================================== */
 .member-top-panel {
 	display: flex;
@@ -60,6 +83,7 @@
 }
 
 .list-count-info {
+	margin-bottom: 12px;
 	font-size: 14px;
 	color: #555;
 }
@@ -69,65 +93,76 @@
 }
 
 .list-count-select {
-	padding: 5px 10px;
+	width: 110px;
+	padding: 6px 10px;
 	border: 1px solid #ddd;
 	border-radius: 4px;
-	outline: none;
 	color: #555;
+	outline: none;
+	background: #fff;
+	font-size: 13px;
 }
 
 /* ==========================================
-   좌우 레이아웃 및 제재 목록 테이블
+   4. 제재 목록 테이블 (선 굵기, 색상, 높이 일치)
    ========================================== */
-.sanction-layout {
-	display: flex;
-	gap: 20px;
-	align-items: flex-start;
-}
-
-.sanction-list-area {
-	flex: 7;
-	min-width: 0;
-	background: #fff;
-	border: 1px solid #eee;
-	border-radius: 8px;
-	box-shadow: 0 2px 5px rgba(0,0,0,0.02);
-	overflow: hidden;
-}
-
 .sanction-table {
 	width: 100%;
-	border-collapse: collapse;
 	text-align: center;
+	border-collapse: collapse;
 	font-size: 13px;
 }
 
 .sanction-table th {
 	background: #fbfbfc;
-	padding: 14px 10px;
-	border-bottom: 1px solid #eee;
+	border-top: 1px solid #333;
+	border-bottom: 1px solid #ddd;
+	height: 40px;
 	color: #333;
 	font-weight: 600;
 }
 
 .sanction-table td {
-	padding: 14px 10px;
 	border-bottom: 1px solid #eee;
+	height: 50px;
 	vertical-align: middle;
 	color: #555;
 }
 
 .sanction-table .empty-state {
+	text-align: center;
 	padding: 40px;
 	color: #999;
 }
 
-/* 뱃지 스타일 */
-.badge {
-	padding: 5px 12px;
-	border-radius: 12px;
+/* ==========================================
+   5. 버튼 디자인 (신고 관리의 btn-detail 과 규격 동일)
+   ========================================== */
+.btn-outline {
+	background: #fff;
+	border: 1px solid #ccc;
+	padding: 4px 10px;
+	border-radius: 4px;
+	cursor: pointer;
 	font-size: 12px;
-	font-weight: bold;
+	color: #333;
+	transition: all 0.2s ease;
+}
+
+.btn-outline:hover {
+	background: #f8f9fa;
+	border-color: #901e2e;
+	color: #901e2e;
+}
+
+/* ==========================================
+   6. 뱃지 스타일 (제재 전용 색상 유지하되 크기 통일)
+   ========================================== */
+.badge {
+	padding: 5px 10px;
+	border-radius: 4px;
+	font-size: 12px;
+	font-weight: 600;
 	display: inline-block;
 }
 
@@ -141,39 +176,9 @@
 	color: #901e2e;
 }
 
-/* 이력보기 버튼 */
-.btn-outline {
-	background: #fff;
-	border: 1px solid #ddd;
-	padding: 5px 12px;
-	border-radius: 4px;
-	cursor: pointer;
-	font-size: 12px;
-	color: #555;
-	transition: all 0.2s ease;
-}
-
-.btn-outline:hover {
-	background: #f8f9fa;
-	border-color: #901e2e;
-	color: #901e2e;
-}
-
 /* ==========================================
-   우측 이력 상세 패널
+   7. 우측 상세 패널 (내부 간격, 테이블 통일)
    ========================================== */
-.sanction-detail-area {
-	flex: 3;
-	background: #fff;
-	border: 1px solid #eee;
-	border-radius: 8px;
-	box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-	padding: 24px;
-	position: sticky;
-	top: 20px;
-	display: none; /* 평소엔 숨겨둠 (JS로 제어) */
-}
-
 .detail-header {
 	display: flex;
 	justify-content: space-between;
@@ -193,7 +198,7 @@
 	color: #666;
 	font-size: 12px;
 	border: 1px solid #ddd;
-	padding: 6px 10px;
+	padding: 2px 8px;
 	border-radius: 4px;
 	display: flex;
 	align-items: center;
@@ -212,8 +217,7 @@
 	margin-left: 10px;
 	cursor: pointer;
 	font-size: 14px;
-	padding-left: 8px;
-	border-left: 1px solid #ddd;
+	padding: 0 5px;
 }
 
 /* 우측 패널 내부 히스토리 테이블 */
@@ -239,33 +243,44 @@
 }
 
 /* ==========================================
-   페이징
+   8. 하단 페이징 (★ 좌우 밸런스 강제 조정으로 완벽 중앙 정렬)
    ========================================== */
 .pagination-wrapper {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	padding: 20px 0;
+	padding-top: 20px;
+	margin-top: 20px;
+	border-top: 1px solid #eee;
+}
+
+/* HTML의 인라인 스타일 100px를 무시하고 110px로 강제 대칭 맞춤 */
+.pagination-wrapper > div:first-child,
+.pagination-wrapper > div:last-child {
+	width: 110px !important; 
 }
 
 .pagination {
 	display: flex;
 	gap: 5px;
+	margin: 0 auto;
+	justify-content: center;
 }
 
 .pagination a, .pagination b {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 32px;
+	min-width: 32px;
 	height: 32px;
+	padding: 0 6px;
 	border: 1px solid #ddd;
 	border-radius: 4px;
 	color: #555;
 	text-decoration: none;
 	font-size: 13px;
 	background: #fff;
-	transition: all 0.2s ease;
+	box-sizing: border-box;
 }
 
 .pagination b span {
@@ -276,5 +291,4 @@
 .pagination a:hover {
 	background: #f8f9fa;
 	border-color: #901e2e;
-	color: #901e2e;
 }

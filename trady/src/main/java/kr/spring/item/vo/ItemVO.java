@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 상품 (ITEMS)
  * STATUS: 1 판매중 / 2 예약중 / 3 거래완료
- */  
+ */
 @Data
 public class ItemVO {
     private Long itemNum;        // ITEM_NUM (PK)
@@ -31,6 +31,7 @@ public class ItemVO {
 
     // 조인 결과(조회 편의)
     private String sellerName;   // 판매자 닉네임
+    private String sellerPhoto;  // 판매자 프로필 사진(상세 조회)
     private String cateName;     // 카테고리명 (등록 시 이름으로 받아 CATE_NUM 변환)
     private String thumbnail;    // 대표 이미지 경로
     private List<ItemImageVO> images; // 이미지 목록

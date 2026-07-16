@@ -31,8 +31,12 @@ public class MyPageApiController {
         String email    = trim(body.get("email"));
         String phone    = trim(body.get("phone"));
         String newPw    = body.get("newPassword");   // null 이면 비밀번호 미변경
+        // 프로필 사진: 키가 있을 때만 반영 ("" 이면 제거, null(키 없음) 이면 미변경)
+        String photo    = body.containsKey("photo")
+                ? ((body.get("photo") == null || body.get("photo").isBlank()) ? null : body.get("photo"))
+                : null;
 
-        myPageService.updateProfile(userId, nickname, email, phone);
+        myPageService.updateProfile(userId, nickname, email, phone, photo);
 
         if (newPw != null && !newPw.isBlank()) {
             if (newPw.length() < 8) {

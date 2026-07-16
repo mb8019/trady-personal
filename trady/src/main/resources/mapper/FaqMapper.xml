@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.spring.faq.dao.FaqMapper">
+
+    <!-- =================================
+         AdminFaqVO 매핑
+    ================================== -->
+    <resultMap id="adminFaqMap"
+               type="kr.spring.faq.vo.AdminFaqVO">
+
+        <id property="faqId"
+            column="FAQ_ID"/>
+
+        <result property="question"
+                column="QUESTION"/>
+
+        <result property="answer"
+                column="ANSWER"/>
+
+    </resultMap>
+
+
+    <!-- =================================
+         검색 조건
+         
+         keyfield
+         1 : 질문
+         2 : 답변
+         그 외 : 질문 + 답변
+    ================================== -->
+    <sql id="faqSearch">
+
+        <if test="keyword != null and keyword != ''">
+
+            <choose>
+
+                <!-- 질문 검색 -->
+                <when test="keyfield == '1'">
+                    AND QUESTION
+                    LIKE '%' || #{keyword} || '%'
+                </when>
+
+                <!-- 답변 검색 -->
+                <when test="keyfield == '2'">
+                    AND DBMS_LOB.INSTR(
+                        ANSWER,
+                        #{keyword}
+                    ) &gt; 0
+                </when>
+
+                <!-- 질문 + 답변 검색 -->
+                <otherwise>
+                    AND (
+                        QUESTION
+                        LIKE '%' || #{keyword} || '%'
+
+                        OR DBMS_LOB.INSTR(
+                            ANSWER,
+                            #{keyword}
+                        ) &gt; 0
+                    )
+                </otherwise>
+
+            </choose>
+
+        </if>
+
+    </sql>
+
+
+    <!-- =================================
+         FAQ 목록
+    ================================== -->
+    <select id="selectFaqList"
+            parameterType="kr.spring.faq.vo.AdminFaqVO"
+            resultMap="adminFaqMap">
+
+        SELECT FAQ_ID,
+               QUESTION,
+               ANSWER
+        FROM FAQ
+        WHERE 1 = 1
+
+        <include refid="faqSearch"/>
+
+        ORDER BY FAQ_ID DESC
+
+    </select>
+
+
+    <!-- =================================
+         FAQ 개수
+    ================================== -->
+    <select id="selectFaqCount"
+            parameterType="kr.spring.faq.vo.AdminFaqVO"
+            resultType="int">
+
+        SELECT COUNT(*)
+        FROM FAQ
+        WHERE 1 = 1
+
+        <include refid="faqSearch"/>
+
+    </select>
+
+
+    <!-- =================================
+         FAQ 상세 조회
+    ================================== -->
+    <select id="selectFaq"
+            parameterType="long"
+            resultMap="adminFaqMap">
+
+        SELECT FAQ_ID,
+               QUESTION,
+               ANSWER
+        FROM FAQ
+        WHERE FAQ_ID = #{faqId}
+
+    </select>
+
+
+    <!-- =================================
+         FAQ 등록
+    ================================== -->
+    <insert id="insertFaq"
+            parameterType="kr.spring.faq.vo.AdminFaqVO">
+
+        INSERT INTO FAQ (
+            FAQ_ID,
+            QUESTION,
+            ANSWER
+        )
+        VALUES (
+            FAQ_SEQ.NEXTVAL,
+            #{question},
+            #{answer}
+        )
+
+    </insert>
+
+
+    <!-- =================================
+         FAQ 수정
+    ================================== -->
+    <update id="updateFaq"
+            parameterType="kr.spring.faq.vo.AdminFaqVO">
+
+        UPDATE FAQ
+        SET QUESTION = #{question},
+            ANSWER = #{answer}
+        WHERE FAQ_ID = #{faqId}
+
+    </update>
+
+
+    <!-- =================================
+         FAQ 삭제
+    ================================== -->
+    <delete id="deleteFaq"
+            parameterType="long">
+
+        DELETE FROM FAQ
+        WHERE FAQ_ID = #{faqId}
+
+    </delete>
+
+</mapper>

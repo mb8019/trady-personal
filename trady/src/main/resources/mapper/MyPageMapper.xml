@@ -3,7 +3,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kr.spring.member.dao.MyPageMapper">
 
-    <!-- 마이페이지용 회원 조회 (기존 쿼리 — PHOTO 포함) -->
+    <!-- 마이페이지용 회원 조회 (PHOTO 포함) -->
     <select id="selectMemberForMyPage" resultType="kr.spring.member.vo.MemberVO">
         SELECT USER_NUM AS userNum, USER_ID AS userId, USER_NAME AS userName,
                NICKNAME AS nickname, EMAIL AS email, PHONE AS phone, PHOTO AS photo
@@ -11,12 +11,14 @@
          WHERE USER_NUM = #{userNum}
     </select>
 
-    <!-- 닉네임/이메일/전화번호 수정 (USERS) -->
+    <!-- 닉네임/이메일/전화번호 + (선택)프로필 사진 수정
+         photo 가 null 이면 사진은 건드리지 않음 -->
     <update id="updateProfile">
         UPDATE USERS
            SET NICKNAME = #{nickname},
                EMAIL    = #{email},
                PHONE    = #{phone}
+               <if test="photo != null">, PHOTO = #{photo,jdbcType=CLOB}</if>
          WHERE USER_ID  = #{userId}
     </update>
 
@@ -27,7 +29,7 @@
          WHERE USER_ID  = #{userId}
     </update>
 
-    <!-- 프로필 사진 파일명 저장 -->
+    <!-- 프로필 사진 파일명 저장 (USER_NUM 기준) -->
     <update id="updatePhoto">
         UPDATE USERS
            SET PHOTO = #{filename}

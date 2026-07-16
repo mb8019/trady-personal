@@ -1,92 +1,133 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
 <mapper namespace="kr.spring.customer.dao.CustomerMapper">
 
-    <!-- ===== 공지사항 (BOARDS: TYPE='NOTICE') ===== -->
-    <resultMap id="noticeMap" type="kr.spring.customer.vo.NoticeVO">
-        <id property="boardNum" column="BOARD_NUM"/>
-        <result property="title" column="TITLE"/>
-        <result property="content" column="CONTENT"/>
-        <result property="viewCount" column="VIEW_COUNT"/>
-        <result property="createdAt" column="CREATED_AT"/>
+    <!-- ===========================
+            Inquiry ResultMap
+    ============================ -->
+    <resultMap id="InquiryResultMap" type="kr.spring.customer.vo.InquiryVO">
+
+        <id property="inqNum" column="inq_num"/>
+
+        <result property="userNum" column="user_num"/>
+
+        <result property="title" column="title"/>
+
+        <result property="content" column="content"/>
+
+        <result property="status" column="status"/>
+
+        <result property="replyContent" column="reply_content"/>
+
+        <result property="createdAt" column="created_at"/>
+
+        <result property="replyAt" column="reply_at"/>
+
     </resultMap>
 
-    <select id="findNotices" resultMap="noticeMap">
-        SELECT BOARD_NUM, TITLE, CONTENT, VIEW_COUNT, CREATED_AT
-          FROM BOARDS
-         WHERE TYPE = 'NOTICE' AND IS_DELETED = 0
-         ORDER BY CREATED_AT DESC
+
+    <!-- ===========================
+            문의 목록
+    ============================ -->
+    <select id="findInquiries"
+            parameterType="long"
+            resultMap="InquiryResultMap">
+
+        SELECT
+            inq_num,
+            user_num,
+            title,
+            content,
+            status,
+            reply_content,
+            created_at,
+            reply_at
+        FROM inquiries
+        WHERE user_num = #{userNum}
+        ORDER BY inq_num DESC
+
     </select>
 
-    <select id="findNotice" parameterType="long" resultMap="noticeMap">
-        SELECT BOARD_NUM, TITLE, CONTENT, VIEW_COUNT, CREATED_AT
-          FROM BOARDS
-         WHERE BOARD_NUM = #{boardNum}
+
+    <!-- ===========================
+            문의 상세
+    ============================ -->
+    <select id="findInquiry"
+            parameterType="long"
+            resultMap="InquiryResultMap">
+
+        SELECT
+            inq_num,
+            user_num,
+            title,
+            content,
+            status,
+            reply_content,
+            created_at,
+            reply_at
+        FROM inquiries
+        WHERE inq_num = #{inqNum}
+
     </select>
 
-    <update id="increaseNoticeView" parameterType="long">
-        UPDATE BOARDS SET VIEW_COUNT = VIEW_COUNT + 1 WHERE BOARD_NUM = #{boardNum}
-    </update>
 
-    <!-- ===== FAQ ===== -->
-    <select id="findFaqs" resultType="kr.spring.customer.vo.FaqVO">
-        SELECT FAQ_ID AS faqId, QUESTION AS question, ANSWER AS answer
-          FROM FAQ
-        <where>
-            <if test="category != null and category != ''">
-                CATEGORY = #{category}
-            </if>
-        </where>
-         ORDER BY FAQ_ID
-    </select>
+    <!-- ===========================
+            문의 등록
+    ============================ -->
+    <insert id="insertInquiry"
+            parameterType="InquiryVO">
 
-    <!-- ===== 1:1 문의 (INQUIRIES) ===== -->
-    <resultMap id="inquiryMap" type="kr.spring.customer.vo.InquiryVO">
-        <id property="inqNum" column="INQ_NUM"/>
-        <result property="userNum" column="USER_NUM"/>
-        <result property="title" column="TITLE"/>
-        <result property="content" column="CONTENT"/>
-        <result property="status" column="STATUS"/>
-        <result property="replyContent" column="REPLY_CONTENT"/>
-        <result property="createdAt" column="CREATED_AT"/>
-        <result property="replyAt" column="REPLY_AT"/>
-        <result property="writerName" column="WRITER_NAME"/>
-    </resultMap>
+        INSERT INTO inquiries
+        (
+            inq_num,
+            user_num,
+            title,
+            content,
+            status,
+            created_at
+        )
+        VALUES
+        (
+            inquiries_seq.NEXTVAL,
+            #{userNum},
+            #{title},
+            #{content},
+            0,
+            SYSDATE
+        )
 
-    <select id="findInquiries" resultMap="inquiryMap">
-        SELECT i.*, u.NICKNAME AS WRITER_NAME
-          FROM INQUIRIES i LEFT JOIN USERS u ON i.USER_NUM = u.USER_NUM
-        <where>
-            <if test="userNum != null">
-                i.USER_NUM = #{userNum}
-            </if>
-        </where>
-         ORDER BY i.CREATED_AT DESC
-    </select>
-
-    <select id="findInquiry" parameterType="long" resultMap="inquiryMap">
-        SELECT i.*, u.NICKNAME AS WRITER_NAME
-          FROM INQUIRIES i LEFT JOIN USERS u ON i.USER_NUM = u.USER_NUM
-         WHERE i.INQ_NUM = #{inqNum}
-    </select>
-
-    <insert id="insertInquiry" parameterType="kr.spring.customer.vo.InquiryVO">
-        <selectKey keyProperty="inqNum" resultType="long" order="BEFORE">
-            SELECT SEQ_INQUIRIES.NEXTVAL FROM DUAL
-        </selectKey>
-        INSERT INTO INQUIRIES (INQ_NUM, USER_NUM, TITLE, CONTENT, STATUS, CREATED_AT)
-        VALUES (#{inqNum}, #{userNum}, #{title}, #{content}, 0, SYSDATE)
     </insert>
 
-    <update id="answerInquiry" parameterType="kr.spring.customer.vo.InquiryVO">
-        UPDATE INQUIRIES
-           SET REPLY_CONTENT = #{replyContent}, STATUS = 1, REPLY_AT = SYSDATE
-         WHERE INQ_NUM = #{inqNum}
+
+    <!-- ===========================
+            관리자 답변
+    ============================ -->
+    <update id="answerInquiry"
+            parameterType="InquiryVO">
+
+        UPDATE inquiries
+        SET
+            reply_content = #{replyContent},
+            status = 1,
+            reply_at = SYSDATE
+        WHERE inq_num = #{inqNum}
+
     </update>
 
-    <delete id="deleteInquiry" parameterType="long">
-        DELETE FROM INQUIRIES WHERE INQ_NUM = #{inqNum}
+
+    <!-- ===========================
+            문의 삭제
+    ============================ -->
+    <delete id="deleteInquiry"
+            parameterType="long">
+
+        DELETE
+        FROM inquiries
+        WHERE inq_num = #{inqNum}
+
     </delete>
 
 </mapper>

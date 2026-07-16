@@ -1,91 +1,123 @@
 package kr.spring.customer.controller;
 
-import kr.spring.customer.vo.*;
-import kr.spring.customer.service.*;
-
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
-import java.security.Principal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-/**
- * 고객센터 컨트롤러 — 공지사항 / 자주 묻는 질문(FAQ) / 1:1 문의
- */
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import kr.spring.customer.service.CustomerService;
+import kr.spring.customer.vo.InquiryVO;
+import kr.spring.member.service.MemberService;
+import kr.spring.member.vo.MemberVO;
+import lombok.RequiredArgsConstructor;
+
 @Controller
 @RequiredArgsConstructor
+@RequestMapping("/customer")
 public class CustomerController {
 
     private final CustomerService customerService;
+    private final MemberService memberService;
 
-    /* ===== 화면 ===== */
-    @GetMapping("/notice-list.html")
-    public String noticeList() { return "thviews/customer/notice-list"; }
 
-    @GetMapping("/faq-list.html")
-    public String faqList() { return "thviews/customer/faq-list"; }
+    /*
+     * 문의 작성 페이지
+     */
+    @GetMapping("/inquiry/write")
+    public String inquiryWriteForm() {
 
-    // 1:1 문의는 로그인 사용자만 이용 — 직접 URL 접근까지 서버에서 최종 차단
-    @GetMapping("/inquiry-list.html")
-    public String inquiryList(Principal principal) {
-        if (principal == null) return "redirect:/member/login";
+        return "thviews/customer/inquiryWrite";
+    }
+
+
+    /*
+     * 문의 등록
+     */
+    @PostMapping("/inquiry/write")
+    @ResponseBody
+    public Map<String, String> writeInquiry(
+            InquiryVO inquiry,
+            Authentication authentication) {
+
+        Map<String, String> map = new HashMap<>();
+
+        // 로그인하지 않은 경우
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) {
+
+            map.put("result", "logout");
+            return map;
+        }
+
+        // Spring Security에 저장된 로그인 아이디
+        String userId = authentication.getName();
+
+        // 아이디로 회원 정보 조회
+        MemberVO member =
+                memberService.selectMemberByUserId(userId);
+
+        if (member == null) {
+
+            map.put("result", "memberNotFound");
+            return map;
+        }
+
+        // 로그인 회원번호를 문의 VO에 저장
+        inquiry.setUserNum(member.getUserNum());
+
+        // 문의 등록
+        customerService.insertInquiry(inquiry);
+
+        map.put("result", "success");
+
+        return map;
+    }
+
+
+    /*
+     * 내 문의 목록
+     */
+    @GetMapping("/inquiry/list")
+    public String inquiryList(
+            Authentication authentication,
+            Model model) {
+
+        // 로그인하지 않은 경우 로그인 페이지로 이동
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) {
+
+            return "redirect:/member/login";
+        }
+
+        // 로그인한 사용자의 아이디
+        String userId = authentication.getName();
+
+        // 아이디로 회원 정보 조회
+        MemberVO member =
+                memberService.selectMemberByUserId(userId);
+
+        // 회원 정보를 찾지 못한 경우
+        if (member == null) {
+
+            return "redirect:/member/login";
+        }
+
+        // 로그인 회원 번호
+        Long userNum = member.getUserNum();
+
+        // 로그인한 사용자가 작성한 문의 목록
+        List<InquiryVO> list =
+                customerService.findInquiries(userNum);
+
+        // HTML에서 사용할 데이터 전달
+        model.addAttribute("list", list);
+
         return "thviews/customer/inquiry-list";
-    }
-
-    @GetMapping("/inquiry-write.html")
-    public String inquiryWrite(Principal principal) {
-        if (principal == null) return "redirect:/member/login";
-        return "thviews/customer/inquiry-write";
-    }
-
-    @GetMapping("/inquiry-detail.html")
-    public String inquiryDetail(Principal principal) {
-        if (principal == null) return "redirect:/member/login";
-        return "thviews/customer/inquiry-detail";
-    }
-
-    /* ===== 데이터 API ===== */
-
-    // 공지사항
-    @GetMapping("/api/notices")
-    @ResponseBody
-    public List<NoticeVO> apiNotices() { return customerService.notices(); }
-
-    @GetMapping("/api/notices/{boardNum}")
-    @ResponseBody
-    public NoticeVO apiNotice(@PathVariable Long boardNum) { return customerService.notice(boardNum); }
-
-    // FAQ
-    @GetMapping("/api/faqs")
-    @ResponseBody
-    public List<FaqVO> apiFaqs(@RequestParam(required = false) String category) {
-        return customerService.faqs(category);
-    }
-
-    // 1:1 문의
-    @GetMapping("/api/inquiries")
-    @ResponseBody
-    public List<InquiryVO> apiInquiries(@RequestParam(required = false) Long userNum) {
-        return customerService.inquiries(userNum);
-    }
-
-    @GetMapping("/api/inquiries/{inqNum}")
-    @ResponseBody
-    public InquiryVO apiInquiry(@PathVariable Long inqNum) {
-        return customerService.inquiry(inqNum);
-    }
-
-    @PostMapping("/api/inquiries")
-    @ResponseBody
-    public String apiWriteInquiry(@RequestBody InquiryVO inquiry) {
-        customerService.writeInquiry(inquiry);
-        return "ok";
-    }
-
-    @DeleteMapping("/api/inquiries/{inqNum}")
-    @ResponseBody
-    public String apiDeleteInquiry(@PathVariable Long inqNum) {
-        customerService.removeInquiry(inqNum);
-        return "ok";
     }
 }

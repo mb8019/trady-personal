@@ -3,6 +3,8 @@
 tradyInitHeader('');
 
 (function () {
+	
+	initInquiryWrite();
   var SS_KEY = 'trady_inquiries';
 
   /* 세션 문의 목록 (시드 + 사용자가 작성한 것) */
@@ -94,24 +96,269 @@ tradyInitHeader('');
     }).join('');
   }
 
-  /* ===== 1:1 문의 작성 ===== */
+  /* ========================================
+     1:1 문의 작성
+  ======================================== */
   function initInquiryWrite() {
-    var btn = document.getElementById('inqSubmit');
-    if (!btn) return;
-    btn.onclick = function () {
-      var cat = document.getElementById('inqCategory').value;
-      var title = document.getElementById('inqTitle').value.trim();
-      var content = document.getElementById('inqContent').value.trim();
-      var err = document.getElementById('inqError');
-      if (!title || !content) {
-        if (err) { err.style.display = 'block'; err.textContent = '제목과 내용을 모두 입력해 주세요.'; }
-        return;
+
+      // 문의 등록 버튼
+      const $submitBtn = $('#inqSubmit');
+
+      /*
+       * 현재 페이지에 문의 등록 버튼이 없으면
+       * 문의 작성 페이지가 아니므로 실행 종료
+       */
+      if ($submitBtn.length === 0) {
+          return;
       }
-      var list = loadInquiries();
-      list.unshift({ inqNum: nextNum(list), category: cat, title: title, status: 0, date: today(), content: content, reply: '', replyDate: '' });
-      saveInquiries(list);
-      location.href = '/inquiry-list.html';
-    };
+
+
+      /*
+       * 문의 등록 버튼 클릭
+       */
+      $submitBtn.on('click', function () {
+
+          // 제목 입력값
+          const title = $('#inqTitle').val().trim();
+
+          // 내용 입력값
+          const content = $('#inqContent').val().trim();
+
+          // 오류 메시지 영역
+          const $error = $('#inqError');
+
+
+          /*
+           * 기존 오류 메시지 초기화
+           */
+          hideInquiryError();
+
+
+          /*
+           * 제목 검사
+           */
+          if (title === '') {
+
+              showInquiryError('문의 제목을 입력해 주세요.');
+
+              $('#inqTitle').focus();
+
+              return;
+          }
+
+
+          /*
+           * 내용 검사
+           */
+          if (content === '') {
+
+              showInquiryError('문의 내용을 입력해 주세요.');
+
+              $('#inqContent').focus();
+
+              return;
+          }
+
+
+          /*
+           * CSRF 토큰 정보
+           *
+           * inquiryWrite.html의 meta 태그에서 가져옴
+           */
+          const csrfToken =
+              $('meta[name="_csrf"]').attr('content');
+
+          const csrfHeader =
+              $('meta[name="_csrf_header"]').attr('content');
+
+
+          /*
+           * 중복 등록 방지를 위해 버튼 비활성화
+           */
+          $submitBtn.prop('disabled', true);
+
+
+          /*
+           * 서버로 문의 등록 요청
+           */
+          $.ajax({
+
+              // CustomerController의 문의 등록 주소
+              url: '/customer/inquiry/write',
+
+              // POST 방식
+              type: 'post',
+
+              /*
+               * 서버로 전송할 데이터
+               *
+               * InquiryVO의 필드명과 같아야 함
+               */
+              data: {
+                  title: title,
+                  content: content
+              },
+
+              // 서버에서 JSON으로 응답받음
+              dataType: 'json',
+
+
+              /*
+               * 서버 요청을 보내기 직전에 실행
+               */
+              beforeSend: function (xhr) {
+
+                  /*
+                   * Spring Security CSRF 토큰을
+                   * 요청 헤더에 저장
+                   */
+                  if (csrfHeader && csrfToken) {
+
+                      xhr.setRequestHeader(
+                          csrfHeader,
+                          csrfToken
+                      );
+                  }
+              },
+
+
+              /*
+               * 서버 통신 성공
+               */
+              success: function (param) {
+
+                  /*
+                   * 문의 등록 성공
+                   */
+                  if (param.result === 'success') {
+
+                      alert('문의가 등록되었습니다.');
+
+                      /*
+                       * 문의 목록 페이지로 이동
+                       */
+                      location.href =
+                          '/customer/inquiry/list';
+
+                      return;
+                  }
+
+
+                  /*
+                   * 로그인하지 않은 상태
+                   */
+                  if (param.result === 'logout') {
+
+                      alert('로그인이 필요한 서비스입니다.');
+
+                      location.href =
+                          '/member/login';
+
+                      return;
+                  }
+
+
+                  /*
+                   * 회원 정보를 찾지 못한 경우
+                   */
+                  if (param.result === 'memberNotFound') {
+
+                      alert('회원 정보를 찾을 수 없습니다.');
+
+                      $submitBtn.prop('disabled', false);
+
+                      return;
+                  }
+
+
+                  /*
+                   * 정의되지 않은 결과
+                   */
+                  alert('문의 등록 중 오류가 발생했습니다.');
+
+                  $submitBtn.prop('disabled', false);
+              },
+
+
+              /*
+               * 서버 통신 실패
+               */
+              error: function (xhr) {
+
+                  console.log('문의 등록 오류');
+                  console.log('HTTP 상태 코드:', xhr.status);
+                  console.log('서버 응답:', xhr.responseText);
+
+
+                  /*
+                   * CSRF 또는 접근 권한 오류
+                   */
+                  if (xhr.status === 403) {
+
+                      alert(
+                          '요청 권한이 없거나 CSRF 인증에 실패했습니다.'
+                      );
+
+                  } else if (xhr.status === 401) {
+
+                      alert('로그인이 필요한 서비스입니다.');
+
+                      location.href =
+                          '/member/login';
+
+                  } else {
+
+                      alert(
+                          '서버 통신 중 오류가 발생했습니다.'
+                      );
+                  }
+
+
+                  /*
+                   * 다시 등록할 수 있도록 버튼 활성화
+                   */
+                  $submitBtn.prop('disabled', false);
+              }
+
+          });
+
+      });
+
+
+      /*
+       * 제목이나 내용에 다시 입력하면
+       * 기존 오류 메시지 숨김
+       */
+      $('#inqTitle, #inqContent').on('input', function () {
+
+          hideInquiryError();
+
+      });
+
+  }
+
+
+  /* ========================================
+     문의 작성 오류 메시지 표시
+  ======================================== */
+  function showInquiryError(message) {
+
+      $('#inqError')
+          .text(message)
+          .show();
+
+  }
+
+
+  /* ========================================
+     문의 작성 오류 메시지 숨김
+  ======================================== */
+  function hideInquiryError() {
+
+      $('#inqError')
+          .text('')
+          .hide();
+
   }
 
   /* ===== 1:1 문의 상세 ===== */

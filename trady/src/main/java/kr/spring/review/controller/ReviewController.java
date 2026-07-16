@@ -1,34 +1,39 @@
 package kr.spring.review.controller;
 
-import kr.spring.review.vo.*;
-import kr.spring.review.dao.*;
-import kr.spring.review.service.*;
-
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * 거래 후기 컨트롤러
- */
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import kr.spring.notification.service.NotificationService;
+import kr.spring.review.service.ReviewService;
+import kr.spring.review.vo.ReviewVO;
+import lombok.RequiredArgsConstructor;
+
 @Controller
 @RequiredArgsConstructor
 public class ReviewController {
 
     private final ReviewService reviewService;
-    private final kr.spring.notification.service.NotificationService notificationService;
+    private final NotificationService notificationService;
 
     @GetMapping("/review-list.html")
-    public String list() { return "thviews/member/review-list"; }
+    public String list() {
+        return "thviews/member/review-list";
+    }
 
     @GetMapping("/review-write.html")
-    public String write() { return "thviews/member/review-write"; }
+    public String write() {
+        return "thviews/member/review-write";
+    }
 
-    /* ===== 데이터 API ===== */
     @GetMapping("/api/reviews/received")
     @ResponseBody
     public List<ReviewVO> apiReceived(@RequestParam Long targetNum) {
@@ -39,34 +44,46 @@ public class ReviewController {
     @ResponseBody
     public Map<String, Object> apiWrite(@RequestBody ReviewVO review, Principal principal) {
         Map<String, Object> res = new HashMap<>();
+
         if (principal == null) {
             res.put("ok", false);
             res.put("msg", "로그인이 필요합니다.");
             return res;
         }
-        // 작성자 = 로그인 사용자 (클라이언트 값 신뢰하지 않음)
-        Long buyerNum = reviewService.findUserNumById(principal.getName());
-        if (buyerNum == null) {
+
+        Long writerNum = reviewService.findUserNumById(principal.getName());
+        if (writerNum == null) {
             res.put("ok", false);
             res.put("msg", "회원 정보를 찾을 수 없습니다.");
             return res;
         }
-        // 본인에게는 후기 작성 불가
-        if (review.getTargetNum() != null && review.getTargetNum().equals(buyerNum)) {
+        if (review.getItemNum() == null || review.getContent() == null || review.getContent().trim().isEmpty()) {
             res.put("ok", false);
-            res.put("msg", "본인에게는 거래 후기를 작성할 수 없습니다.");
+            res.put("msg", "상품과 후기 내용을 확인해 주세요.");
             return res;
         }
-        review.setBuyerNum(buyerNum);
-        reviewService.write(
-        	    review.getItemNum(),
-        	    buyerNum,
-        	    review.getScore(),
-        	    review.getContent()
-        	);
-        // 후기 대상자에게 "새 거래 후기" 알림 생성
-        notificationService.notify(review.getTargetNum(), "새 거래 후기", "/mypage.html?tab=reviews", "새로운 거래 후기가 도착했어요.");
-        res.put("ok", true);
+
+        try {
+            // 대상 회원은 클라이언트 값이 아니라 거래 정보에서 계산한다.
+            Long targetNum = reviewService.write(
+                    review.getItemNum(), writerNum, review.getScore(), review.getContent().trim());
+            if (targetNum == null) {
+                res.put("ok", false);
+                res.put("msg", "거래 완료 내역이 없거나 이미 후기를 작성했습니다.");
+                return res;
+            }
+
+            // 알림 실패가 이미 저장된 후기를 실패로 표시하지 않게 한다.
+            try {
+                notificationService.notify(targetNum, "새 거래 후기", "/mypage.html?tab=reviews", "새로운 거래 후기가 등록되었습니다.");
+            } catch (Exception ignored) {
+                // 후기 등록 자체는 성공했으므로 알림 오류만 무시한다.
+            }
+            res.put("ok", true);
+        } catch (Exception e) {
+            res.put("ok", false);
+            res.put("msg", "후기 등록 중 오류가 발생했습니다.");
+        }
         return res;
     }
 }

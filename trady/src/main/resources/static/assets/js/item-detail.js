@@ -56,7 +56,9 @@ tradyInitHeader('market');
         '<div class="d-price">'+T.won(v.price||0)+'</div>'+
         '<div class="d-divider"></div>'+
         '<a class="d-seller" href="/seller.html?name='+encodeURIComponent(v.sellerName||'')+'">'+
-          '<div class="avatar" style="width:48px;height:48px">'+userSvg()+'</div>'+
+          '<div class="avatar" style="width:48px;height:48px;overflow:hidden">'+
+            (v.sellerPhoto ? '<img src="'+(String(v.sellerPhoto).indexOf('data:')===0?v.sellerPhoto:'/assets/upload/'+v.sellerPhoto)+'" style="width:100%;height:100%;object-fit:cover" alt="">' : userSvg())+
+          '</div>'+
           '<div style="flex:1"><div class="nm">'+esc(v.sellerName||'판매자')+'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c3b4b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></div><div class="rg">'+esc(v.region||'')+'</div></div>'+
         '</a>'+
         actions +

@@ -3,6 +3,13 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kr.spring.review.dao.ReviewMapper">
 
+    <!-- Spring Security의 로그인 아이디로 실제 회원 번호를 조회한다. -->
+    <select id="findUserNumById" parameterType="string" resultType="long">
+        SELECT USER_NUM
+          FROM USERS
+         WHERE USER_ID = #{id}
+    </select>
+
     <resultMap id="reviewMap" type="kr.spring.review.vo.ReviewVO">
         <id property="reviewNum" column="REVIEW_NUM"/>
         <result property="itemNum" column="ITEM_NUM"/>
@@ -54,6 +61,7 @@
                      ELSE NULL END)
           FROM TRADE t
          WHERE t.ITEM_NUM = #{itemNum}
+           AND (t.SELLER_NUM = #{writerNum} OR t.BUYER_NUM = #{writerNum})
     </select>
 
     <insert id="insert" parameterType="kr.spring.review.vo.ReviewVO">

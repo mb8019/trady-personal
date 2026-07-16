@@ -17,8 +17,8 @@ public class MyPageService {
     private final PasswordEncoder passwordEncoder;   // SecurityConfig 의 BCrypt 빈 주입
 
     @Transactional
-    public void updateProfile(String userId, String nickname, String email, String phone) {
-        myPageMapper.updateProfile(userId, nickname, email, phone);
+    public void updateProfile(String userId, String nickname, String email, String phone, String photo) {
+        myPageMapper.updateProfile(userId, nickname, email, phone, photo);
     }
 
     @Transactional

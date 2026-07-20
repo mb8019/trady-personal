@@ -1,6 +1,8 @@
 package kr.spring.customer.dao;
 
 import kr.spring.customer.vo.*;
+import kr.spring.faq.vo.AdminFaqVO;
+
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import java.util.List;
@@ -14,7 +16,8 @@ public interface CustomerMapper {
     int increaseNoticeView(Long boardNum);
 
     /* ===== FAQ ===== */
-    List<FaqVO> findFaqs(@Param("category") String category);
+    List<AdminFaqVO> selectFaqList();
+   
 
     /* ===== 1:1 문의 (INQUIRIES) ===== */
     List<InquiryVO> findInquiries(@Param("userNum") Long userNum);

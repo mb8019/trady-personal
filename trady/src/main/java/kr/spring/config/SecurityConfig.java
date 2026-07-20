@@ -64,7 +64,7 @@ public class SecurityConfig {
 				.csrf(csrf -> csrf.ignoringRequestMatchers("/api/**")).authorizeHttpRequests(authorize -> authorize
 						// 롤 설정을 먼저 하고 permitAll()를 호출해야 정상적으로 롤이 지정됨
 						// /admin/**: ROLE_ADMIN 권한 필요 지정
-						.requestMatchers("/assets/**", "/", "/main/**", "/member/**", "/index.html",
+						.requestMatchers( "/customer/faq","/assets/**", "/", "/main/**", "/member/**", "/index.html",
 
 								"/item-list.html", "/item-detail.html", "/seller.html",
 

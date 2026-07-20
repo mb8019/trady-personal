@@ -69,3 +69,81 @@
 .inq-reply .r-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#D62F54;}
 .inq-reply .r-body{font-size:14.5px;line-height:1.75;color:#3a3133;margin-top:10px;white-space:pre-wrap;}
 .inq-wait{margin:0 28px 28px;background:#FCEEE3;border-radius:14px;padding:18px 22px;font-size:14px;color:#B85E1E;font-weight:600;text-align:center;}
+
+
+/* =========================
+   FAQ 목록
+========================= */
+
+.faq-list {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+   
+}
+
+.faq-item {
+    border-bottom: 1px solid #eadfe2;
+    background: #fff;
+}
+
+.faq-question {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    padding: 22px 24px;
+
+    border: 0;
+    background: #fff;
+
+    text-align: left;
+    cursor: pointer;
+}
+
+.faq-question .q {
+    flex-shrink: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #e53559;
+}
+
+.faq-question .title {
+    flex: 1;
+    font-size: 16px;
+    font-weight: 600;
+    color: #352b2e;
+}
+
+.faq-question .arrow {
+    flex-shrink: 0;
+    font-size: 20px;
+    color: #9d8e92;
+    transition: transform 0.2s;
+}
+
+.faq-answer {
+    display: none;
+    position: relative;
+
+    padding: 22px 24px 22px 58px;
+
+    background: #faf7f8;
+    color: #62565a;
+    line-height: 1.7;
+}
+
+.faq-answer .a {
+    position: absolute;
+    top: 22px;
+    left: 24px;
+
+    font-size: 18px;
+    font-weight: 700;
+    color: #7a1d37;
+}
+
+.faq-item.open .arrow {
+    transform: rotate(180deg);
+}

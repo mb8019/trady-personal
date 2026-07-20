@@ -5,6 +5,7 @@ import java.util.List;
 import kr.spring.customer.vo.FaqVO;
 import kr.spring.customer.vo.InquiryVO;
 import kr.spring.customer.vo.NoticeVO;
+import kr.spring.faq.vo.AdminFaqVO;
 
 public interface CustomerService {
 
@@ -17,8 +18,8 @@ public interface CustomerService {
 
     /* ===== FAQ ===== */
 
-    List<FaqVO> findFaqs(String category);
-
+  
+    List<AdminFaqVO> selectFaqList();
 
     /* ===== 1:1 문의 ===== */
 

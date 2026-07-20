@@ -130,4 +130,36 @@
 
     </delete>
 
+<!-- ===========================
+        고객 FAQ ResultMap
+============================ -->
+<resultMap id="FaqResultMap"
+           type="kr.spring.faq.vo.AdminFaqVO">
+
+    <id property="faqId"
+        column="FAQ_ID"/>
+
+    <result property="question"
+            column="QUESTION"/>
+
+    <result property="answer"
+            column="ANSWER"/>
+
+</resultMap>
+
+
+<!-- ===========================
+        고객 FAQ 전체 목록
+============================ -->
+<select id="selectFaqList"
+        resultMap="FaqResultMap">
+
+    SELECT
+        FAQ_ID,
+        QUESTION,
+        ANSWER
+    FROM FAQ
+    ORDER BY FAQ_ID DESC
+
+</select>
 </mapper>

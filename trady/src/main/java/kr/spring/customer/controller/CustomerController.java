@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import kr.spring.customer.service.CustomerService;
 import kr.spring.customer.vo.InquiryVO;
+import kr.spring.faq.vo.AdminFaqVO;
 import kr.spring.member.service.MemberService;
 import kr.spring.member.vo.MemberVO;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +23,7 @@ public class CustomerController {
 
     private final CustomerService customerService;
     private final MemberService memberService;
-
+   
 
     /*
      * 문의 작성 페이지
@@ -166,5 +167,21 @@ public class CustomerController {
 
         return "thviews/customer/inquiry-detail";
     }
+    
+//    /*
+//     * FAQ 목록
+//     */
+   @GetMapping("/faq")
+   public String faq(Model model) {
+
+        model.addAttribute(
+            "faqList",
+          customerService.selectFaqList()
+       );
+
+      return "thviews/customer/faq-list";
+   }
+
+//    
     
 }

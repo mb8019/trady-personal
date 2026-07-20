@@ -191,24 +191,30 @@ function hideInquiryError() {
 
 function initFaq() {
 
-    const $faq = $('.faq-item');
+    const $faqItems = $('.faq-item');
 
-    if ($faq.length === 0) {
-
+    if ($faqItems.length === 0) {
         return;
-
     }
 
-    $('.faq-q').off('click').on('click', function () {
+    /*
+     * 질문 클릭 시 답변 열기/닫기
+     */
+    $('.faq-question')
+        .off('click')
+        .on('click', function () {
 
-        $(this)
-            .parent()
-            .toggleClass('open');
+            const $faqItem = $(this).closest('.faq-item');
 
-    });
+            $faqItem.toggleClass('open');
+
+            $faqItem
+                .find('.faq-answer')
+                .stop()
+                .slideToggle(200);
+        });
 
 }
-
 
 
 /* ==========================================================

@@ -9,15 +9,17 @@ import kr.spring.customer.dao.CustomerMapper;
 import kr.spring.customer.vo.FaqVO;
 import kr.spring.customer.vo.InquiryVO;
 import kr.spring.customer.vo.NoticeVO;
+import kr.spring.faq.dao.FaqMapper;
+import kr.spring.faq.vo.AdminFaqVO;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class CustomerServiceImpl implements CustomerService {
-
+	
     private final CustomerMapper customerMapper;
-
+    
     /* ===== 공지사항 ===== */
 
     @Override
@@ -33,11 +35,11 @@ public class CustomerServiceImpl implements CustomerService {
 
     /* ===== FAQ ===== */
 
+   
     @Override
-    public List<FaqVO> findFaqs(String category) {
-        return customerMapper.findFaqs(category);
+    public List<AdminFaqVO> selectFaqList() {
+        return customerMapper.selectFaqList();
     }
-
 
     /* ===== 1:1 문의 ===== */
 

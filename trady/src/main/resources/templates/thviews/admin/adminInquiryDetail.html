@@ -1,182 +1,244 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layouts/adminLayout}">
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>1:1 문의 상세</title>
 
-    <th:block layout:fragment="pageCss">
-        <link rel="stylesheet"
-              th:href="@{/assets/css/admin/adminInquiryDetail.css}">
-    </th:block>
+    <!-- 관리자 공통 CSS -->
+    <link rel="stylesheet"
+          th:href="@{/assets/css/common.css}">
+
+    <!-- 관리자 사이드바 CSS -->
+    <link rel="stylesheet"
+          th:href="@{/assets/css/adminSidebar.css}">
+
+    <!-- 문의 상세 CSS -->
+    <link rel="stylesheet"
+          th:href="@{/assets/css/adminInquiryDetail.css}">
 </head>
 
 <body>
 
-<th:block layout:fragment="content">
+<div class="wrapper">
 
-    <div class="admin-content">
+    <!-- 관리자 사이드바 -->
+    <div th:replace="~{fragments/adminSidebar :: adminSidebar('inquiry')}"></div>
 
-        <!-- 페이지 제목 -->
-        <div class="page-header">
-            <h2>1:1 문의 상세</h2>
-            <p>회원이 작성한 문의 내용을 확인하고 답변을 등록할 수 있습니다.</p>
-        </div>
+    <!-- 오른쪽 본문 -->
+    <main class="content">
 
-        <!-- 문의가 존재할 때 -->
-        <div class="inquiry-detail"
-             th:if="${inquiry != null}">
+        <div class="admin-content">
 
-            <!-- 문의 기본 정보 -->
-            <div class="detail-header">
-
-                <div class="detail-title-area">
-                    <span class="status-badge status-waiting"
-                          th:if="${inquiry.status == 0}">
-                        미답변
-                    </span>
-
-                    <span class="status-badge status-completed"
-                          th:if="${inquiry.status == 1}">
-                        답변완료
-                    </span>
-
-                    <h3 th:text="${inquiry.title}">
-                        문의 제목
-                    </h3>
-                </div>
-
-                <div class="detail-info">
-
-                    <div class="info-item">
-                        <span class="info-label">문의 번호</span>
-                        <span th:text="${inquiry.inqNum}">1</span>
-                    </div>
-
-                    <div class="info-item">
-                        <span class="info-label">작성자</span>
-                        <span th:text="${inquiry.writerName}">
-                            작성자
-                        </span>
-                    </div>
-
-                    <div class="info-item">
-                        <span class="info-label">아이디</span>
-                        <span th:text="${inquiry.userId}">
-                            user01
-                        </span>
-                    </div>
-
-                    <div class="info-item">
-                        <span class="info-label">작성일</span>
-                        <span th:text="${#dates.format(
-                                inquiry.createdAt,
-                                'yyyy-MM-dd HH:mm')}">
-                            2026-07-16 14:00
-                        </span>
-                    </div>
-
-                </div>
-
+            <!-- 페이지 제목 -->
+            <div class="page-header">
+                <h2>1:1 문의 상세</h2>
+                <p>
+                    회원이 작성한 문의 내용을 확인하고
+                    답변을 등록할 수 있습니다.
+                </p>
             </div>
 
-            <!-- 문의 내용 -->
-            <div class="detail-section">
+            <!-- 문의가 존재할 때 -->
+            <div class="inquiry-detail"
+                 th:if="${inquiry != null}">
 
-                <div class="section-title">
-                    <h4>문의 내용</h4>
-                </div>
+                <!-- 문의 기본 정보 -->
+                <div class="detail-header">
 
-                <div class="inquiry-content"
-                     th:text="${inquiry.content}">
-                    문의 내용이 표시됩니다.
-                </div>
+                    <div class="detail-title-area">
 
-            </div>
+                        <!-- 미답변 -->
+                        <span class="status-badge status-waiting"
+                              th:if="${inquiry.status == 0}">
+                            미답변
+                        </span>
 
-            <!-- 답변 영역 -->
-            <div class="detail-section">
+                        <!-- 답변 완료 -->
+                        <span class="status-badge status-completed"
+                              th:if="${inquiry.status == 1}">
+                            답변완료
+                        </span>
 
-                <div class="section-title">
-                    <h4>관리자 답변</h4>
+                        <h3 th:text="${inquiry.title}">
+                            문의 제목
+                        </h3>
 
-                    <span class="reply-date"
-                          th:if="${inquiry.replyAt != null}"
-                          th:text="|답변일 ${#dates.format(
-                              inquiry.replyAt,
-                              'yyyy-MM-dd HH:mm')}|">
-                    </span>
-                </div>
+                    </div>
 
-                <form th:action="@{/admin/inquiry/reply}"
-                      method="post"
-                      id="reply_form">
+                    <div class="detail-info">
 
-                    <!-- CSRF -->
-                    <input type="hidden"
-                           th:name="${_csrf.parameterName}"
-                           th:value="${_csrf.token}">
+                        <div class="info-item">
+                            <span class="info-label">
+                                문의 번호
+                            </span>
 
-                    <!-- 문의 번호 -->
-                    <input type="hidden"
-                           name="inqNum"
-                           th:value="${inquiry.inqNum}">
+                            <span th:text="${inquiry.inqNum}">
+                                1
+                            </span>
+                        </div>
 
-                    <textarea name="replyContent"
-                              id="reply_content"
-                              rows="10"
-                              placeholder="회원에게 전달할 답변을 입력해 주세요."
-                              th:text="${inquiry.replyContent}"></textarea>
+                        <div class="info-item">
+                            <span class="info-label">
+                                작성자
+                            </span>
 
-                    <div class="button-area">
+                            <span th:text="${inquiry.writerName}">
+                                작성자
+                            </span>
+                        </div>
 
-                        <button type="button"
-                                class="btn btn-list"
-                                th:onclick="|location.href='@{/admin/inquiry/list}'|">
-                            목록
-                        </button>
+                        <div class="info-item">
+                            <span class="info-label">
+                                아이디
+                            </span>
 
-                        <div class="right-buttons">
+                            <span th:text="${inquiry.userId}">
+                                user01
+                            </span>
+                        </div>
 
-                            <button type="button"
-                                    class="btn btn-delete"
-                                    id="delete_btn"
-                                    th:data-inq-num="${inquiry.inqNum}">
-                                삭제
-                            </button>
+                        <div class="info-item">
+                            <span class="info-label">
+                                작성일
+                            </span>
 
-                            <button type="submit"
-                                    class="btn btn-reply"
-                                    th:text="${inquiry.status == 1
-                                        ? '답변 수정'
-                                        : '답변 등록'}">
-                                답변 등록
-                            </button>
-
+                            <span th:text="${inquiry.createdAt != null
+                                    ? #dates.format(
+                                        inquiry.createdAt,
+                                        'yyyy-MM-dd HH:mm'
+                                      )
+                                    : ''}">
+                                2026-07-16 14:00
+                            </span>
                         </div>
 
                     </div>
 
-                </form>
+                </div>
+
+                <!-- 문의 내용 -->
+                <div class="detail-section">
+
+                    <div class="section-title">
+                        <h4>문의 내용</h4>
+                    </div>
+
+                    <div class="inquiry-content"
+                         th:text="${inquiry.content}">
+                        문의 내용이 표시됩니다.
+                    </div>
+
+                </div>
+
+                <!-- 관리자 답변 -->
+                <div class="detail-section">
+
+                    <div class="section-title">
+
+                        <h4>관리자 답변</h4>
+
+                        <span class="reply-date"
+                              th:if="${inquiry.replyAt != null}"
+                              th:text="|답변일 ${#dates.format(
+                                  inquiry.replyAt,
+                                  'yyyy-MM-dd HH:mm'
+                              )}|">
+                            답변일 2026-07-20 14:00
+                        </span>
+
+                    </div>
+
+                    <form th:action="@{/admin/inquiry/reply}"
+                          method="post"
+                          id="reply_form">
+
+                        <!-- CSRF -->
+                        <input type="hidden"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+
+                        <!-- 문의 번호 -->
+                        <input type="hidden"
+                               name="inqNum"
+                               th:value="${inquiry.inqNum}">
+
+                        <!-- 답변 내용 -->
+                        <textarea name="replyContent"
+                                  id="reply_content"
+                                  rows="10"
+                                  placeholder="회원에게 전달할 답변을 입력해 주세요."
+                                  th:text="${inquiry.replyContent}"></textarea>
+
+                        <div class="button-area">
+
+                            <!-- 목록 -->
+                            <button type="button"
+                                    class="btn btn-list"
+                                    th:onclick="|location.href='@{/admin/inquiry/list}'|">
+                                목록
+                            </button>
+
+                            <div class="right-buttons">
+
+                                <!-- 삭제 -->
+                                <button type="button"
+                                        class="btn btn-delete"
+                                        id="delete_btn"
+                                        th:data-inq-num="${inquiry.inqNum}">
+                                    삭제
+                                </button>
+
+                                <!-- 답변 등록/수정 -->
+                                <button type="submit"
+                                        class="btn btn-reply"
+                                        th:text="${inquiry.status == 1
+                                            ? '답변 수정'
+                                            : '답변 등록'}">
+                                    답변 등록
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- 문의가 없을 때 -->
+            <div class="empty-inquiry"
+                 th:if="${inquiry == null}">
+
+                존재하지 않는 문의입니다.
+
+                <div class="button-area">
+                    <button type="button"
+                            class="btn btn-list"
+                            th:onclick="|location.href='@{/admin/inquiry/list}'|">
+                        목록으로
+                    </button>
+                </div>
 
             </div>
 
         </div>
 
-        <!-- 문의가 존재하지 않을 때 -->
-        <div class="empty-inquiry"
-             th:unless="${inquiry != null}">
-            존재하지 않는 문의입니다.
-        </div>
+    </main>
 
-    </div>
+</div>
 
-</th:block>
+<!-- jQuery를 사용한다면 공통 jQuery를 먼저 로드 -->
+<script th:src="@{/assets/js/jquery-3.7.1.min.js}"></script>
 
-<th:block layout:fragment="pageScript">
-    <script th:src="@{/assets/js/admin/adminInquiryDetail.js}"></script>
-</th:block>
+<!-- 문의 상세 JS -->
+<script th:src="@{/assets/js/admin/adminInquiryDetail.js}"></script>
 
 </body>
 </html>

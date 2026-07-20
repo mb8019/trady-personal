@@ -40,7 +40,7 @@ public class AdminInquiryController {
         model.addAttribute("inquiry",
                 adminInquiryService.selectInquiry(inqNum));
 
-        return "thviews/adminInquiryDetail";
+        return "thviews/admin/adminInquiryDetail";
     }
 
     // =========================

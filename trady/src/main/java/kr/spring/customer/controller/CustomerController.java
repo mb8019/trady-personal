@@ -30,7 +30,7 @@ public class CustomerController {
     @GetMapping("/inquiry/write")
     public String inquiryWriteForm() {
 
-        return "thviews/customer/inquiryWrite";
+        return "thviews/customer/inquiry-write";
     }
 
 
@@ -120,4 +120,51 @@ public class CustomerController {
 
         return "thviews/customer/inquiry-list";
     }
+    /*
+     * 문의 상세
+     */
+    @GetMapping("/inquiry/detail")
+    public String inquiryDetail(
+            @RequestParam("inqNum") Long inqNum,
+            Authentication authentication,
+            Model model) {
+
+        // 로그인하지 않은 경우
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) {
+
+            return "redirect:/member/login";
+        }
+
+        // 로그인 아이디
+        String userId = authentication.getName();
+
+        // 회원 조회
+        MemberVO member =
+                memberService.selectMemberByUserId(userId);
+
+        if (member == null) {
+            return "redirect:/member/login";
+        }
+
+        // 문의 조회
+        InquiryVO inquiry =
+                customerService.findInquiry(inqNum);
+
+        // 존재하지 않는 문의
+        if (inquiry == null) {
+            return "redirect:/customer/inquiry/list";
+        }
+
+        // 자신의 문의만 조회 가능
+        if (!member.getUserNum().equals(inquiry.getUserNum())) {
+            return "redirect:/customer/inquiry/list";
+        }
+
+        model.addAttribute("inquiry", inquiry);
+
+        return "thviews/customer/inquiry-detail";
+    }
+    
 }

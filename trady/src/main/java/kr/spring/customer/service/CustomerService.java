@@ -11,9 +11,11 @@ public interface CustomerService {
 
     /* ===== 공지사항 ===== */
 
+	 // 공지사항 목록
     List<NoticeVO> findNotices();
+	NoticeVO findNotice(Long noticeNum);
+	int increaseNoticeHit(Long noticeNum);
 
-    NoticeVO findNotice(Long noticeNum);
 
 
     /* ===== FAQ ===== */

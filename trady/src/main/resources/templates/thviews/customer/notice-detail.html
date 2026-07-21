@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<title>Trady — 공지사항 상세</title>
+
+<link rel="preconnect"
+      href="https://cdn.jsdelivr.net">
+
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+      rel="stylesheet">
+
+<link rel="stylesheet"
+      th:href="@{/assets/css/common.css}">
+
+<link rel="stylesheet"
+      th:href="@{/assets/css/header.css}">
+
+<link rel="stylesheet"
+      th:href="@{/assets/css/footer.css}">
+
+<link rel="stylesheet"
+      th:href="@{/assets/css/customer.css}">
+      
+</head>
+
+<body>
+
+<div class="page">
+
+  <!-- 헤더 -->
+  <div th:replace="~{fragments/header :: siteHeader('')}"></div>
+
+  <main>
+
+    <!-- 고객센터 상단 영역 -->
+    <section class="cs-hero">
+
+      <div class="blob"></div>
+
+      <div class="inner">
+
+        <h1>고객센터</h1>
+
+        <p>
+          무엇을 도와드릴까요? 공지사항과 자주 묻는 질문을 확인해 보세요.
+        </p>
+
+      </div>
+
+    </section>
+
+    <div class="cs-wrap">
+
+      <!-- 고객센터 메뉴 -->
+      <div class="cs-tabs">
+
+        <a class="cs-tab on"
+           th:href="@{/customer/notice/list}">
+          공지사항
+        </a>
+
+        <a class="cs-tab"
+           th:href="@{/customer/faq/list}">
+          자주 묻는 질문
+        </a>
+
+        <a class="cs-tab"
+           th:href="@{/customer/inquiry/list}">
+          1:1 문의
+        </a>
+
+      </div>
+
+      <!-- 공지사항 상세 내용 -->
+      <div class="inq-detail"
+           th:if="${notice != null}">
+
+        <!-- 제목 영역 -->
+        <div class="d-head">
+
+          <!-- 중요 공지 표시 -->
+          <div class="tag pin"
+               th:if="${notice.important == 1}">
+            중요
+          </div>
+
+          <!-- 일반 공지 표시 -->
+          <div class="tag"
+               th:unless="${notice.important == 1}">
+            공지
+          </div>
+
+          <h2 th:text="${notice.title}">
+            공지사항 제목
+          </h2>
+
+          <!-- 등록일과 조회수 -->
+          <div class="notice-detail-info">
+
+            <span th:text="${#dates.format(
+                              notice.regDate,
+                              'yyyy.MM.dd'
+                            )}">
+              2026.07.21
+            </span>
+
+            <span>조회</span>
+
+            <span th:text="${notice.hit}">
+              0
+            </span>
+
+          </div>
+
+        </div>
+
+        <!-- 내용 영역 -->
+        <div class="d-body"
+             th:text="${notice.content}">
+          공지사항 내용이 출력되는 영역입니다.
+        </div>
+
+      </div>
+
+      <!-- 공지사항이 존재하지 않을 때 -->
+      <div class="inq-empty"
+           th:if="${notice == null}">
+
+        <div class="em-ico">
+          📢
+        </div>
+
+        <div class="em-t">
+          공지사항을 찾을 수 없어요
+        </div>
+
+        <div class="em-s">
+          삭제되었거나 존재하지 않는 공지사항입니다.
+        </div>
+
+      </div>
+
+      <!-- 목록 버튼 -->
+      <div class="detail-btn-wrap">
+
+        <a class="btn btn-ghost"
+           th:href="@{/customer/notice/list}">
+          목록
+        </a>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- 푸터 -->
+  <div th:replace="~{fragments/footer :: siteFooter}"></div>
+
+</div>
+
+<script th:src="@{/assets/js/regions.js}"></script>
+<script th:src="@{/assets/js/common.js}"></script>
+<script th:src="@{/assets/js/customer.js}"></script>
+
+</body>
+</html>

@@ -10,10 +10,10 @@ import java.util.List;
 @Mapper
 public interface CustomerMapper {
 
-    /* ===== 공지사항 (BOARDS: TYPE='NOTICE') ===== */
+    // 공지사항 목록
     List<NoticeVO> findNotices();
-    NoticeVO findNotice(Long boardNum);
-    int increaseNoticeView(Long boardNum);
+	NoticeVO findNotice(Long noticeNum);
+	int increaseNoticeHit(Long noticeNum);
 
     /* ===== FAQ ===== */
     List<AdminFaqVO> selectFaqList();

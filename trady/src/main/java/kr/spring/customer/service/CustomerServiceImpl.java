@@ -20,18 +20,7 @@ public class CustomerServiceImpl implements CustomerService {
 	
     private final CustomerMapper customerMapper;
     
-    /* ===== 공지사항 ===== */
-
-    @Override
-    public List<NoticeVO> findNotices() {
-        return customerMapper.findNotices();
-    }
-
-    @Override
-    public NoticeVO findNotice(Long noticeNum) {
-        return customerMapper.findNotice(noticeNum);
-    }
-
+ 
 
     /* ===== FAQ ===== */
 
@@ -62,4 +51,20 @@ public class CustomerServiceImpl implements CustomerService {
     public int deleteInquiry(Long inqNum) {
         return customerMapper.deleteInquiry(inqNum);
     }
-}
+
+	@Override
+	public List<NoticeVO> findNotices() {
+		
+		return customerMapper.findNotices();
+	}
+
+	@Override
+	public NoticeVO findNotice(Long noticeNum) {
+		 return customerMapper.findNotice(noticeNum);
+	}
+
+	@Override
+	public int increaseNoticeHit(Long noticeNum) {
+		 return customerMapper.increaseNoticeHit(noticeNum);
+	}
+	}

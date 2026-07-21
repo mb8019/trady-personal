@@ -1,38 +1,149 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org">
+
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
 <title>Trady — 공지사항</title>
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/common.css">
-<link rel="stylesheet" href="/assets/css/header.css">
-<link rel="stylesheet" href="/assets/css/footer.css">
-<link rel="stylesheet" href="/assets/css/customer.css">
+
+<link rel="preconnect"
+      href="https://cdn.jsdelivr.net">
+
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+      rel="stylesheet">
+
+<link rel="stylesheet"
+      th:href="@{/assets/css/common.css}">
+
+<link rel="stylesheet"
+      th:href="@{/assets/css/header.css}">
+
+<link rel="stylesheet"
+      th:href="@{/assets/css/footer.css}">
+
+<link rel="stylesheet"
+      th:href="@{/assets/css/customer.css}">
 </head>
+
 <body>
+
 <div class="page">
+
   <div th:replace="~{fragments/header :: siteHeader('')}"></div>
+
   <main>
-    <section class="cs-hero"><div class="blob"></div><div class="inner">
-      <h1>고객센터</h1>
-      <p>무엇을 도와드릴까요? 공지사항과 자주 묻는 질문을 확인해 보세요.</p>
-    </div></section>
-    <div class="cs-wrap">
-      <div class="cs-tabs">
-        <a class="cs-tab on" href="/notice-list.html">공지사항</a>
-        <a class="cs-tab" href="/faq-list.html">자주 묻는 질문</a>
-        <a class="cs-tab" href="/inquiry-list.html">1:1 문의</a>
+
+    <section class="cs-hero">
+
+      <div class="blob"></div>
+
+      <div class="inner">
+
+        <h1>고객센터</h1>
+
+        <p>
+          무엇을 도와드릴까요? 공지사항과 자주 묻는 질문을 확인해 보세요.
+        </p>
+
       </div>
-      <div class="notice-list" id="noticeList"></div>
+
+    </section>
+
+    <div class="cs-wrap">
+
+      <!-- 고객센터 메뉴 -->
+      <div class="cs-tabs">
+
+        <a class="cs-tab on"
+           th:href="@{/customer/notice/list}">
+          공지사항
+        </a>
+
+        <a class="cs-tab"
+           th:href="@{/customer/faq/list}">
+          자주 묻는 질문
+        </a>
+
+        <a class="cs-tab"
+           th:href="@{/customer/inquiry/list}">
+          1:1 문의
+        </a>
+
+      </div>
+
+      <!-- 공지사항 목록 -->
+      <div class="notice-list"
+           id="noticeList">
+
+        <a class="notice-row"
+           th:each="notice : ${list}"
+           th:href="@{/customer/notice/detail(
+                noticeNum=${notice.noticeNum}
+           )}">
+
+          <!-- 중요 공지 표시 -->
+          <span class="tag pin"
+                th:if="${notice.important == 1}">
+            중요
+          </span>
+
+          <!-- 일반 공지 표시 -->
+          <span class="tag"
+                th:unless="${notice.important == 1}">
+            공지
+          </span>
+
+          <!-- 제목 -->
+          <span class="nt"
+                th:text="${notice.title}">
+            공지사항 제목
+          </span>
+
+          <!-- 등록일 -->
+          <span class="nd"
+                th:text="${#dates.format(
+                    notice.regDate,
+                    'yyyy.MM.dd'
+                )}">
+            2026.07.21
+          </span>
+
+        </a>
+
+        <!-- 등록된 공지사항이 없을 때 -->
+        <div class="inq-empty"
+             th:if="${#lists.isEmpty(list)}">
+
+          <div class="em-ico">
+            📢
+          </div>
+
+          <div class="em-t">
+            등록된 공지사항이 없어요
+          </div>
+
+          <div class="em-s">
+            새로운 공지사항이 등록되면 이곳에서 확인할 수 있어요.
+          </div>
+
+        </div>
+
+      </div>
+
     </div>
+
   </main>
+
   <div th:replace="~{fragments/footer :: siteFooter}"></div>
+
 </div>
-<script src="/assets/js/regions.js"></script>
-<script src="/assets/js/common.js"></script>
-<script src="/assets/js/customer-data.js"></script>
-<script src="/assets/js/customer.js"></script>
+
+<script th:src="@{/assets/js/regions.js}"></script>
+<script th:src="@{/assets/js/common.js}"></script>
+<script th:src="@{/assets/js/customer.js}"></script>
+
 </body>
 </html>

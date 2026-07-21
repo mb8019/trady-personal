@@ -182,6 +182,26 @@ public class CustomerController {
       return "thviews/customer/faq-list";
    }
 
-//    
+//   공지사항 목록
+   @GetMapping("/notice/list")
+   public String noticeList(Model model) {
+
+       model.addAttribute("list",
+               customerService.findNotices());
+
+       return "thviews/customer/notice-list";
+   }
+// 공지사항 상세
+   @GetMapping("/notice/detail")
+   public String noticeDetail(@RequestParam Long noticeNum,
+                              Model model) {
+
+       customerService.increaseNoticeHit(noticeNum);
+
+       model.addAttribute("notice",
+               customerService.findNotice(noticeNum));
+
+       return "thviews/customer/notice-detail";
+   }
     
 }

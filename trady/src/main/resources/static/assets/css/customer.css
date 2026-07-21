@@ -147,3 +147,236 @@
 .faq-item.open .arrow {
     transform: rotate(180deg);
 }
+/* ==========================================================
+   공지사항 상세
+========================================================== */
+
+.notice-detail-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-top: 12px;
+
+    color: #a3939a;
+    font-size: 13px;
+}
+
+.inq-detail .d-head h2 {
+    margin: 12px 0 0;
+
+    color: #332d2f;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+.inq-detail .d-body {
+    min-height: 260px;
+
+    padding: 30px;
+
+    color: #51494c;
+    font-size: 15px;
+    line-height: 1.8;
+
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.detail-btn-wrap {
+    display: flex;
+    justify-content: center;
+
+    margin-top: 24px;
+}
+
+.detail-btn-wrap .btn {
+    min-width: 110px;
+
+    padding: 12px 24px;
+
+    text-align: center;
+    text-decoration: none;
+}
+
+/* ==========================================================
+   Notice Detail
+========================================================== */
+
+.inq-detail{
+    background:#fff;
+    border:1px solid #f2e6e8;
+    border-radius:22px;
+    overflow:hidden;
+    box-shadow:0 10px 28px rgba(0,0,0,.04);
+}
+
+
+/* -----------------------------
+   제목 영역
+------------------------------*/
+
+.d-head{
+    padding:40px 46px 30px;
+    border-bottom:1px solid #f4ecee;
+    background:#fff;
+}
+
+/* 공지 배지 */
+
+.tag{
+    display:inline-block;
+
+    padding:6px 15px;
+
+    border-radius:999px;
+
+    background:#fff1f3;
+
+    color:#ef4f71;
+
+    font-size:13px;
+
+    font-weight:700;
+
+    margin-bottom:18px;
+}
+
+.tag.pin{
+    background:#ef4f71;
+    color:#fff;
+}
+
+/* 제목 */
+
+.d-head h2{
+
+    margin:0;
+
+    font-size:32px;
+
+    font-weight:700;
+
+    color:#222;
+
+    line-height:1.45;
+}
+
+/* 날짜 */
+
+.notice-detail-info{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:16px;
+
+    margin-top:18px;
+
+    font-size:14px;
+
+    color:#999;
+}
+
+
+/* -----------------------------
+   본문
+------------------------------*/
+
+.d-body{
+
+    padding:42px 46px;
+
+    min-height:260px;
+
+    background:#fff;
+
+    color:#444;
+
+    font-size:16px;
+
+    line-height:2;
+
+    white-space:pre-wrap;
+
+    word-break:break-word;
+}
+
+
+/* -----------------------------
+   버튼
+------------------------------*/
+
+.detail-btn-wrap{
+
+    display:flex;
+
+    justify-content:center;
+
+    margin:34px 0 10px;
+}
+
+.detail-btn-wrap .btn{
+
+    display:inline-flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    width:110px;
+
+    height:46px;
+
+    border:1px solid #ef4f71;
+
+    border-radius:999px;
+
+    background:#fff;
+
+    color:#ef4f71;
+
+    font-size:15px;
+
+    font-weight:700;
+
+    text-decoration:none;
+
+    transition:.25s;
+}
+
+.detail-btn-wrap .btn:hover{
+
+    background:#ef4f71;
+
+    color:#fff;
+
+    box-shadow:0 8px 20px rgba(239,79,113,.18);
+}
+
+
+/* -----------------------------
+   모바일
+------------------------------*/
+
+@media (max-width:768px){
+
+    .d-head{
+        padding:28px 24px;
+    }
+
+    .d-head h2{
+        font-size:25px;
+    }
+
+    .notice-detail-info{
+        font-size:13px;
+    }
+
+    .d-body{
+        padding:28px 24px;
+        font-size:15px;
+    }
+}

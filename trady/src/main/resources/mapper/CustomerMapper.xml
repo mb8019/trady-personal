@@ -162,4 +162,93 @@
     ORDER BY FAQ_ID DESC
 
 </select>
+<!-- ===========================
+        Notice ResultMap
+============================ -->
+<resultMap id="noticeResultMap"
+           type="kr.spring.customer.vo.NoticeVO">
+
+    <id property="noticeNum"
+        column="notice_num"/>
+
+    <result property="memNum"
+            column="mem_num"/>
+
+    <result property="title"
+            column="title"/>
+
+    <result property="content"
+            column="content"/>
+
+    <result property="important"
+            column="important"/>
+
+    <result property="hit"
+            column="hit"/>
+
+    <result property="regDate"
+            column="reg_date"/>
+
+    <result property="modifyDate"
+            column="modify_date"/>
+
+</resultMap>
+
+
+<!-- ===========================
+        공지사항 목록
+============================ -->
+<select id="findNotices"
+        resultMap="noticeResultMap">
+
+    SELECT
+        notice_num,
+        mem_num,
+        title,
+        content,
+        important,
+        hit,
+        reg_date,
+        modify_date
+    FROM notice
+    ORDER BY
+        important DESC,
+        notice_num DESC
+
+</select>
+
+
+<!-- ===========================
+        공지사항 상세
+============================ -->
+<select id="findNotice"
+        parameterType="long"
+        resultMap="noticeResultMap">
+
+    SELECT
+        notice_num,
+        mem_num,
+        title,
+        content,
+        important,
+        hit,
+        reg_date,
+        modify_date
+    FROM notice
+    WHERE notice_num = #{noticeNum}
+
+</select>
+
+
+<!-- ===========================
+        공지사항 조회수 증가
+============================ -->
+<update id="increaseNoticeHit"
+        parameterType="long">
+
+    UPDATE notice
+    SET hit = hit + 1
+    WHERE notice_num = #{noticeNum}
+
+</update>
 </mapper>

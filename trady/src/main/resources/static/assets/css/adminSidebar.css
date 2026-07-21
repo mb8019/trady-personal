@@ -78,8 +78,11 @@ body {
 	font-weight: bold;
 	border-bottom: 1px solid #2d3748;
 	text-align: center;
+	cursor: default;
 }
-
+a {
+	text-decoration: none;
+}
 .brand-link span {
 	color: #e53e3e;
 }

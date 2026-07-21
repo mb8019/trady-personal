@@ -20,10 +20,27 @@
       <p>해결되지 않은 궁금한 점을 직접 문의해 주세요.</p>
     </div></section>
     <div class="cs-wrap">
+     
+        <!-- 고객센터 메뉴 -->
       <div class="cs-tabs">
-        <a class="cs-tab" href="/notice-list.html">공지사항</a>
-        <a class="cs-tab" href="/faq-list.html">자주 묻는 질문</a>
-        <a class="cs-tab on" href="/inquiry-list.html">1:1 문의</a>
+
+        <a class="cs-tab"
+           th:href="@{/customer/notice/list}">
+          공지사항
+        </a>
+
+        <a class="cs-tab"
+           th:href="@{/customer/faq}">
+          자주 묻는 질문
+        </a>
+
+        <a class="cs-tab on"
+           th:href="@{/customer/inquiry/list}">
+          1:1 문의
+        </a>
+
+     
+
       </div>
       <div class="inq-head">
         <div style="font-size:14px;color:#8a8082">내가 남긴 문의 내역이에요</div>

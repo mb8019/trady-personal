@@ -112,7 +112,7 @@ function tradyHeaderHTML(active){
     '<div class="hd-row2">'+
       '<div style="position:relative;align-self:stretch">'+
         '<button class="cat-btn" id="catBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>카테고리</button>'+
-        '<div class="dropdown hidden" id="catMenu" style="top:46px;left:0;display:flex"></div>'+
+        '<div class="dropdown hidden" id="catMenu" style="top:46px;left:0"></div>'+
       '</div>'+
       '<a class="'+navCls('home')+'" href="index.html">홈</a>'+
       '<a class="'+navCls('market')+'" href="item-list.html">중고거래</a>'+
@@ -315,8 +315,8 @@ function tradyInitHeader(active){
   var cb = document.getElementById('catBtn');
   var catWrap = cb ? cb.parentElement : null;
   if(catWrap){
-    catWrap.addEventListener('mouseenter', function(){ var el=document.getElementById('catMenu'); if(el.innerHTML==='') buildCatMenu(); el.classList.remove('hidden'); });
-    catWrap.addEventListener('mouseleave', function(){ document.getElementById('catMenu').classList.add('hidden'); });
+    catWrap.addEventListener('mouseenter', function(){ var el=document.getElementById('catMenu'); if(el.innerHTML==='') buildCatMenu(); el.classList.remove('hidden'); el.style.display='flex'; });
+    catWrap.addEventListener('mouseleave', function(){ var el=document.getElementById('catMenu'); el.classList.add('hidden'); el.style.display='none'; });
   }
   document.addEventListener('click', function(){
     ['notifMenu','userMenu','regionMenu'].forEach(function(m){ var el=document.getElementById(m); if(el) el.classList.add('hidden'); });

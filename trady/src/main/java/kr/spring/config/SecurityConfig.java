@@ -31,17 +31,15 @@ public class SecurityConfig {
 	@Bean
 	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
-		return http
-
-				.csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
+		return http.csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
 
 				.authorizeHttpRequests(authorize -> authorize
 
-						// 관리자 페이지
+						// 관리자 페이지: ROLE_ADMIN 권한 필요
 						.requestMatchers("/adminMain/**").hasAuthority("ROLE_ADMIN")
 
 						// 비로그인 접근 허용
-						.requestMatchers("/assets/**", "/", "/main/**", "/member/**", "/index.html",
+						.requestMatchers("/customer/faq", "/assets/**", "/", "/main/**", "/member/**", "/index.html",
 
 								"/item-list.html", "/item-detail.html", "/seller.html",
 
@@ -54,38 +52,19 @@ public class SecurityConfig {
 								"/api/**")
 						.permitAll()
 
-						// 나머지는 로그인 필요
+						// 나머지 요청은 로그인 필요
 						.anyRequest().authenticated())
 
-				.formLogin(login -> login
+				.formLogin(login -> login.loginPage("/member/login").successHandler(authenticationSuccessHandler)
+						.failureHandler(authenticationFailureHandler).usernameParameter("userId")
+						.passwordParameter("password").permitAll())
 
-						.loginPage("/member/login")
-
-						.successHandler(authenticationSuccessHandler)
-
-						.failureHandler(authenticationFailureHandler)
-
-						.usernameParameter("userId")
-
-						.passwordParameter("password"))
-
-				.logout(logout -> logout
-
-						.logoutUrl("/member/logout")
-
-						.logoutSuccessUrl("/")
-
-						.invalidateHttpSession(true)
-
+				.logout(logout -> logout.logoutUrl("/member/logout").logoutSuccessUrl("/").invalidateHttpSession(true)
 						.deleteCookies("remember-me", "JSESSIONID"))
 
-				.exceptionHandling(error -> error
-
-						.authenticationEntryPoint((req, res, e) -> {
-							req.getRequestDispatcher("/main/resultError").forward(req, res);
-						})
-
-						.accessDeniedHandler(customAccessDeniedHandler))
+				.exceptionHandling(error -> error.authenticationEntryPoint((request, response, exception) -> {
+					request.getRequestDispatcher("/main/resultError").forward(request, response);
+				}).accessDeniedHandler(customAccessDeniedHandler))
 
 				.build();
 	}

@@ -27,9 +27,82 @@
       </div>
       <div class="inq-head">
         <div style="font-size:14px;color:#8a8082">내가 남긴 문의 내역이에요</div>
-        <a class="btn btn-primary" href="/inquiry-write.html" style="padding:11px 20px">✏️ 문의하기</a>
+        <a class="btn btn-primary" th:href="@{/customer/inquiry/write}" style="padding:11px 20px">✏️ 문의하기</a>
       </div>
-      <div class="inq-list" id="inqList"></div>
+      <div class="inq-list">
+
+    <!-- 문의 목록 -->
+    <a class="inq-card"
+       th:each="inquiry : ${list}"
+       th:href="@{/customer/inquiry/detail(inqNum=${inquiry.inqNum})}">
+
+        <!-- 답변 상태 -->
+        <span class="inq-status wait"
+              th:if="${inquiry.status == 0}">
+            답변대기
+        </span>
+
+        <span class="inq-status done"
+              th:if="${inquiry.status == 1}">
+            답변완료
+        </span>
+
+        <!-- 제목 -->
+        <span class="ic-body">
+
+            <span class="ic-title"
+                  th:text="${inquiry.title}">
+                문의 제목
+            </span>
+
+            <span class="ic-meta">
+
+                <span>1:1 문의</span>
+
+                <span> · </span>
+
+                <span th:text="${#dates.format(inquiry.createdAt,'yyyy.MM.dd')}">
+                    2026.07.20
+                </span>
+
+            </span>
+
+        </span>
+
+        <!-- 화살표 -->
+        <svg width="18"
+             height="18"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="#c3b4b8"
+             stroke-width="2.2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+
+            <polyline points="9 18 15 12 9 6"></polyline>
+
+        </svg>
+
+    </a>
+
+
+    <!-- 문의가 하나도 없을 때 -->
+    <div class="inq-empty"
+         th:if="${list == null or #lists.isEmpty(list)}">
+
+        <div class="em-ico">💬</div>
+
+        <div class="em-t">
+            문의 내역이 없습니다.
+        </div>
+
+        <div class="em-s">
+            문의하기 버튼을 눌러 첫 문의를 작성해보세요.
+        </div>
+
+    </div>
+
+</div>
     </div>
   </main>
   <div th:replace="~{fragments/footer :: siteFooter}"></div>

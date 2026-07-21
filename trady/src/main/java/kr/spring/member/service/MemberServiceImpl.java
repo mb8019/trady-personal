@@ -70,4 +70,5 @@ public class MemberServiceImpl implements MemberService {
     public MemberVO selectMemberForMyPage(Long userNum) {
         return myPageMapper.selectMemberForMyPage(userNum);
     }
+    
 }

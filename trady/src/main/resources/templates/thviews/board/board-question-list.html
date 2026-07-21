@@ -26,6 +26,7 @@
 
 		<main class="with-sidebar">
 
+			<!-- 사이드바 -->
 			<aside class="sidebar">
 
 				<div class="side-title">게시판</div>
@@ -37,16 +38,20 @@
 						자유게시판 </a> <a class="board-side-link"
 						th:href="@{/board-info-list.html}"> 정보공유 </a> <a
 						class="board-side-link" th:href="@{/board-review-list.html}">
-						거래후기 </a>
+						거래후기 </a> <a class="board-side-link active"
+						th:href="@{/board-question-list.html}"> 동네질문 </a> <a
+						class="board-side-link"
+						th:href="@{/board-category-list.html(category='SHARE')}"> 나눔 </a>
 
 				</nav>
 
 				<a class="btn btn-maroon sidebar-write-button"
-					th:if="${userRegion != null}"
+					th:if="${loginMember != null and userRegion != null}"
 					th:href="@{/board-write.html(category='QUESTION')}"> 글쓰기 </a>
 
 			</aside>
 
+			<!-- 동네질문 게시판 -->
 			<section class="free-board-section">
 
 				<div class="free-board-container">
@@ -81,9 +86,11 @@
 
 					</header>
 
+					<!-- 주소 미등록 안내 -->
 					<div class="free-board-empty" th:if="${userRegion == null}">
 						마이페이지에 주소를 등록하면 내 동네 질문을 확인하고 작성할 수 있어요.</div>
 
+					<!-- 주소 등록 사용자 게시판 -->
 					<th:block th:if="${userRegion != null}">
 
 						<form class="free-board-search"
@@ -91,7 +98,8 @@
 
 							<select name="searchType">
 
-								<option value="all" th:selected="${searchType == 'all'}">
+								<option value="all"
+									th:selected="${searchType == null or searchType == 'all'}">
 									전체</option>
 
 								<option value="title" th:selected="${searchType == 'title'}">
@@ -117,7 +125,6 @@
 								<table class="free-board-table">
 
 									<thead>
-
 										<tr>
 											<th>번호</th>
 											<th>제목</th>
@@ -125,7 +132,6 @@
 											<th>작성일</th>
 											<th>조회</th>
 										</tr>
-
 									</thead>
 
 									<tbody>
@@ -145,7 +151,7 @@
 												th:href="@{/board-detail.html(id=${board.boardNum})}"
 												th:text="${board.title}"> 게시글 제목 </a> <span
 												class="free-board-reply-count"
-												th:if="${board.replyCount > 0}"
+												th:if="${board.replyCount != null and board.replyCount > 0}"
 												th:text="|[${board.replyCount}]|"> [1] </span></td>
 
 											<td th:text="${board.writerName}">작성자</td>
@@ -169,6 +175,7 @@
 							<div class="free-board-bottom-actions">
 
 								<a class="btn btn-maroon community-write-button"
+									th:if="${loginMember != null}"
 									th:href="@{/board-write.html(category='QUESTION')}"> 글쓰기 </a>
 
 							</div>

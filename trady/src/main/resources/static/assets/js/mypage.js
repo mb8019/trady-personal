@@ -180,7 +180,11 @@ tradyInitHeader('mypage');
     return '<div class="toggle-row"><div><div class="tl">'+label+'</div><div class="td">'+desc+'</div></div><button class="tg" data-tg="'+key+'" style="background:'+(on?'#D62F54':'#ddd2d6')+'"><i style="left:'+(on?'25px':'3px')+'"></i></button></div>';
   }
   function bindSettings(){
-    document.querySelectorAll('[data-tg]').forEach(function(b){ b.onclick=function(){ var k=b.getAttribute('data-tg'); notif[k]=!notif[k]; render(); }; });
+    document.querySelectorAll('[data-tg]').forEach(function(b){ b.onclick=function(){
+      var k=b.getAttribute('data-tg'); notif[k]=!notif[k];
+      b.style.background = notif[k] ? '#D62F54' : '#ddd2d6';
+      var knob=b.querySelector('i'); if(knob) knob.style.left = notif[k] ? '25px' : '3px';
+    }; });
     // 주소 찾기 (Daum 우편번호 서비스) — 검색 결과를 우편번호/기본주소에 채우고 상세주소로 포커스
     var addrBtn=document.getElementById('setAddrSearch');
     if(addrBtn) addrBtn.onclick=function(){

@@ -19,6 +19,7 @@ tradyInitHeader('chat');
   var filter = '전체';
   var msgCache = [];       // 현재 방 메시지 캐시
   var listTimer = null, roomTimer = null;
+  var shellKey = null;     // 대화방 껍데기 재생성 여부 판단 키 (방/상태 바뀔 때만 재생성)
 
   function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function won(n){ return Number(n||0).toLocaleString()+'원'; }
@@ -95,6 +96,7 @@ tradyInitHeader('chat');
   /* ===== 대화방 ===== */
   function selectRoom(roomNum){
     cur = String(roomNum);
+    shellKey = null;   // 방을 바꾸면 껍데기 강제 재생성
     renderRooms();
     loadMessages(true);
     if(roomTimer) clearInterval(roomTimer);
@@ -141,7 +143,17 @@ tradyInitHeader('chat');
     };
   }
 
-  function renderRoom(){ renderRoomShell(); renderMessages(); }
+  function renderRoom(){ ensureShell(); renderMessages(); }
+
+  /* 폴링 중 입력 내용이 지워지지 않도록: 방/상태가 바뀔 때만 껍데기를 다시 그린다.
+     그대로일 때는 입력창을 건드리지 않는다. */
+  function ensureShell(){
+    var r = roomOf(cur);
+    var key = r ? (cur + ':' + (r.itemStatus||'') ) : '__none__';
+    if(key === shellKey && document.getElementById('crMsgs')) return; // 이미 동일 껍데기 → 유지
+    shellKey = key;
+    renderRoomShell();
+  }
 
   /* 거래완료 후 거래후기 작성 모달 (상대방 대상) */
   function openReviewModal(r){

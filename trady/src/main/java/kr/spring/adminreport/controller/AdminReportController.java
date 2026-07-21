@@ -23,14 +23,14 @@ public class AdminReportController {
 	private final AdminReportService adminReportService;
 
 	// ★ 1. 매핑 URL 변경 (선택사항이지만, 이제 미처리 전용이 아니니까 범용적으로 바꿈)
+	// ★ 1. 매핑 URL 변경 (선택사항이지만, 이제 미처리 전용이 아니니까 범용적으로 바꿈)
 	@GetMapping("/admin/report/unprocessed")
-	public String reportList(
-			@RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
-			@RequestParam(value = "size", defaultValue = "10") int size, 
+	public String reportList(@RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
+			@RequestParam(value = "size", defaultValue = "10") int size,
 			@RequestParam(value = "targetType", required = false) String targetType,
 			@RequestParam(value = "startDate", required = false) String startDate,
 			@RequestParam(value = "endDate", required = false) String endDate,
-			@RequestParam(value = "keyword", required = false) String keyword, 
+			@RequestParam(value = "keyword", required = false) String keyword,
 			@RequestParam(value = "status", required = false) String status, // ★ 2. 화면에서 넘어올 상태값(status) 파라미터 추가!
 			Model model) {
 
@@ -45,8 +45,8 @@ public class AdminReportController {
 		// 2. 총 데이터 개수 구하기
 		int count = adminReportService.getRowCount(map);
 
-		// 3. 페이징 처리 (URL 파라미터도 "list"로 변경)
-		PagingUtil page = new PagingUtil(pageNum, count, size, 10, "list");
+		// 3. 페이징 처리 (★ 수정: URL 파라미터를 "unprocessed"로 맞춰야 페이지 이동 시 404 안 뜸!)
+		PagingUtil page = new PagingUtil(pageNum, count, size, 10, "unprocessed");
 		map.put("start", page.getStartRow());
 		map.put("end", page.getEndRow());
 
@@ -57,8 +57,11 @@ public class AdminReportController {
 		model.addAttribute("list", list);
 		model.addAttribute("page", page);
 		model.addAttribute("searchParam", map);
-		model.addAttribute("size", size); 
+		model.addAttribute("size", size);
 		model.addAttribute("status", status); // ★ 5. 타임리프(View)에서 필터 버튼 색깔 유지하려고 같이 넘겨줌
+
+		// ★ 6. 누락됐던 총 건수 추가! 이거 있어야 화면에 "총 3건" 이라고 뜸
+		model.addAttribute("count", count);
 
 		return "thviews/admin/adminReport";
 	}
@@ -84,4 +87,4 @@ public class AdminReportController {
 
 		return mapJson;
 	}
-}	
+}

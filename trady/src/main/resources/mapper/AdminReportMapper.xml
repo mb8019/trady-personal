@@ -2,67 +2,80 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kr.spring.adminreport.dao.AdminReportMapper">
 
-	<!-- id를 selectUnprocessedReportList 에서 좀 더 범용적인 selectReportList 로 변경하는 
-		걸 추천함 -->
-	<select id="selectReportList" parameterType="map"
-		resultType="kr.spring.adminreport.vo.AdminReportVO">
+	<select id="selectReportList" parameterType="map" resultType="kr.spring.adminreport.vo.AdminReportVO">
 		SELECT * FROM (
-		SELECT a.*, ROWNUM AS rnum FROM (
-		SELECT
-		r.REPORT_NUM AS reportNum,
-		r.TARGET_TYPE AS targetType,
-		r.TARGET_NUM AS targetNum,
-		r.USER_NUM AS userNum,
-		r.REASON_CODE AS reasonCode,
-		r.DETAIL AS detail,
-		r.STATUS AS status,
-		TO_CHAR(r.CREATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS createdAt,
-		u.USER_ID AS reporterId,
-		u.NICKNAME AS reporterNickname
-		FROM
-		REPORTS r
-		JOIN
-		USERS u ON r.USER_NUM = u.USER_NUM
+			SELECT a.*, ROWNUM AS rnum FROM (
+				SELECT
+					r.REPORT_NUM AS reportNum,
+					r.TARGET_TYPE AS targetType,
+					r.TARGET_NUM AS targetNum,
+					r.USER_NUM AS userNum,
+					r.REASON_CODE AS reasonCode,
+					r.DETAIL AS detail,
+					r.STATUS AS status,
+					TO_CHAR(r.CREATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS createdAt,
+					u.USER_ID AS reporterId,
+					u.NICKNAME AS reporterNickname
+				FROM
+					REPORTS r
+				<!-- ★ 1. 데이터 증발 방지: LEFT OUTER JOIN 으로 변경 (유령 회원 번호여도 신고 내역은 조회됨) -->
+				LEFT OUTER JOIN
+					USERS u ON r.USER_NUM = u.USER_NUM
 
-		<!-- 동적 WHERE 절 시작 -->
-		<where>
-			<!-- 화면에서 status 파라미터('0' 미처리, '1' 처리)가 넘어오면 그에 맞게 필터링 -->
-			<if test="status != null and status != ''">
-				r.STATUS = #{status}
-			</if>
+				<where>
+					<!-- ★ 2. 상태 필터링 완벽 처리 (문자열 비교 에러 방지 및 '처리완료' 통합 논리 적용) -->
+					<if test="status != null and status != ''">
+						<choose>
+							<!-- 미처리(0) 선택 시 -->
+							<when test="status == '0'.toString()">
+								r.STATUS = '0'
+							</when>
+							<!-- 처리완료(1) 선택 시: 0이 아닌 모든 상태값(1~6)을 조회 -->
+							<when test="status == '1'.toString()">
+								r.STATUS != '0'
+							</when>
+						</choose>
+					</if>
 
-			<if test="targetType != null and targetType != ''">
-				AND r.TARGET_TYPE = #{targetType}
-			</if>
-			<if test="startDate != null and startDate != ''">
-				AND r.CREATED_AT >= TO_DATE(#{startDate}, 'YYYY-MM-DD')
-			</if>
-			<if test="endDate != null and endDate != ''">
-				<!-- CDATA를 써서 부등호(<) 에러를 방지하는 것도 좋은 습관임 -->
-                        <![CDATA[ AND r.CREATED_AT < TO_DATE(#{endDate}, 'YYYY-MM-DD') + 1 ]]>
-			</if>
-			<if test="keyword != null and keyword != ''">
-				AND (
-				TO_CHAR(r.REPORT_NUM) LIKE '%' || #{keyword} || '%'
-				OR u.NICKNAME LIKE '%' || #{keyword} || '%'
-				)
-			</if>
-		</where>
-		ORDER BY r.REPORT_NUM DESC
-		) a
+					<if test="targetType != null and targetType != ''">
+						AND r.TARGET_TYPE = #{targetType}
+					</if>
+					<if test="startDate != null and startDate != ''">
+						AND r.CREATED_AT >= TO_DATE(#{startDate}, 'YYYY-MM-DD')
+					</if>
+					<if test="endDate != null and endDate != ''">
+						<![CDATA[ AND r.CREATED_AT < TO_DATE(#{endDate}, 'YYYY-MM-DD') + 1 ]]>
+					</if>
+					<if test="keyword != null and keyword != ''">
+						AND (
+							TO_CHAR(r.REPORT_NUM) LIKE '%' || #{keyword} || '%'
+							OR u.NICKNAME LIKE '%' || #{keyword} || '%'
+						)
+					</if>
+				</where>
+				ORDER BY r.REPORT_NUM DESC
+			) a
 		) 
-        <![CDATA[ WHERE rnum >= #{start} AND rnum <= #{end} ]]>
+		<![CDATA[ WHERE rnum >= #{start} AND rnum <= #{end} ]]>
 	</select>
 
 	<select id="selectRowCount" parameterType="map" resultType="int">
 		SELECT COUNT(*)
 		FROM REPORTS r
-		JOIN USERS u ON r.USER_NUM = u.USER_NUM
+		<!-- ★ 페이징 갯수 쿼리도 똑같이 LEFT OUTER JOIN 적용 -->
+		LEFT OUTER JOIN USERS u ON r.USER_NUM = u.USER_NUM
 
 		<where>
-			<!-- 페이징 갯수 셀 때도 똑같이 상태값 필터링이 들어가야 함 -->
+			<!-- ★ 페이징 갯수 쿼리도 똑같이 상태 필터링 로직 적용 -->
 			<if test="status != null and status != ''">
-				r.STATUS = #{status}
+				<choose>
+					<when test="status == '0'.toString()">
+						r.STATUS = '0'
+					</when>
+					<when test="status == '1'.toString()">
+						r.STATUS != '0'
+					</when>
+				</choose>
 			</if>
 
 			<if test="targetType != null and targetType != ''">
@@ -72,25 +85,24 @@
 				AND r.CREATED_AT >= TO_DATE(#{startDate}, 'YYYY-MM-DD')
 			</if>
 			<if test="endDate != null and endDate != ''">
-                <![CDATA[ AND r.CREATED_AT < TO_DATE(#{endDate}, 'YYYY-MM-DD') + 1 ]]>
+				<![CDATA[ AND r.CREATED_AT < TO_DATE(#{endDate}, 'YYYY-MM-DD') + 1 ]]>
 			</if>
 			<if test="keyword != null and keyword != ''">
 				AND (
-				TO_CHAR(r.REPORT_NUM) LIKE '%' || #{keyword} || '%'
-				OR u.NICKNAME LIKE '%' || #{keyword} || '%'
+					TO_CHAR(r.REPORT_NUM) LIKE '%' || #{keyword} || '%'
+					OR u.NICKNAME LIKE '%' || #{keyword} || '%'
 				)
 			</if>
 		</where>
 	</select>
 
-	<update id="updateReportStatus"
-		parameterType="kr.spring.adminreport.vo.AdminReportVO">
+	<update id="updateReportStatus" parameterType="kr.spring.adminreport.vo.AdminReportVO">
 		UPDATE REPORTS
 		SET
-		STATUS = #{status, jdbcType=VARCHAR},
-		PROCESS_MEMO = #{processMemo, jdbcType=VARCHAR}
+			STATUS = #{status, jdbcType=VARCHAR},
+			PROCESS_MEMO = #{processMemo, jdbcType=VARCHAR}
 		WHERE
-		REPORT_NUM = #{reportNum}
+			REPORT_NUM = #{reportNum}
 	</update>
 
 </mapper>

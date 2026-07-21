@@ -33,7 +33,22 @@
         <div class="dropdown hidden" id="notifMenu" style="top:50px;right:0;width:344px"></div>
       </div>
       <a class="hd-tab" data-tab="chat" href="/chat.html">채팅<span class="hd-badge hidden" id="chatBadge"></span></a>
-      <a class="hd-tab" data-tab="mypage" href="/mypage.html">마이페이지</a>
+     
+           <!-- 일반 회원만 -->
+<a class="hd-tab"
+   data-tab="mypage"
+  href="/mypage.html"
+   sec:authorize="hasRole('USER')">
+    마이페이지
+</a>
+
+<!-- 관리자만 -->
+<a class="hd-tab"
+   data-tab="admin"
+   th:href="@{/adminMain}"
+   sec:authorize="hasRole('ADMIN')">
+    관리자 대시보드
+</a>
       <div class="hd-sep"></div>
       <div style="position:relative">
         <div class="hd-user" id="userBtn"><div class="avatar" style="overflow:hidden">

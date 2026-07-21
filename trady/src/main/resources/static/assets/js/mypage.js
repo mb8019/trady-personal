@@ -235,7 +235,7 @@ tradyInitHeader('mypage');
       // 백엔드 연동: 본인 정보 수정 (닉네임/이메일/전화번호/주소 + 선택 비밀번호 + 선택 프로필 사진)
       fetch('/api/member/update', {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ nickname:nick, email:email, phone:phone, address1:addr1, address2:addr2, newPassword: (pw1||null), photo: (d.user.photo||'') })
+        body: JSON.stringify({ nickname:nick, email:email, phone:phone, address1:addr1, address2:addr2, newPassword: (pw1||null), photo: (d.user.photo||''), notiChat:(notif.chat?'Y':'N'), notiDeal:(notif.deal?'Y':'N'), notiMkt:(notif.marketing?'Y':'N') })
       }).then(function(r){ return r.json().catch(function(){ return {ok:r.ok}; }); })
         .then(function(res){ alert(res && res.ok ? (pw1?'변경사항과 비밀번호가 저장되었습니다.':'변경사항이 저장되었습니다.') : ((res&&res.msg)||'저장에 실패했습니다.')); render(); })
         .catch(function(){ alert('저장 중 오류가 발생했습니다.'); });
@@ -247,6 +247,9 @@ tradyInitHeader('mypage');
       if(!a) return;
       if(a.address1!=null) d.user.address1=a.address1;
       if(a.address2!=null) d.user.address2=a.address2;
+      if(a.notiChat!=null) notif.chat = (a.notiChat==='Y');
+      if(a.notiDeal!=null) notif.deal = (a.notiDeal==='Y');
+      if(a.notiMkt!=null)  notif.marketing = (a.notiMkt==='Y');
       if(a.nickname!=null && !d.user.nickname) d.user.nickname=a.nickname;
       if(a.email!=null && !d.user.email) d.user.email=a.email;
       if(a.phone!=null && !d.user.phone) d.user.phone=a.phone;

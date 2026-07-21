@@ -31,8 +31,14 @@ public interface MyPageMapper {
                       @Param("address1") String address1,
                       @Param("address2") String address2);
 
-    // 계정 설정 화면용 계정 정보 조회 (주소 포함, VO 의존 없이 Map 반환)
+    // 계정 설정 화면용 계정 정보 조회 (주소·알림 포함, VO 의존 없이 Map 반환)
     java.util.Map<String, Object> selectAccount(@Param("userId") String userId);
+
+    // 알림 설정 저장 (Y/N)
+    int updateNoti(@Param("userId") String userId,
+                   @Param("notiChat") String notiChat,
+                   @Param("notiDeal") String notiDeal,
+                   @Param("notiMkt") String notiMkt);
 
     // 프로필 사진 파일명 저장 (USER_NUM 기준 — MemberServiceImpl.updatePhoto 용)
     int updatePhoto(@Param("userNum") Long userNum,

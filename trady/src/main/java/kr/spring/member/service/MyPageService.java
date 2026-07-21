@@ -32,6 +32,12 @@ public class MyPageService {
         myPageMapper.updateAddress(userId, address1, address2);
     }
 
+    /** 알림 설정 저장 (Y/N) */
+    @Transactional
+    public void updateNoti(String userId, String notiChat, String notiDeal, String notiMkt) {
+        myPageMapper.updateNoti(userId, notiChat, notiDeal, notiMkt);
+    }
+
     /** 계정 설정 화면용 조회 (주소 포함) */
     public java.util.Map<String, Object> selectAccount(String userId) {
         return myPageMapper.selectAccount(userId);

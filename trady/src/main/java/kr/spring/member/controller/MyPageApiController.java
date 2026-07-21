@@ -45,6 +45,12 @@ public class MyPageApiController {
         if (body.containsKey("address1") || body.containsKey("address2")) {
             myPageService.updateAddress(userId, address1, address2);
         }
+        if (body.containsKey("notiChat") || body.containsKey("notiDeal") || body.containsKey("notiMkt")) {
+            myPageService.updateNoti(userId,
+                    "Y".equals(body.get("notiChat")) ? "Y" : "N",
+                    "Y".equals(body.get("notiDeal")) ? "Y" : "N",
+                    "Y".equals(body.get("notiMkt"))  ? "Y" : "N");
+        }
 
         if (newPw != null && !newPw.isBlank()) {
             if (newPw.length() < 8) {

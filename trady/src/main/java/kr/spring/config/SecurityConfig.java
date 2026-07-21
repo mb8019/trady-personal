@@ -39,7 +39,7 @@ public class SecurityConfig {
 						.requestMatchers("/adminMain/**").hasAuthority("ROLE_ADMIN")
 
 						// 비로그인 접근 허용
-						.requestMatchers("/customer/faq", "/assets/**", "/", "/main/**", "/member/**", "/index.html",
+						.requestMatchers("/customer/notice/**","/customer/faq", "/assets/**", "/", "/main/**", "/member/**", "/index.html",
 
 								"/item-list.html", "/item-detail.html", "/seller.html",
 

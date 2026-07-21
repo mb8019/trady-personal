@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>이의 제기 관리 | Trady Admin</title>
+
+<!-- CSRF 토큰 (AJAX 상태 변경 시 필요) -->
+<meta name="_csrf" th:content="${_csrf?.token}" />
+<meta name="_csrf_header" th:content="${_csrf?.headerName}" />
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<!-- 기존 신고관리에서 쓰던 CSS를 그대로 재활용해서 디자인 통일 -->
+<link rel="stylesheet" href="/assets/css/adminSidebar.css">
+<link rel="stylesheet" href="/assets/css/adminReport.css"> 
+
+<!-- 이의제기 전용 JS (상세보기, AJAX 상태변경 로직 들어갈 파일) -->
+<script defer src="/assets/js/adminAppeal.js"></script> 
+</head>
+<body>
+
+	<div class="wrapper">
+		<!-- 좌측 사이드바 (신고/제재 관리에 active) -->
+		<div th:replace="~{fragments/adminSidebar :: adminSidebar('report')}"></div>
+
+		<div class="content">
+			<div class="page-header">
+				<h1>신고/제재 관리</h1>
+				<div class="tabs">
+					<a href="/admin/report/unprocessed" class="tab-item">신고 관리</a>
+					<a href="/admin/sanction/list" class="tab-item">제재 회원</a> 
+					<!-- ★ 이의 제기 탭에 active 클래스 추가! -->
+					<a href="/admin/objection/list" class="tab-item active">이의 제기</a> 
+					<a href="/admin/forbidden/list" class="tab-item">금칙어 관리</a>
+				</div>
+			</div>
+
+			<div class="report-layout">
+
+				<!-- 왼쪽: 리스트 영역 -->
+				<div class="report-list-area">
+					
+					<!-- 1. 상태 필터링 탭 (컨트롤러 로직과 완벽 매칭) -->
+					<div class="status-filter-group" style="margin-bottom: 15px;">
+					    <a th:href="@{/admin/objection/list(status='')}" 
+					       class="btn-status" th:classappend="${status == null or status == '' ? 'active' : ''}">전체보기</a>
+					       
+					    <a th:href="@{/admin/objection/list(status='0')}" 
+					       class="btn-status" th:classappend="${status == '0' ? 'active' : ''}">미처리</a>
+					       
+					    <a th:href="@{/admin/objection/list(status='1')}" 
+					       class="btn-status" th:classappend="${status == '1' ? 'active' : ''}">처리완료</a>
+					</div>
+
+					<!-- 2. 검색 폼 -->
+					<form action="/admin/objection/list" method="get" class="filter-box">
+					    
+					    <input type="hidden" name="status" th:value="${status}">
+					    
+					
+						<input type="date" name="startDate" th:value="${searchParam != null ? searchParam['startDate'] : ''}">
+						~ <input type="date" name="endDate" th:value="${searchParam != null ? searchParam['endDate'] : ''}">
+					    
+					    <input type="text" name="keyword" th:value="${searchParam != null ? searchParam.keyword : ''}" placeholder="이의신청 번호, 제목, 작성자 검색">
+					    
+					    <button type="submit" class="btn-search">
+					        <i class="fa-solid fa-magnifying-glass"></i>
+					    </button>
+					</form>
+					
+					<!-- 3. 총 건수 출력 -->
+					<div class="list-count-info">
+						총 <strong th:text="${count}">0</strong>건
+					</div>
+
+					<!-- 4. 이의 제기 데이터 테이블 -->
+					<table class="member-table">
+						<thead>
+							<tr>
+								<th><input type="checkbox"></th>
+								<th>번호</th>
+								<th>제재번호</th>
+								<th>작성자</th>
+								<th>제목</th>
+								<th>접수일</th>
+								<th>상태</th>
+								<th>관리</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:if="${#lists.isEmpty(list)}">
+								<td colspan="8" class="empty-row">조건에 맞는 이의 제기 내역이 없습니다.</td>
+							</tr>
+							<tr th:each="appeal : ${list}">
+								<td><input type="checkbox"></td>
+								<!-- 이의제기 번호 (예: A-1001) -->
+								<td th:text="'A-' + ${appeal.appealNum}">A-1001</td>
+								<!-- 연관된 제재 번호 -->
+								<td th:text="'S-' + ${appeal.sancNum}">S-500</td>
+								<!-- 닉네임(없으면 아이디) -->
+								<td th:text="${appeal.nickname != null ? appeal.nickname : appeal.userId}">홍길동</td>
+								<!-- 제목 -->
+								<td class="text-left" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" 
+								    th:text="${appeal.title}">억울합니다 제재 풀어주세요</td>
+								<!-- 접수일 -->
+								<td th:text="${appeal.createdAt}">2026-07-21</td>
+								<!-- 상태 뱃지 (0이면 빨간 글씨 미처리, 그 외엔 초록 글씨 처리완료) -->
+								<td>
+									<span class="badge"
+										th:classappend="${appeal.status == '0' ? 'badge-status-0' : 'badge-status-1'}"
+										th:text="${appeal.status == '0' ? '미처리' : '처리완료'}">미처리</span>
+								</td>
+								<!-- 상세보기 버튼 (JS로 데이터 넘겨주기 위한 data 속성 세팅) -->
+								<td>
+									<button type="button" class="btn-detail"
+										th:data-anum="${appeal.appealNum}"
+										th:data-snum="${appeal.sancNum}"
+										th:data-writer="${appeal.nickname != null ? appeal.nickname : appeal.userId}"
+										th:data-title="${appeal.title}"
+										th:data-content="${appeal.content}"
+										th:data-date="${appeal.createdAt}"
+										th:data-reply="${appeal.reply != null ? appeal.reply : ''}"
+										th:data-status="${appeal.status}"
+										onclick="showAppealDetail(this)">상세보기</button>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+
+					<!-- 5. 페이징 처리 -->
+					<div class="pagination-wrapper">
+						<div style="width: 100px;"></div>
+						<div class="pagination" th:utext="${page.page}"></div>
+						
+						<select class="list-count-select" onchange="changeListSize(this.value)">
+							<option value="10" th:selected="${size == 10}">10개씩 보기</option>
+							<option value="20" th:selected="${size == 20}">20개씩 보기</option>
+							<option value="50" th:selected="${size == 50}">50개씩 보기</option>
+						</select>
+					</div>
+					
+				</div> 
+
+				<!-- 오른쪽: 상세 보기 및 처리 영역 (평소엔 숨겨져 있다가 상세보기 누르면 나옴) -->
+				<div class="report-detail-area" id="appealDetailArea" style="display: none;">
+					<div class="detail-header">
+						<h3>이의 제기 상세 / 처리</h3>
+						<div class="detail-nav-btn">
+							<i class="fa-solid fa-xmark close-icon" onclick="closeAppealDetail()"></i>
+						</div>
+					</div>
+
+					<h4 class="detail-section-title">이의 제기 내용</h4>
+					<div>
+						<div class="detail-info-row">
+							<div class="label">제재번호</div>
+							<div id="dt-sanc-num">-</div>
+						</div>
+						<div class="detail-info-row">
+							<div class="label">작성자</div>
+							<div id="dt-writer">-</div>
+						</div>
+						<div class="detail-info-row">
+							<div class="label">제목</div>
+							<div id="dt-title" style="font-weight: bold;">-</div>
+						</div>
+
+						<div class="detail-info-row mt-15">
+							<div class="label">본문 내용</div>
+						</div>
+						<div class="detail-box-gray" id="dt-content">좌측 목록에서 [상세보기]를 클릭해주세요.</div>
+					</div>
+
+					<h4 class="detail-section-title">관리자 검토 및 답변</h4>
+					<form id="appealStatusForm">
+						<input type="hidden" id="form-appeal-num" name="appealNum">
+
+						<!-- 제재 유지할지, 해제할지 결정하는 라디오 버튼 -->
+						<div class="status-radio-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 10px;">
+    						<label><input type="radio" name="status" value="1"> 제재 유지 (기각)</label> 
+    						<label><input type="radio" name="status" value="2"> 제재 해제 (승인)</label> 
+						</div>
+
+						<textarea class="status-textarea" id="form-reply" name="reply" placeholder="회원에게 전송될 답변 내용을 입력하세요."></textarea>
+
+						<button type="button" class="btn-save-status" onclick="submitAppealStatus()">답변 저장 및 상태 변경</button>
+					</form>
+				</div>
+			</div> 
+		</div> 
+	</div> 
+</body>
+</html>

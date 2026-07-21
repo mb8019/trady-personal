@@ -22,7 +22,8 @@
 			<div class="page-header">
 				<h1>신고/제재 관리</h1>
 				<div class="tabs">
-					<a href="/admin/report/unprocessed" class="tab-item active">미처리 신고</a> 
+					<!-- ★ 원래 쓰던 주소(/unprocessed) 유지 -->
+					<a href="/admin/report/unprocessed" class="tab-item active">신고 관리</a>
 					<a href="/admin/sanction/list" class="tab-item">제재 회원</a> 
 					<a href="/admin/objection/list" class="tab-item">이의 제기</a> 
 					<a href="/admin/forbidden/list" class="tab-item">금칙어 관리</a>
@@ -33,19 +34,39 @@
 
 				<div class="report-list-area">
 					
+					<!-- ★ 1. 상태 필터링 탭 추가 (주소는 unprocessed로 통일) -->
+					<div class="status-filter-group" style="margin-bottom: 15px;">
+					    <a th:href="@{/admin/report/unprocessed(status='')}" 
+					       class="btn-status" th:classappend="${status == null or status == '' ? 'active' : ''}">전체보기</a>
+					       
+					    <a th:href="@{/admin/report/unprocessed(status='0')}" 
+					       class="btn-status" th:classappend="${status == '0' ? 'active' : ''}">미처리</a>
+					       
+					    <a th:href="@{/admin/report/unprocessed(status='1')}" 
+					       class="btn-status" th:classappend="${status == '1' ? 'active' : ''}">처리완료</a>
+					</div>
+
+					<!-- ★ 2. 검색 폼 action 주소 원복 및 hidden 값 추가 -->
 					<form action="/admin/report/unprocessed" method="get" class="filter-box">
-						<select name="targetType">
-							<option value="" th:selected="${searchParam == null or searchParam.targetType == null or searchParam.targetType == ''}">신고 유형 전체</option>
-							<option value="ITEM" th:selected="${searchParam != null and searchParam.targetType == 'ITEM'}">상품</option>
-							<option value="POST" th:selected="${searchParam != null and searchParam.targetType == 'POST'}">게시글</option>
-							<option value="USER" th:selected="${searchParam != null and searchParam.targetType == 'USER'}">회원</option>
-						</select> 
-						<input type="date" name="startDate" th:value="${searchParam != null ? searchParam.startDate : ''}">
-						~ <input type="date" name="endDate" th:value="${searchParam != null ? searchParam.endDate : ''}">
-						<input type="text" name="keyword" th:value="${searchParam != null ? searchParam.keyword : ''}" placeholder="신고번호, 대상 닉네임, 신고자 검색">
-						<button type="submit" class="btn-search">
-							<i class="fa-solid fa-magnifying-glass"></i>
-						</button>
+					    
+					    <!-- 검색 버튼 눌러도 현재 필터 상태(전체/미처리/처리)가 유지되도록 숨김 데이터로 같이 보냄 -->
+					    <input type="hidden" name="status" th:value="${status}">
+					    
+					    <select name="targetType">
+					        <option value="" th:selected="${searchParam == null or searchParam.targetType == null or searchParam.targetType == ''}">신고 유형 전체</option>
+					        <option value="ITEM" th:selected="${searchParam != null and searchParam.targetType == 'ITEM'}">상품</option>
+					        <option value="POST" th:selected="${searchParam != null and searchParam.targetType == 'POST'}">게시글</option>
+					        <option value="USER" th:selected="${searchParam != null and searchParam.targetType == 'USER'}">회원</option>
+					    </select> 
+					    
+					    <input type="date" name="startDate" th:value="${searchParam != null ? searchParam.startDate : ''}">
+					    ~ <input type="date" name="endDate" th:value="${searchParam != null ? searchParam.endDate : ''}">
+					    
+					    <input type="text" name="keyword" th:value="${searchParam != null ? searchParam.keyword : ''}" placeholder="신고번호, 대상 닉네임, 신고자 검색">
+					    
+					    <button type="submit" class="btn-search">
+					        <i class="fa-solid fa-magnifying-glass"></i>
+					    </button>
 					</form>
 					
 					<div class="list-count-info">
@@ -68,7 +89,8 @@
 						</thead>
 						<tbody>
 							<tr th:if="${#lists.isEmpty(list)}">
-								<td colspan="9" class="empty-row">미처리된 신고 내역이 없습니다.</td>
+								<!-- 목록이 비었을 때 메시지도 자연스럽게 수정 -->
+								<td colspan="9" class="empty-row">조건에 맞는 신고 내역이 없습니다.</td>
 							</tr>
 							<tr th:each="report : ${list}">
 								<td><input type="checkbox"></td>

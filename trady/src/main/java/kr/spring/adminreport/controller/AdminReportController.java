@@ -22,13 +22,17 @@ public class AdminReportController {
 
 	private final AdminReportService adminReportService;
 
+	// ★ 1. 매핑 URL 변경 (선택사항이지만, 이제 미처리 전용이 아니니까 범용적으로 바꿈)
 	@GetMapping("/admin/report/unprocessed")
-	public String unprocessedList(@RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
-			@RequestParam(value = "size", defaultValue = "10") int size, // ★ 1. size 파라미터 추가!
+	public String reportList(
+			@RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
+			@RequestParam(value = "size", defaultValue = "10") int size, 
 			@RequestParam(value = "targetType", required = false) String targetType,
 			@RequestParam(value = "startDate", required = false) String startDate,
 			@RequestParam(value = "endDate", required = false) String endDate,
-			@RequestParam(value = "keyword", required = false) String keyword, Model model) {
+			@RequestParam(value = "keyword", required = false) String keyword, 
+			@RequestParam(value = "status", required = false) String status, // ★ 2. 화면에서 넘어올 상태값(status) 파라미터 추가!
+			Model model) {
 
 		// 1. 검색 조건을 Map에 담기
 		Map<String, Object> map = new HashMap<>();
@@ -36,23 +40,25 @@ public class AdminReportController {
 		map.put("startDate", startDate);
 		map.put("endDate", endDate);
 		map.put("keyword", keyword);
+		map.put("status", status); // ★ 3. DB 쿼리(XML)로 넘어가도록 Map에 status 탑재!
 
 		// 2. 총 데이터 개수 구하기
 		int count = adminReportService.getRowCount(map);
 
-		// 3. 페이징 처리 (★ 2. 하드코딩 10 대신 size 변수 투입!)
-		PagingUtil page = new PagingUtil(pageNum, count, size, 10, "unprocessed");
+		// 3. 페이징 처리 (URL 파라미터도 "list"로 변경)
+		PagingUtil page = new PagingUtil(pageNum, count, size, 10, "list");
 		map.put("start", page.getStartRow());
 		map.put("end", page.getEndRow());
 
-		// 4. 데이터 조회
-		List<AdminReportVO> list = adminReportService.getUnprocessedReportList(map);
+		// 4. 데이터 조회 (★ 4. 아까 수정한 Service의 만능 메소드명으로 호출)
+		List<AdminReportVO> list = adminReportService.getReportList(map);
 
 		// 5. 모델에 데이터 담기
 		model.addAttribute("list", list);
 		model.addAttribute("page", page);
 		model.addAttribute("searchParam", map);
-		model.addAttribute("size", size); // ★ 3. 콤보박스 선택 유지용으로 size 담기
+		model.addAttribute("size", size); 
+		model.addAttribute("status", status); // ★ 5. 타임리프(View)에서 필터 버튼 색깔 유지하려고 같이 넘겨줌
 
 		return "thviews/admin/adminReport";
 	}
@@ -63,17 +69,19 @@ public class AdminReportController {
 		Map<String, Object> mapJson = new HashMap<>();
 
 		try {
-			// 1. 서비스 호출해서 DB 업데이트 실행
-			adminReportService.modifyReportStatus(vo);
+			// ★ 6. 리턴 타입을 int로 바꿨으니까, 정확히 1줄이 업데이트됐는지 팩트 체크!
+			int result = adminReportService.modifyReportStatus(vo);
 
-			// 2. 성공 시 응답 데이터 세팅
-			mapJson.put("result", "success");
+			if (result > 0) {
+				mapJson.put("result", "success");
+			} else {
+				mapJson.put("result", "fail"); // 업데이트된 데이터가 0건일 때 방어 로직
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
-			// 3. 실패 시 에러 응답 세팅
 			mapJson.put("result", "fail");
 		}
 
 		return mapJson;
 	}
-}
+}	

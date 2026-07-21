@@ -69,6 +69,38 @@
 }
 
 /* ==========================================
+   추가: 상태 필터링 탭 (전체보기 / 미처리 / 처리완료)
+   ========================================== */
+.status-filter-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.btn-status {
+    padding: 6px 15px;
+    border: 1px solid #ddd;
+    background-color: #f8f9fa;
+    color: #555;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-status:hover {
+    background-color: #e9ecef;
+}
+
+/* 현재 선택된 탭(active) 스타일 */
+.btn-status.active {
+    background-color: #3b4859; /* 사이드바 색상에 맞춘 다크 네이비 */
+    color: #ffffff;
+    border-color: #3b4859;
+    font-weight: bold;
+}
+
+/* ==========================================
    3. 검색 및 필터 영역
    ========================================== */
 .filter-box {

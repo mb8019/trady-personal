@@ -36,21 +36,14 @@ function closeReportDetail() {
 	document.getElementById('reportDetailArea').style.display = 'none';
 }
 
-// 리스트 개수 변경 함수
 function changeListSize(size) {
-	// 현재 주소창의 파라미터들을 싹 다 가져옴
+	// URLSearchParams를 써서 현재 주소의 파라미터(status 등)를 그대로 살리면서 size만 바꿈
 	const urlParams = new URLSearchParams(window.location.search);
-
-	// size 파라미터 변경
 	urlParams.set('size', size);
+	urlParams.set('pageNum', 1); // 갯수 바뀌면 1페이지로 돌아가는 게 정석
 
-	// 개수를 바꾸면 무조건 1페이지로 돌아가는 게 국룰!
-	urlParams.set('pageNum', 1);
-
-	// 주소창 이동시켜서 새로고침!
-	window.location.href = window.location.pathname + '?' + urlParams.toString();
+	window.location.href = '/admin/report/list?' + urlParams.toString();
 }
-
 // [신규 추가] 상태 변경 Ajax 전송 함수
 function submitStatusChange() {
 	const form = document.getElementById('statusChangeForm');

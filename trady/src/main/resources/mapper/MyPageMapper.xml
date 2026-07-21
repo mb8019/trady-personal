@@ -11,15 +11,20 @@
          WHERE USER_NUM = #{userNum}
     </select>
 
-    <!-- 닉네임/이메일/전화번호 + (선택)프로필 사진 수정
-         photo 가 null 이면 사진은 건드리지 않음 -->
+    <!-- 닉네임/이메일/전화번호 수정 -->
     <update id="updateProfile">
         UPDATE USERS
            SET NICKNAME = #{nickname},
                EMAIL    = #{email},
                PHONE    = #{phone}
-               <if test="photo != null">, PHOTO = #{photo,jdbcType=CLOB}</if>
          WHERE USER_ID  = #{userId}
+    </update>
+
+    <!-- 프로필 사진 저장 (USER_ID 기준, photo=null 이면 제거) -->
+    <update id="updatePhotoByUserId">
+        UPDATE USERS
+           SET PHOTO = #{photo,jdbcType=CLOB}
+         WHERE USER_ID = #{userId}
     </update>
 
     <!-- 비밀번호 수정 (인코딩된 값 저장) -->
@@ -28,6 +33,22 @@
            SET PASSWORD = #{password}
          WHERE USER_ID  = #{userId}
     </update>
+
+    <!-- 집 주소 수정 -->
+    <update id="updateAddress">
+        UPDATE USERS
+           SET ADDRESS_1 = #{address1},
+               ADDRESS_2 = #{address2}
+         WHERE USER_ID  = #{userId}
+    </update>
+
+    <!-- 계정 설정용 조회 (주소 포함) -->
+    <select id="selectAccount" resultType="map">
+        SELECT NICKNAME AS "nickname", EMAIL AS "email", PHONE AS "phone",
+               ADDRESS_1 AS "address1", ADDRESS_2 AS "address2"
+          FROM USERS
+         WHERE USER_ID = #{userId}
+    </select>
 
     <!-- 프로필 사진 파일명 저장 (USER_NUM 기준) -->
     <update id="updatePhoto">

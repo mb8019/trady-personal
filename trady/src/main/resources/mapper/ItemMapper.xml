@@ -19,14 +19,15 @@
         <result property="compleAt" column="COMPLE_AT"/>
         <result property="isDeleted" column="IS_DELETED"/>
         <result property="sellerName" column="SELLER_NAME"/>
-        <result property="sellerPhoto" column="SELLER_PHOTO"/>
         <result property="cateName" column="CATE_NAME"/>
         <result property="thumbnail" column="THUMBNAIL"/>
     </resultMap>
 
     <!-- 목록 : 카테고리/지역/가격/검색/정렬 동적 조건 -->
     <select id="findList" parameterType="map" resultMap="itemMap">
-        SELECT i.*, u.NICKNAME AS SELLER_NAME, c.NAME AS CATE_NAME
+        SELECT i.*, u.NICKNAME AS SELLER_NAME, c.NAME AS CATE_NAME,
+               (SELECT IMAGE_NUM FROM ITEM_IMAGE
+                 WHERE ITEM_NUM = i.ITEM_NUM AND IS_THUMB = 'Y' AND ROWNUM = 1) AS THUMBNAIL
           FROM ITEMS i
           LEFT JOIN USERS u ON i.SELLER_NUM = u.USER_NUM
           LEFT JOIN CATEGORIES c ON i.CATE_NUM = c.CATE_NUM
@@ -34,14 +35,8 @@
         <if test="seller != null">
             AND i.SELLER_NUM = #{seller}
         </if>
-        <if test="seller == null">
-            AND i.STATUS != 3
-        </if>
-        <if test="sub != null and sub != ''">
-            AND c.NAME = #{sub}
-        </if>
-        <if test="(sub == null or sub == '') and cat != null and cat != '' and cat != '전체'">
-            AND (c.NAME = #{cat} OR c.PARENT_NUM = (SELECT CATE_NUM FROM CATEGORIES WHERE NAME = #{cat} AND PARENT_NUM IS NULL AND ROWNUM = 1))
+        <if test="cat != null and cat != '' and cat != '전체'">
+            AND c.NAME = #{cat}
         </if>
         <if test="region != null and region != ''">
             AND i.REGION LIKE #{region} || '%'
@@ -64,7 +59,7 @@
     </select>
 
     <select id="findByNum" parameterType="long" resultMap="itemMap">
-        SELECT i.*, u.NICKNAME AS SELLER_NAME, u.PHOTO AS SELLER_PHOTO, c.NAME AS CATE_NAME
+        SELECT i.*, u.NICKNAME AS SELLER_NAME, c.NAME AS CATE_NAME
           FROM ITEMS i
           LEFT JOIN USERS u ON i.SELLER_NUM = u.USER_NUM
           LEFT JOIN CATEGORIES c ON i.CATE_NUM = c.CATE_NUM
@@ -76,28 +71,21 @@
             SELECT SEQ_ITEMS.NEXTVAL FROM DUAL
         </selectKey>
         INSERT INTO ITEMS (ITEM_NUM, SELLER_NUM, CATE_NUM, TITLE, CONTENT, PRICE,
-                           VIEW_COUNT, WISH_COUNT, STATUS, REGION, THUMBNAIL, CREATED_AT, IS_DELETED)
-        VALUES (#{itemNum}, #{sellerNum}, #{cateNum,jdbcType=NUMERIC}, #{title}, #{content}, #{price},
-                0, 0, 1, #{region}, #{thumbnail,jdbcType=CLOB}, SYSDATE, 0)
+                           VIEW_COUNT, WISH_COUNT, STATUS, REGION, CREATED_AT, IS_DELETED)
+        VALUES (#{itemNum}, #{sellerNum}, #{cateNum}, #{title}, #{content}, #{price},
+                0, 0, 1, #{region}, SYSDATE, 0)
     </insert>
 
     <update id="update" parameterType="kr.spring.item.vo.ItemVO">
         UPDATE ITEMS
            SET TITLE = #{title}, CONTENT = #{content}, PRICE = #{price},
-               CATE_NUM = #{cateNum,jdbcType=NUMERIC}, REGION = #{region}, STATUS = #{status},
-               THUMBNAIL = #{thumbnail,jdbcType=CLOB}
+               CATE_NUM = #{cateNum}, REGION = #{region}, STATUS = #{status}
          WHERE ITEM_NUM = #{itemNum}
     </update>
 
     <update id="updateStatus">
         UPDATE ITEMS SET STATUS = #{status},
                COMPLE_AT = CASE WHEN #{status} = 3 THEN SYSDATE ELSE COMPLE_AT END
-         WHERE ITEM_NUM = #{itemNum}
-    </update>
-
-    <!-- 채팅에서 "판매완료" 처리: 구매자 확정 + 상태 3(거래완료) + 완료일 기록 -->
-    <update id="completeSale">
-        UPDATE ITEMS SET STATUS = 3, BUYER_NUM = #{buyerNum}, COMPLE_AT = SYSDATE
          WHERE ITEM_NUM = #{itemNum}
     </update>
 
@@ -152,21 +140,13 @@
 
     <!-- 카테고리 -->
     <select id="findCategories" resultType="kr.spring.item.vo.CategoryVO">
-        SELECT CATE_NUM AS cateNum, NAME AS name, PARENT_NUM AS parentNum, SORT_ORDER AS ord
-          FROM CATEGORIES ORDER BY PARENT_NUM NULLS FIRST, SORT_ORDER
+        SELECT CATE_NUM AS cateNum, NAME AS name, PARENT_NUM AS parentNum, ORD AS ord
+          FROM CATEGORIES ORDER BY PARENT_NUM NULLS FIRST, ORD
     </select>
 
     <!-- 등록 보조 -->
     <select id="findUserNumById" resultType="long">
         SELECT USER_NUM FROM USERS WHERE USER_ID = #{userId}
-    </select>
-
-    <!-- 판매자 프로필: 닉네임으로 USERS 조회 (PHOTO 포함 → 프로필 사진 반영) -->
-    <select id="findSellerByNickname" resultType="map">
-        SELECT USER_NUM AS "userNum", NICKNAME AS "nickname",
-               PHOTO AS "photo", REGION AS "region"
-          FROM USERS
-         WHERE NICKNAME = #{nickname} AND ROWNUM = 1
     </select>
     <select id="findCateNumByName" resultType="long">
         SELECT CATE_NUM FROM CATEGORIES WHERE NAME = #{name} AND ROWNUM = 1

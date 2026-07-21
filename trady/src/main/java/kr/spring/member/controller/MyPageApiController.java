@@ -30,13 +30,21 @@ public class MyPageApiController {
         String nickname = trim(body.get("nickname"));
         String email    = trim(body.get("email"));
         String phone    = trim(body.get("phone"));
+        String address1 = trim(body.get("address1"));
+        String address2 = trim(body.get("address2"));
         String newPw    = body.get("newPassword");   // null 이면 비밀번호 미변경
         // 프로필 사진: 키가 있을 때만 반영 ("" 이면 제거, null(키 없음) 이면 미변경)
         String photo    = body.containsKey("photo")
                 ? ((body.get("photo") == null || body.get("photo").isBlank()) ? null : body.get("photo"))
                 : null;
 
-        myPageService.updateProfile(userId, nickname, email, phone, photo);
+        myPageService.updateProfile(userId, nickname, email, phone);
+        if (body.containsKey("photo")) {
+            myPageService.updatePhotoByUserId(userId, photo);
+        }
+        if (body.containsKey("address1") || body.containsKey("address2")) {
+            myPageService.updateAddress(userId, address1, address2);
+        }
 
         if (newPw != null && !newPw.isBlank()) {
             if (newPw.length() < 8) {
@@ -45,6 +53,16 @@ public class MyPageApiController {
             myPageService.updatePassword(userId, newPw);
         }
         return ResponseEntity.ok(Map.of("ok", true));
+    }
+
+    /** 계정 설정 화면 진입 시 주소 등 계정 정보 조회 */
+    @GetMapping("/account")
+    public ResponseEntity<?> account(Principal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(401).body(Map.of("ok", false));
+        }
+        Map<String, Object> acc = myPageService.selectAccount(principal.getName());
+        return ResponseEntity.ok(acc == null ? Map.of() : acc);
     }
 
     private String trim(String s) { return s == null ? null : s.trim(); }

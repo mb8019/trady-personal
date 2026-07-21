@@ -136,6 +136,7 @@ tradyInitHeader('mypage');
     });
   }
 
+  function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];}); }
   function photoSrc(ph){ return ph ? (ph.indexOf('data:')===0 ? ph : '/assets/upload/'+ph) : null; }
   function avatarBig(){
     var ph=photoSrc(d.user.photo);
@@ -166,7 +167,10 @@ tradyInitHeader('mypage');
         '<div class="set-field"><div class="l">이메일</div><input class="input" id="setEmail" value="'+(d.user.email||'')+'"></div>'+
         '<div class="set-field" style="margin-bottom:0"><div class="l">전화번호</div><input class="input" id="setPhone" value="'+(d.user.phone||'')+'" placeholder="010-0000-0000"></div></div>'+
       '<div class="set-box"><h3>비밀번호 변경</h3><div class="set-field"><div class="l">새 비밀번호</div><input class="input" id="setPw1" type="password" placeholder="새 비밀번호 입력"></div><div class="set-field" style="margin-bottom:0"><div class="l">새 비밀번호 확인</div><input class="input" id="setPw2" type="password" placeholder="새 비밀번호 다시 입력"></div></div>'+
-      '<div class="set-box"><h3>집 주소</h3><div class="set-field"><div class="l">기본 주소</div><input class="input" value="서울특별시 강남구 테헤란로 123"></div><div class="set-field" style="margin-bottom:0"><div class="l">상세 주소</div><input class="input" value="101동 1004호"></div></div>'+
+      '<div class="set-box"><h3>집 주소</h3>'+
+        '<div class="set-field"><div class="l">우편번호</div><div style="display:flex;gap:8px"><input class="input" id="setZip" value="'+(d.user.zonecode||'')+'" placeholder="우편번호" readonly style="max-width:140px;background:#f7f2f4"><button type="button" class="btn" id="setAddrSearch" style="border:1px solid #e3d5da;background:#fff;padding:0 18px;white-space:nowrap">주소 찾기</button></div></div>'+
+        '<div class="set-field"><div class="l">기본 주소</div><input class="input" id="setAddr1" value="'+esc(d.user.address1||'')+'" placeholder="주소 찾기로 입력" readonly style="background:#f7f2f4"></div>'+
+        '<div class="set-field" style="margin-bottom:0"><div class="l">상세 주소</div><input class="input" id="setAddr2" value="'+esc(d.user.address2||'')+'" placeholder="상세 주소 입력 (동/호수 등)"></div></div>'+
       '<div class="set-box"><h3>알림 설정</h3>'+
         toggleRow('chat','채팅 알림','새로운 채팅 메시지 알림')+toggleRow('deal','거래 알림','관심 상품 가격 변동 및 거래 알림')+toggleRow('marketing','마케팅 수신','이벤트·혜택 소식 받기')+'</div>'+
       '<button class="btn btn-primary" id="setSave" style="align-self:flex-end;padding:14px 34px">변경사항 저장</button></div>';
@@ -177,6 +181,19 @@ tradyInitHeader('mypage');
   }
   function bindSettings(){
     document.querySelectorAll('[data-tg]').forEach(function(b){ b.onclick=function(){ var k=b.getAttribute('data-tg'); notif[k]=!notif[k]; render(); }; });
+    // 주소 찾기 (Daum 우편번호 서비스) — 검색 결과를 우편번호/기본주소에 채우고 상세주소로 포커스
+    var addrBtn=document.getElementById('setAddrSearch');
+    if(addrBtn) addrBtn.onclick=function(){
+      if(typeof daum==='undefined' || !daum.Postcode){ alert('주소 검색 서비스를 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.'); return; }
+      new daum.Postcode({ oncomplete:function(data){
+        var addr = data.roadAddress || data.jibunAddress || data.address || '';
+        d.user.zonecode = data.zonecode || '';
+        d.user.address1 = addr;
+        var z=document.getElementById('setZip'); if(z) z.value=d.user.zonecode;
+        var a1=document.getElementById('setAddr1'); if(a1) a1.value=addr;
+        var a2=document.getElementById('setAddr2'); if(a2) a2.focus();
+      }}).open();
+    };
     var photoInput=document.getElementById('setPhotoInput');
     if(photoInput){
       document.getElementById('setPhotoBtn').onclick=function(){ photoInput.click(); };
@@ -198,6 +215,8 @@ tradyInitHeader('mypage');
       var nick=document.getElementById('setNick').value.trim();
       var email=document.getElementById('setEmail').value.trim();
       var phone=document.getElementById('setPhone').value.trim();
+      var addr1=(document.getElementById('setAddr1')||{}).value||'';
+      var addr2=(document.getElementById('setAddr2')||{}).value||'';
       var pw1=document.getElementById('setPw1').value;
       var pw2=document.getElementById('setPw2').value;
       // 비밀번호 변경 검증 (입력했을 때만)
@@ -207,18 +226,30 @@ tradyInitHeader('mypage');
       }
       if(nick){ d.user.nickname=nick; }
       if(email){ d.user.email=email; }
-      d.user.phone=phone;
+      d.user.phone=phone; d.user.address1=addr1; d.user.address2=addr2;
       var side=document.getElementById('sideName'); if(side&&nick) side.textContent=nick;
-      // 백엔드 연동: 본인 정보 수정 (닉네임/이메일/전화번호 + 선택 비밀번호 + 선택 프로필 사진)
+      // 백엔드 연동: 본인 정보 수정 (닉네임/이메일/전화번호/주소 + 선택 비밀번호 + 선택 프로필 사진)
       fetch('/api/member/update', {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ nickname:nick, email:email, phone:phone, newPassword: (pw1||null), photo: (d.user.photo||'') })
+        body: JSON.stringify({ nickname:nick, email:email, phone:phone, address1:addr1, address2:addr2, newPassword: (pw1||null), photo: (d.user.photo||'') })
       }).then(function(r){ return r.json().catch(function(){ return {ok:r.ok}; }); })
         .then(function(res){ alert(res && res.ok ? (pw1?'변경사항과 비밀번호가 저장되었습니다.':'변경사항이 저장되었습니다.') : ((res&&res.msg)||'저장에 실패했습니다.')); render(); })
         .catch(function(){ alert('저장 중 오류가 발생했습니다.'); });
     };
   }
 
-  loadMine(); loadWish(); loadReviews(); loadTrades();
+  function loadAccount(){
+    fetch('/api/member/account').then(function(r){return r.ok?r.json():null;}).then(function(a){
+      if(!a) return;
+      if(a.address1!=null) d.user.address1=a.address1;
+      if(a.address2!=null) d.user.address2=a.address2;
+      if(a.nickname!=null && !d.user.nickname) d.user.nickname=a.nickname;
+      if(a.email!=null && !d.user.email) d.user.email=a.email;
+      if(a.phone!=null && !d.user.phone) d.user.phone=a.phone;
+      if(tab==='settings') render();
+    }).catch(function(){});
+  }
+
+  loadMine(); loadWish(); loadReviews(); loadTrades(); loadAccount();
   render();
 })();

@@ -17,12 +17,29 @@ public class MyPageService {
     private final PasswordEncoder passwordEncoder;   // SecurityConfig 의 BCrypt 빈 주입
 
     @Transactional
-    public void updateProfile(String userId, String nickname, String email, String phone, String photo) {
-        myPageMapper.updateProfile(userId, nickname, email, phone, photo);
+    public void updateProfile(String userId, String nickname, String email, String phone) {
+        myPageMapper.updateProfile(userId, nickname, email, phone);
     }
 
     @Transactional
     public void updatePassword(String userId, String rawPassword) {
         myPageMapper.updatePassword(userId, passwordEncoder.encode(rawPassword));
+    }
+
+    /** 집 주소 수정 */
+    @Transactional
+    public void updateAddress(String userId, String address1, String address2) {
+        myPageMapper.updateAddress(userId, address1, address2);
+    }
+
+    /** 계정 설정 화면용 조회 (주소 포함) */
+    public java.util.Map<String, Object> selectAccount(String userId) {
+        return myPageMapper.selectAccount(userId);
+    }
+
+    /** 계정 설정 프로필 사진 저장 (photo=null 이면 사진 제거) */
+    @Transactional
+    public void updatePhotoByUserId(String userId, String photo) {
+        myPageMapper.updatePhotoByUserId(userId, photo);
     }
 }

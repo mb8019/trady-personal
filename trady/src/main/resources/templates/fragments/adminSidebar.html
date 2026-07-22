@@ -17,14 +17,14 @@
 					<i class="fa-solid fa-user"></i> <span>회원 관리</span>
 			</a></li>
 
-			<li><a href="#"
-				th:classappend="${activeMenu == 'product'} ? 'active' : ''"
-				th:attr="aria-current=${activeMenu == 'product' ? 'page' : null}">
-					<i class="fa-solid fa-cube"></i> <span>상품 관리</span>
+			<li><a href="/admin/item/list" class="sidebar-menu"
+				th:classappend="${activeMenu == 'item' ? 'active' : ''}"> <i
+					class="fa-solid fa-box"></i> <span>상품 관리</span>
 			</a></li>
 
 			<li><a th:href="@{/admin/board}" class="admin-nav-item"
-				th:classappend="${activeMenu == 'board'} ? 'active' : ''"> 📄 <span>게시글 관리</span>
+				th:classappend="${activeMenu == 'board'} ? 'active' : ''"> 📄 <span>게시글
+						관리</span>
 			</a></li>
 
 			<li><a th:href="@{/admin/report/unprocessed}"

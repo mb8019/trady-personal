@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>상품 관리 | Trady Admin</title>
+
+<!-- 비동기 통신(AJAX)을 위한 CSRF 토큰 -->
+<meta name="_csrf" th:content="${_csrf?.token}" />
+<meta name="_csrf_header" th:content="${_csrf?.headerName}" />
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="/assets/css/adminSidebar.css">
+
+<!-- ★ 상품 전용 CSS 링크 유지 -->
+<link rel="stylesheet" href="/assets/css/adminItem.css"> 
+
+<!-- 바닐라 JS 파일 로드 -->
+<script defer src="/assets/js/adminItem.js"></script>
+</head>
+<body>
+
+	<div class="wrapper">
+		<!-- 사이드바 -->
+		<div th:replace="~{fragments/adminSidebar :: adminSidebar('item')}"></div>
+
+		<div class="content">
+			<div class="page-header">
+				<h1>등록된 상품 관리</h1>
+				<div class="tabs">
+					<a href="/admin/item/list" class="tab-item active">전체 상품 목록</a>
+				</div>
+			</div>
+
+			<!-- ★ item-layout (CSS와 완벽 매칭) -->
+			<div class="item-layout">
+				
+				<!-- ================= 왼쪽: 상품 리스트 영역 ================= -->
+				<div class="item-list-area">
+					
+					<!-- 상태 필터 및 검색창 -->
+					<div class="filter-container">
+						<div class="status-filter-group">
+						    <a th:href="@{/admin/item/list(isDeleted='')}" class="btn-status" th:classappend="${searchParam['isDeleted'] == null or searchParam['isDeleted'] == '' ? 'active' : ''}">전체보기</a>
+						    <a th:href="@{/admin/item/list(isDeleted='0')}" class="btn-status" th:classappend="${searchParam['isDeleted'] == '0' ? 'active' : ''}">정상 판매</a>
+						    <a th:href="@{/admin/item/list(isDeleted='1')}" class="btn-status" th:classappend="${searchParam['isDeleted'] == '1' ? 'active' : ''}">임시 숨김</a>
+						    <a th:href="@{/admin/item/list(isDeleted='2')}" class="btn-status" th:classappend="${searchParam['isDeleted'] == '2' ? 'active' : ''}">강제 삭제</a>
+						</div>
+
+						<form action="/admin/item/list" method="get" class="search-form">
+						    <input type="hidden" name="isDeleted" th:value="${searchParam['isDeleted']}">
+						    <input type="text" name="keyword" th:value="${searchParam['keyword']}" placeholder="상품명, 닉네임, 번호 검색">
+						    <button type="submit" class="btn-search"><i class="fa-solid fa-magnifying-glass"></i></button>
+						</form>
+					</div>
+					
+					<!-- 리스트 상단 -->
+					<div class="list-top-panel">
+						<div class="list-count-info">총 <strong th:text="${count}">0</strong>건</div>
+						<select class="list-count-select" onchange="changeListSize(this.value)">
+							<option value="10" th:selected="${size == 10}">10개씩 보기</option>
+							<option value="20" th:selected="${size == 20}">20개씩 보기</option>
+							<option value="50" th:selected="${size == 50}">50개씩 보기</option>
+						</select>
+					</div>
+
+					<!-- 상품 테이블 -->
+					<table class="item-table">
+						<thead>
+							<tr>
+								<th>상품번호</th>
+								<th>상품명</th>
+								<th>판매자</th>
+								<th>가격</th>
+								<th>등록일</th>
+								<th>관리 상태</th>
+								<th>관리</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:if="${#lists.isEmpty(list)}">
+								<td colspan="7" class="empty-row" style="padding: 30px; color: #999;">조건에 맞는 상품 내역이 없습니다.</td>
+							</tr>
+							<tr th:each="item : ${list}">
+								<td th:text="${item.itemNum}">123</td>
+								<td class="text-left item-title" th:text="${item.title}">맥북 에어 M1 팝니다</td>
+								<td th:text="${item.sellerNickname}">홍길동</td>
+								<td th:text="${#numbers.formatInteger(item.price, 0, 'COMMA')} + '원'">1,000,000원</td>
+								<td th:text="${#strings.substring(item.createdAt, 0, 10)}">2026-07-22</td>
+								
+								<!-- IS_DELETED 상태에 따른 뱃지 출력 (0, 1, 2) -->
+								<td>
+									<span th:if="${item.isDeleted == 0}" class="badge badge-normal">정상</span>
+									<span th:if="${item.isDeleted == 1}" class="badge badge-hidden">숨김</span>
+									<span th:if="${item.isDeleted == 2}" class="badge badge-deleted">삭제</span>
+								</td>
+								
+								<td>
+									<button type="button" class="btn-detail" th:onclick="loadItemDetail([[${item.itemNum}]])">상세보기</button>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+
+					<!-- 페이징 -->
+					<div class="pagination-wrapper" style="justify-content: center; display: flex; padding: 20px 0;">
+						<div class="pagination" th:utext="${page.page}"></div>
+					</div>
+				</div> 
+
+				<!-- ================= 오른쪽: 상품 상세 및 제재 영역 ================= -->
+				<div class="item-detail-area" id="itemDetailPanel" style="display: none;">
+					<div class="detail-header">
+						<h3>상품 상세 및 관리</h3>
+						<div class="detail-nav-btn">
+							<i class="fa-solid fa-xmark close-icon" onclick="closeItemDetail()"></i>
+						</div>
+					</div>
+
+					<div class="detail-body">
+						<input type="hidden" id="dt-itemNum">
+						
+						<div class="info-row"><div class="label">상품번호</div><div class="value" id="dt-num"></div></div>
+						<div class="info-row"><div class="label">판매자</div><div class="value" id="dt-seller"></div></div>
+						<div class="info-row"><div class="label">상품명</div><div class="value fw-bold" id="dt-title"></div></div>
+						<div class="info-row"><div class="label">가격</div><div class="value text-red" id="dt-price"></div></div>
+						<div class="info-row"><div class="label">조회/찜</div><div class="value" id="dt-counts"></div></div>
+						<div class="info-row"><div class="label">등록일</div><div class="value" id="dt-created"></div></div>
+						<div class="info-row"><div class="label">현재상태</div><div class="value" id="dt-status"></div></div>
+						
+						<div class="info-row mt-15"><div class="label">상품 설명 본문</div></div>
+						<div class="detail-content-box" id="dt-content"></div>
+					</div>
+
+					<!-- 관리자 액션 버튼 (0, 1, 2 값을 함수로 넘겨줌) -->
+					<div class="action-footer">
+						<p class="warning-text"><i class="fa-solid fa-triangle-exclamation"></i> 부적절한 상품은 관리자 권한으로 제재 가능합니다.</p>
+						<div class="btn-group">
+							<button type="button" class="btn-action btn-hide" onclick="updateItemStatus(1)">임시 숨김</button>
+							<button type="button" class="btn-action btn-delete" onclick="updateItemStatus(2)">강제 삭제</button>
+							<button type="button" class="btn-action btn-restore" onclick="updateItemStatus(0)">정상 복구</button>
+						</div>
+					</div>
+				</div>
+			</div> 
+		</div> 
+	</div> 
+</body>
+</html>

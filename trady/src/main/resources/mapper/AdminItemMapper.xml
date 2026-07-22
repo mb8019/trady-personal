@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.spring.adminitem.dao.AdminItemMapper">
+
+	<!-- 1. 상품 목록 조회 (페이징, 상태 필터링, 검색 적용) -->
+	<select id="selectItemList" parameterType="map"
+		resultType="kr.spring.adminitem.vo.AdminItemVO">
+		SELECT * FROM (
+		SELECT a.*, ROWNUM AS rnum FROM (
+		SELECT
+		i.ITEM_NUM AS
+		itemNum,
+		i.SELLER_NUM AS sellerNum,
+		i.TITLE AS title,
+		i.PRICE AS price,
+		i.VIEW_COUNT AS viewCount,
+		i.WISH_COUNT AS wishCount,
+		i.STATUS AS
+		status,
+		i.IS_DELETED AS isDeleted,
+		TO_CHAR(i.CREATED_AT, 'YYYY-MM-DD
+		HH24:MI:SS') AS createdAt,
+		u.NICKNAME AS sellerNickname,
+		u.USER_ID AS
+		sellerId
+		FROM
+		ITEMS i
+		LEFT OUTER JOIN
+		USERS u ON i.SELLER_NUM = u.USER_NUM
+
+		<where>
+			<if test="isDeleted != null and isDeleted != ''">
+				i.IS_DELETED = #{isDeleted}
+			</if>
+
+			<if test="keyword != null and keyword != ''">
+				AND (
+				TO_CHAR(i.ITEM_NUM) LIKE '%' || #{keyword} || '%'
+				OR
+				i.TITLE LIKE '%' || #{keyword} || '%'
+				OR u.NICKNAME LIKE '%' ||
+				#{keyword} || '%'
+				)
+			</if>
+		</where>
+		ORDER BY i.ITEM_NUM DESC
+		) a
+		) 
+        <![CDATA[ WHERE rnum >= #{start} AND rnum <= #{end} ]]>
+	</select>
+
+	<!-- 2. 페이징용 총 상품 갯수 조회 -->
+	<select id="selectItemRowCount" parameterType="map"
+		resultType="int">
+		SELECT COUNT(*)
+		FROM ITEMS i
+		LEFT OUTER JOIN USERS u ON i.SELLER_NUM =
+		u.USER_NUM
+
+		<where>
+			<if test="isDeleted != null and isDeleted != ''">
+				i.IS_DELETED = #{isDeleted}
+			</if>
+
+			<if test="keyword != null and keyword != ''">
+				AND (
+				TO_CHAR(i.ITEM_NUM) LIKE '%' || #{keyword} || '%'
+				OR
+				i.TITLE LIKE '%' || #{keyword} || '%'
+				OR u.NICKNAME LIKE '%' ||
+				#{keyword} || '%'
+				)
+			</if>
+		</where>
+	</select>
+
+	<!-- 3. 상품 상세 조회 (변경 없음) -->
+	<select id="selectItemDetail" parameterType="long"
+		resultType="kr.spring.adminitem.vo.AdminItemVO">
+		SELECT
+		i.ITEM_NUM AS itemNum,
+		i.SELLER_NUM AS sellerNum,
+		i.CATE_NUM AS cateNum,
+		i.TITLE AS title,
+		i.CONTENT AS content,
+		i.PRICE AS
+		price,
+		i.BUYER_NUM AS buyerNum,
+		i.VIEW_COUNT AS viewCount,
+		i.WISH_COUNT
+		AS wishCount,
+		i.STATUS AS status,
+		i.IS_DELETED AS isDeleted,
+		i.REGION AS
+		region,
+		TO_CHAR(i.CREATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS createdAt,
+		TO_CHAR(i.COMPLE_AT, 'YYYY-MM-DD HH24:MI:SS') AS compleAt,
+		u.NICKNAME
+		AS sellerNickname,
+		u.USER_ID AS sellerId
+		FROM
+		ITEMS i
+		LEFT OUTER JOIN
+		USERS u ON i.SELLER_NUM = u.USER_NUM
+		WHERE
+		i.ITEM_NUM = #{itemNum}
+	</select>
+
+	<!-- 4. 상품 상태 변경 (유연한 동적 쿼리로 진화) -->
+	<!-- 4. 상품 상태 변경 (0, 1, 2 직관적 업데이트) -->
+	<update id="updateItemStatus"
+		parameterType="kr.spring.adminitem.vo.AdminItemVO">
+		UPDATE ITEMS
+		SET
+		IS_DELETED = #{isDeleted}
+		WHERE
+		ITEM_NUM = #{itemNum}
+	</update>
+
+</mapper>

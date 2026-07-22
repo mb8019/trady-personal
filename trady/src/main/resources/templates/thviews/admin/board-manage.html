@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>게시글 관리 | Trady Admin</title>
+<meta name="_csrf" th:content="${_csrf?.token}" />
+<meta name="_csrf_header" th:content="${_csrf?.headerName}" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="/assets/css/adminSidebar.css">
+<style>
+  /* 게시글 관리 전용 스타일 (adminReport 화면 톤에 맞춤) */
+  .board-admin{padding:28px 32px 60px}
+  .board-admin .page-header{margin-bottom:18px}
+  .board-admin .page-header h1{font-size:24px;font-weight:800;margin:0 0 14px;color:#22262e}
+  .board-admin .tabs{display:flex;gap:22px;border-bottom:1px solid #e3e6ec}
+  .board-admin .tab-item{padding:11px 2px;font-size:15px;font-weight:600;color:#8b909c;text-decoration:none;border-bottom:2.5px solid transparent;margin-bottom:-1px;cursor:pointer}
+  .board-admin .tab-item.active{color:#E23751;border-bottom-color:#E23751;font-weight:700}
+
+  .board-admin .card{background:#fff;border:1px solid #eceef2;border-radius:14px;padding:22px 24px;margin-top:22px}
+  .board-admin .status-filter-group{display:flex;gap:9px;margin-bottom:16px}
+  .board-admin .btn-status{padding:9px 18px;border-radius:9px;border:1px solid #e1e4ea;background:#fff;font-size:13.5px;font-weight:700;color:#6b7180;cursor:pointer}
+  .board-admin .btn-status.active{background:#22262e;border-color:#22262e;color:#fff}
+
+  .board-admin .filter-box{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .board-admin .filter-box select,.board-admin .filter-box input{height:40px;border:1px solid #e1e4ea;border-radius:9px;padding:0 12px;font-size:13.5px;font-family:inherit;background:#fff;color:#22262e}
+  .board-admin .filter-box .kw{flex:1;min-width:220px}
+  .board-admin .btn-search{width:46px;height:40px;border:1px solid #e1e4ea;border-radius:9px;background:#fff;cursor:pointer;color:#8b909c}
+  .board-admin .sep{color:#c4c8d0}
+
+  .board-admin .list-count-info{font-size:13.5px;color:#6b7180;margin-bottom:6px}
+  .board-admin .list-count-info strong{color:#E23751}
+  .board-admin .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .board-admin .bulk{display:flex;gap:8px;align-items:center;font-size:13px;color:#6b7180}
+  .board-admin .bulk button{padding:8px 14px;border:1px solid #f2d3db;border-radius:8px;background:#fff;color:#D62F54;font-weight:700;font-size:13px;cursor:pointer}
+  .board-admin .bulk button:disabled{opacity:.45;cursor:default}
+
+  .board-admin table.member-table{width:100%;border-collapse:collapse}
+  .board-admin .member-table th{font-size:12.5px;font-weight:700;color:#9298a4;text-align:left;padding:12px 10px;border-bottom:1.5px solid #eceef2;white-space:nowrap}
+  .board-admin .member-table td{font-size:13.5px;padding:14px 10px;border-bottom:1px solid #f2f3f6;color:#3a3f49;vertical-align:middle}
+  .board-admin .member-table tr:hover td{background:#fafbfc}
+  .board-admin .c{text-align:center}
+  .board-admin .badge{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:6px}
+  .board-admin .badge-notice{background:#FBE8ED;color:#C0264A}
+  .board-admin .badge-free{background:#E7F0FB;color:#2F6FD0}
+  .board-admin .cat{font-size:12.5px;color:#8b909c}
+  .board-admin .title-cell{font-weight:600;color:#22262e;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .board-admin .st{font-size:12.5px;font-weight:700}
+  .board-admin .st.live{color:#1F9D6B}
+  .board-admin .st.del{color:#b9414f}
+  .board-admin .rowbtn{padding:6px 13px;border:1px solid #e1e4ea;border-radius:8px;background:#fff;font-size:12.5px;font-weight:600;color:#4a505c;cursor:pointer}
+  .board-admin .rowbtn.danger{color:#D62F54;border-color:#f2d3db}
+
+  .board-admin .pagination-wrapper{display:flex;justify-content:space-between;align-items:center;margin-top:22px}
+  .board-admin .pagination{display:flex;gap:6px;align-items:center}
+  .board-admin .pg{min-width:34px;height:34px;border:1px solid #e6e8ee;background:#fff;border-radius:8px;font-size:13.5px;color:#4a505c;cursor:pointer}
+  .board-admin .pg.on{background:#E23751;border-color:#E23751;color:#fff;font-weight:700}
+  .board-admin .pg:disabled{opacity:.4;cursor:default}
+  .board-admin .list-count-select{height:34px;border:1px solid #e6e8ee;border-radius:8px;padding:0 10px;font-size:13px;font-family:inherit;background:#fff}
+  .board-admin .empty-row{text-align:center;color:#a3a8b2;padding:46px 0}
+
+  .modal{position:fixed;inset:0;background:rgba(15,20,30,.5);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .modal.open{display:flex}
+  .modal .box{background:#fff;border-radius:16px;width:620px;max-width:100%;max-height:90vh;overflow:auto}
+  .modal .mh{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #eef0f3}
+  .modal .mh h3{font-size:17px;font-weight:800;margin:0}
+  .modal .mh .x{border:none;background:none;font-size:22px;color:#9298a4;cursor:pointer}
+  .modal .mb{padding:22px 24px}
+  .modal .mrow{display:flex;gap:12px;font-size:13.5px;margin-bottom:11px}
+  .modal .mrow .k{width:76px;color:#9298a4;font-weight:600;flex-shrink:0}
+  .modal .mcontent{margin-top:6px;padding:16px;background:#f7f8fa;border-radius:10px;font-size:14px;line-height:1.65;white-space:pre-wrap;color:#3a3f49}
+  .modal .mfoot{display:flex;justify-content:flex-end;gap:9px;padding:16px 24px;border-top:1px solid #eef0f3}
+  .modal .mfoot .btn{padding:10px 18px;border-radius:9px;font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid #e1e4ea;background:#fff;color:#4a505c;text-decoration:none}
+  .modal .mfoot .btn.danger{border-color:#f2d3db;color:#D62F54}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div th:replace="~{fragments/adminSidebar :: adminSidebar('board')}"></div>
+
+  <div class="content">
+    <div class="board-admin">
+      <div class="page-header">
+        <h1>게시글 관리</h1>
+        <div class="tabs">
+          <a class="tab-item active" data-sub="boards">게시글 목록</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="status-filter-group" id="fbtns"></div>
+
+        <form class="filter-box" onsubmit="return false">
+          <select id="fType">
+            <option value="">유형 전체</option>
+            <option value="NOTICE">공지사항</option>
+            <option value="FREE">자유게시판</option>
+          </select>
+          <select id="fCat"><option value="">카테고리 전체</option></select>
+          <input type="date" id="fFrom"> <span class="sep">~</span> <input type="date" id="fTo">
+          <input type="text" class="kw" id="fQ" placeholder="게시글 번호, 제목, 작성자 검색">
+          <button type="button" class="btn-search" id="fGo"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+
+        <div class="toolbar">
+          <div class="list-count-info">총 <strong id="cnt">0</strong>건</div>
+          <div class="bulk"><span id="selInfo">선택 0건</span><button id="bulkDel" disabled>선택 삭제</button></div>
+        </div>
+
+        <table class="member-table">
+          <thead><tr>
+            <th class="c" style="width:34px"><input type="checkbox" id="chkAll"></th>
+            <th style="width:64px">번호</th><th style="width:70px">유형</th><th style="width:88px">카테고리</th>
+            <th>제목</th><th style="width:96px">작성자</th><th class="c" style="width:52px">조회</th>
+            <th class="c" style="width:52px">댓글</th><th style="width:132px">작성일</th>
+            <th class="c" style="width:70px">상태</th><th class="c" style="width:148px">관리</th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+
+        <div class="pagination-wrapper">
+          <div style="width:100px"></div>
+          <div class="pagination"><button class="pg" id="pgPrev">‹</button><span id="pgNums"></span><button class="pg" id="pgNext">›</button></div>
+          <select class="list-count-select" id="perSel"><option value="10">10개씩 보기</option><option value="20">20개씩 보기</option><option value="50">50개씩 보기</option></select>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="box">
+  <div class="mh"><h3 id="mTitle">게시글 상세</h3><button class="x" id="mX">&times;</button></div>
+  <div class="mb" id="mBody"></div>
+  <div class="mfoot" id="mFoot"></div>
+</div></div>
+
+<script th:inline="none">
+var CSRF={}; (function(){ var t=document.querySelector('meta[name=_csrf]'), h=document.querySelector('meta[name=_csrf_header]'); if(t&&h&&h.content){ CSRF[h.content]=t.content; } })();
+var CATS = { FREE:'자유게시판', INFO:'정보공유', REVIEW:'거래후기', QUESTION:'동네질문', SHARE:'나눔' };
+var state = { status:'', type:'', cat:'', q:'', from:'', to:'', page:1, per:10, sel:{}, total:0, rows:[] };
+var FBTNS = [['','전체보기'],['live','게시중'],['deleted','삭제됨']];
+function initUI(){
+  document.getElementById('fbtns').innerHTML = FBTNS.map(function(b){ return '<a class="btn-status'+(state.status===b[0]?' active':'')+'" data-st="'+b[0]+'">'+b[1]+'</a>'; }).join('');
+  var fc=document.getElementById('fCat'); Object.keys(CATS).forEach(function(k){ var o=document.createElement('option'); o.value=k; o.textContent=CATS[k]; fc.appendChild(o); });
+  document.querySelectorAll('[data-sub]').forEach(function(el){ el.onclick=function(){
+    document.querySelectorAll('[data-sub]').forEach(function(x){x.classList.remove('active');}); el.classList.add('active');
+    var s=el.getAttribute('data-sub'); state.type=s==='notice'?'NOTICE':''; document.getElementById('fType').value=state.type;
+    state._reported=(s==='reported'); state.page=1; load(); }; });
+  bindStatus();
+  document.getElementById('fType').onchange=function(){ state.type=this.value; state.page=1; load(); };
+  document.getElementById('fCat').onchange=function(){ state.cat=this.value; state.page=1; load(); };
+  document.getElementById('fFrom').onchange=function(){ state.from=this.value; state.page=1; load(); };
+  document.getElementById('fTo').onchange=function(){ state.to=this.value; state.page=1; load(); };
+  document.getElementById('fGo').onclick=function(){ state.q=document.getElementById('fQ').value.trim(); state.page=1; load(); };
+  document.getElementById('fQ').onkeydown=function(e){ if(e.key==='Enter'){ state.q=this.value.trim(); state.page=1; load(); } };
+  document.getElementById('perSel').onchange=function(){ state.per=+this.value; state.page=1; load(); };
+  document.getElementById('chkAll').onchange=function(){ toggleAll(this.checked); };
+  document.getElementById('pgPrev').onclick=function(){ if(state.page>1){state.page--;load();} };
+  document.getElementById('pgNext').onclick=function(){ if(state.page<pageCount()){state.page++;load();} };
+  document.getElementById('bulkDel').onclick=bulkDelete;
+  document.getElementById('mX').onclick=closeModal;
+  document.getElementById('modal').onclick=function(e){ if(e.target===this) closeModal(); };
+}
+function bindStatus(){ document.querySelectorAll('[data-st]').forEach(function(el){ el.onclick=function(){ state.status=el.getAttribute('data-st'); state.page=1; document.querySelectorAll('[data-st]').forEach(function(x){x.classList.toggle('active', x===el);}); load(); }; }); }
+function pageCount(){ return Math.max(1, Math.ceil(state.total/state.per)); }
+function qs(){ var p=new URLSearchParams(); p.set('status',state.status||'all'); if(state.type)p.set('type',state.type); if(state.cat)p.set('category',state.cat); if(state.from)p.set('from',state.from); if(state.to)p.set('to',state.to); if(state.q)p.set('q',state.q); p.set('page',state.page); p.set('size',state.per); return p.toString(); }
+function load(){ fetch('/api/admin/boards?'+qs()).then(function(r){return r.ok?r.json():{total:0,list:[]};}).then(function(res){ state.total=res.total||0; state.rows=res.list||[]; render(); }).catch(function(){ state.total=0; state.rows=[]; render(); }); }
+function fmt(ts){ if(!ts) return ''; var d=new Date(ts); if(isNaN(d)) return String(ts).replace('T',' ').slice(0,16); function p(n){return n<10?'0'+n:n;} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+function render(){
+  document.getElementById('cnt').textContent=state.total;
+  var tb=document.getElementById('tbody');
+  if(!state.rows.length) tb.innerHTML='<tr><td colspan="11" class="empty-row">조건에 맞는 게시글이 없습니다.</td></tr>';
+  else tb.innerHTML=state.rows.map(rowHTML).join('');
+  tb.querySelectorAll('[data-chk]').forEach(function(c){ c.onchange=function(){ state.sel[c.getAttribute('data-chk')]=c.checked; syncSel(); }; });
+  tb.querySelectorAll('[data-view]').forEach(function(b){ b.onclick=function(){ openModal(+b.getAttribute('data-view')); }; });
+  tb.querySelectorAll('[data-del]').forEach(function(b){ b.onclick=function(){ toggleDelete(+b.getAttribute('data-del'), b.getAttribute('data-cur')==='1'); }; });
+  renderPager(); syncSel();
+}
+function rowHTML(b){
+  var checked=state.sel[b.boardNum]?' checked':'';
+  var tb=b.type==='NOTICE'?'<span class="badge badge-notice">공지</span>':'<span class="badge badge-free">일반</span>';
+  var cat=b.type==='NOTICE'?'<span class="cat">–</span>':'<span class="cat">'+(CATS[b.category]||'커뮤니티')+'</span>';
+  var del=!!b.isDeleted; var stat=del?'<span class="st del">삭제됨</span>':'<span class="st live">게시중</span>';
+  var delBtn=del?'<button class="rowbtn" data-del="'+b.boardNum+'" data-cur="1">복구</button>':'<button class="rowbtn danger" data-del="'+b.boardNum+'" data-cur="0">삭제</button>';
+  return '<tr><td class="c"><input type="checkbox" data-chk="'+b.boardNum+'"'+checked+'></td><td>'+b.boardNum+'</td><td>'+tb+'</td><td>'+cat+'</td>'+
+    '<td><div class="title-cell">'+esc(b.title)+'</div></td><td>'+esc(b.writerName||'-')+'</td><td class="c">'+(b.viewCount||0)+'</td><td class="c">'+(b.replyCount||0)+'</td>'+
+    '<td>'+fmt(b.createdAt)+'</td><td class="c">'+stat+'</td><td class="c"><button class="rowbtn" data-view="'+b.boardNum+'">상세보기</button> '+delBtn+'</td></tr>';
+}
+function renderPager(){ var pc=pageCount(); if(state.page>pc) state.page=pc; var nums=''; var s=Math.max(1,state.page-2); var e=Math.min(pc,s+4); s=Math.max(1,e-4); for(var i=s;i<=e;i++) nums+='<button class="pg'+(i===state.page?' on':'')+'" data-pg="'+i+'">'+i+'</button>'; document.getElementById('pgNums').innerHTML=nums; document.getElementById('pgPrev').disabled=(state.page<=1); document.getElementById('pgNext').disabled=(state.page>=pc); document.querySelectorAll('[data-pg]').forEach(function(b){ b.onclick=function(){ state.page=+b.getAttribute('data-pg'); load(); }; }); }
+function toggleAll(on){ state.rows.forEach(function(b){ state.sel[b.boardNum]=on; }); render(); }
+function syncSel(){ var ids=Object.keys(state.sel).filter(function(k){return state.sel[k];}); document.getElementById('selInfo').textContent='선택 '+ids.length+'건'; document.getElementById('bulkDel').disabled=ids.length===0; }
+function bulkDelete(){ var ids=Object.keys(state.sel).filter(function(k){return state.sel[k];}).map(Number); if(!ids.length) return; if(!confirm(ids.length+'건의 게시글을 삭제 처리하시겠습니까?')) return; fetch('/api/admin/boards/delete',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},CSRF),body:JSON.stringify({ids:ids})}).then(function(){ state.sel={}; load(); }); }
+function toggleDelete(num,isDel){ if(isDel){ if(!confirm('이 게시글을 복구하시겠습니까?')) return; fetch('/api/admin/boards/'+num+'/restore',{method:'PATCH',headers:CSRF}).then(function(){ load(); }); } else { if(!confirm('이 게시글을 삭제 처리하시겠습니까?')) return; fetch('/api/admin/boards/'+num,{method:'DELETE',headers:CSRF}).then(function(){ load(); }); } }
+function openModal(num){ fetch('/api/admin/boards/'+num).then(function(r){return r.ok?r.json():null;}).then(function(b){
+  if(!b){ alert('게시글을 불러오지 못했습니다.'); return; }
+  document.getElementById('mTitle').textContent='게시글 #'+b.boardNum+' 상세';
+  var tb=b.type==='NOTICE'?'<span class="badge badge-notice">공지</span>':'<span class="badge badge-free">일반</span>';
+  var cat=b.type==='NOTICE'?'–':(CATS[b.category]||'커뮤니티'); var del=!!b.isDeleted;
+  var stat=del?'<span class="st del">삭제됨</span>':'<span class="st live">게시중</span>';
+  document.getElementById('mBody').innerHTML=
+    '<div class="mrow"><div class="k">제목</div><div style="font-weight:700">'+esc(b.title)+'</div></div>'+
+    '<div class="mrow"><div class="k">유형</div><div>'+tb+' &nbsp;'+cat+'</div></div>'+
+    '<div class="mrow"><div class="k">작성자</div><div>'+esc(b.writerName||'-')+'</div></div>'+
+    '<div class="mrow"><div class="k">작성일</div><div>'+fmt(b.createdAt)+'</div></div>'+
+    '<div class="mrow"><div class="k">통계</div><div>조회 '+(b.viewCount||0)+' · 댓글 '+(b.replyCount||0)+' · 상태 '+stat+'</div></div>'+
+    '<div class="mcontent">'+esc(b.content||'')+'</div>';
+  document.getElementById('mFoot').innerHTML=(del?'<button class="btn" id="mRestore">복구</button>':'<button class="btn danger" id="mDel">게시글 삭제</button>')+
+    '<a class="btn" href="/board-detail.html?id='+b.boardNum+'" target="_blank">게시글로 이동</a><button class="btn" id="mClose">닫기</button>';
+  document.getElementById('mClose').onclick=closeModal;
+  var d=document.getElementById('mDel'); if(d) d.onclick=function(){ toggleDelete(b.boardNum,false); closeModal(); };
+  var r2=document.getElementById('mRestore'); if(r2) r2.onclick=function(){ toggleDelete(b.boardNum,true); closeModal(); };
+  document.getElementById('modal').classList.add('open');
+}); }
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];}); }
+initUI(); load();
+</script>
+</body>
+</html>

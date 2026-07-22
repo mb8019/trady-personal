@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.spring.adminboard.dao.AdminBoardMapper">
+
+    <sql id="where">
+        FROM BOARDS b
+        LEFT JOIN USERS u ON b.USER_NUM = u.USER_NUM
+        <where>
+            <if test="status == 'live'">   AND b.IS_DELETED = 0 </if>
+            <if test="status == 'deleted'"> AND b.IS_DELETED = 1 </if>
+            <if test="type != null and type != ''">     AND b.TYPE = #{type} </if>
+            <if test="category != null and category != ''"> AND b.CATEGORY = #{category} </if>
+            <if test="from != null and from != ''"> AND b.CREATED_AT &gt;= TO_DATE(#{from},'YYYY-MM-DD') </if>
+            <if test="to != null and to != ''">     AND b.CREATED_AT &lt;  TO_DATE(#{to},'YYYY-MM-DD') + 1 </if>
+            <if test="q != null and q != ''">
+                AND ( TO_CHAR(b.BOARD_NUM) = #{q}
+                   OR LOWER(b.TITLE) LIKE '%' || LOWER(#{q}) || '%'
+                   OR LOWER(u.NICKNAME) LIKE '%' || LOWER(#{q}) || '%' )
+            </if>
+        </where>
+    </sql>
+
+    <select id="findList" parameterType="map" resultType="kr.spring.adminboard.vo.AdminBoardVO">
+        SELECT * FROM (
+            SELECT ROWNUM RN, T.* FROM (
+                SELECT b.BOARD_NUM AS boardNum, b.USER_NUM AS userNum,
+                       u.NICKNAME AS writerName, b.TYPE AS type, b.CATEGORY AS category,
+                       b.TITLE AS title, b.VIEW_COUNT AS viewCount, b.IS_DELETED AS isDeleted,
+                       b.CREATED_AT AS createdAt,
+                       (SELECT COUNT(*) FROM BOARD_REPLIES r WHERE r.BOARD_NUM = b.BOARD_NUM AND r.IS_DELETED = 0) AS replyCount
+                <include refid="where"/>
+                ORDER BY b.CREATED_AT DESC
+            ) T
+            <![CDATA[ WHERE ROWNUM <= #{offset} + #{size} ]]>
+        )
+        <![CDATA[ WHERE RN > #{offset} ]]>
+    </select>
+
+    <select id="countList" parameterType="map" resultType="int">
+        SELECT COUNT(*)
+        <include refid="where"/>
+    </select>
+
+    <select id="findByNum" resultType="kr.spring.adminboard.vo.AdminBoardVO">
+        SELECT b.BOARD_NUM AS boardNum, b.USER_NUM AS userNum, u.NICKNAME AS writerName,
+               b.TYPE AS type, b.CATEGORY AS category, b.TITLE AS title, b.CONTENT AS content,
+               b.VIEW_COUNT AS viewCount, b.IS_DELETED AS isDeleted, b.CREATED_AT AS createdAt,
+               (SELECT COUNT(*) FROM BOARD_REPLIES r WHERE r.BOARD_NUM = b.BOARD_NUM AND r.IS_DELETED = 0) AS replyCount
+          FROM BOARDS b LEFT JOIN USERS u ON b.USER_NUM = u.USER_NUM
+         WHERE b.BOARD_NUM = #{boardNum}
+    </select>
+
+    <update id="updateDeleted">
+        UPDATE BOARDS SET IS_DELETED = #{isDeleted} WHERE BOARD_NUM = #{boardNum}
+    </update>
+
+    <update id="deleteBatch">
+        UPDATE BOARDS SET IS_DELETED = 1
+         WHERE BOARD_NUM IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+
+</mapper>

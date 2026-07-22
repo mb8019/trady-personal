@@ -1,5 +1,7 @@
 <div th:fragment="adminSidebar(activeMenu)" class="admin-sidebar">
-	<div class="brand-link"><a href="/"><span>Trady</span></a> Admin</div>
+	<div class="brand-link">
+		<a href="/"><span>Trady</span></a> Admin
+	</div>
 
 	<nav class="sidebar-nav">
 		<ul class="menu-list">
@@ -21,10 +23,8 @@
 					<i class="fa-solid fa-cube"></i> <span>상품 관리</span>
 			</a></li>
 
-			<li><a href="#"
-				th:classappend="${activeMenu == 'board'} ? 'active' : ''"
-				th:attr="aria-current=${activeMenu == 'board' ? 'page' : null}">
-					<i class="fa-solid fa-file-lines"></i> <span>게시글 관리</span>
+			<li><a th:href="@{/admin/board}" class="admin-nav-item"
+				th:classappend="${activeMenu == 'board'} ? 'active' : ''"> 📄 <span>게시글 관리</span>
 			</a></li>
 
 			<li><a th:href="@{/admin/report/unprocessed}"
@@ -40,54 +40,38 @@
 					<i class="fa-solid fa-layer-group"></i> <span>카테고리 관리</span>
 			</a></li>
 
-			<li class="has-submenu">
+			<li class="has-submenu"><a href="#" class="submenu-toggle"
+				th:classappend="${activeMenu == 'notice' || activeMenu == 'faq' || activeMenu == 'inquiry'} ? 'active' : ''">
 
-			    <a href="#"
-			       class="submenu-toggle"
-			       th:classappend="${activeMenu == 'notice' || activeMenu == 'faq' || activeMenu == 'inquiry'} ? 'active' : ''">
-			
-			        <i class="fa-solid fa-headset"></i>
-			
-			        <span>고객센터</span>
-			
-			    
-			
-			    </a>
-			
-			    <ul class="submenu"
-			        th:classappend="${activeMenu == 'notice' || activeMenu == 'faq' || activeMenu == 'inquiry'} ? 'open' : ''">
-			
-			        <li>
-			            <a th:href="@{/admin/customer/notice}"
-			               th:classappend="${activeMenu == 'notice'} ? 'active' : ''">
-			                공지사항 관리
-			            </a>
-			        </li>
-			
-			        <li>
-			            <a th:href="@{/admin/customer/faq}"
-			               th:classappend="${activeMenu == 'faq'} ? 'active' : ''">
-			                FAQ 관리
-			            </a>
-			        </li>
-			
-			        <li>
-			            <a th:href="@{/admin/inquiry/list}"
-			               th:classappend="${activeMenu == 'inquiry'} ? 'active' : ''">
-			                1:1 문의 관리
-			            </a>
-			        </li>
-			
-			    </ul>
-			
-			</li>
+					<i class="fa-solid fa-headset"></i> <span>고객센터</span>
+
+
+
+			</a>
+
+				<ul class="submenu"
+					th:classappend="${activeMenu == 'notice' || activeMenu == 'faq' || activeMenu == 'inquiry'} ? 'open' : ''">
+
+					<li><a th:href="@{/admin/customer/notice}"
+						th:classappend="${activeMenu == 'notice'} ? 'active' : ''">
+							공지사항 관리 </a></li>
+
+					<li><a th:href="@{/admin/customer/faq}"
+						th:classappend="${activeMenu == 'faq'} ? 'active' : ''"> FAQ
+							관리 </a></li>
+
+					<li><a th:href="@{/admin/inquiry/list}"
+						th:classappend="${activeMenu == 'inquiry'} ? 'active' : ''">
+							1:1 문의 관리 </a></li>
+
+				</ul></li>
 		</ul>
 
 		<div class="sidebar-footer">
-			<form th:action="@{/member/logout}" method="post" style="display: contents;">
-			  <input type="hidden"
-               th:name="${_csrf.parameterName}"
-               th:value="${_csrf.token}">
+			<form th:action="@{/member/logout}" method="post"
+				style="display: contents;">
+				<input type="hidden" th:name="${_csrf.parameterName}"
+					th:value="${_csrf.token}">
 				<button type="submit" class="logout-btn">
 					<i class="fa-solid fa-right-from-bracket"></i> <span>로그아웃</span>
 				</button>

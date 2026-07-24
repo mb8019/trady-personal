@@ -8,6 +8,7 @@
 <title>Trady — 동네질문</title>
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
 <link
 	href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
 	rel="stylesheet">
@@ -26,7 +27,6 @@
 
 		<main class="with-sidebar">
 
-			<!-- 사이드바 -->
 			<aside class="sidebar">
 
 				<div class="side-title">게시판</div>
@@ -45,13 +45,52 @@
 
 				</nav>
 
+				<div th:if="${loginMember != null}">
+
+					<div class="side-title">내 활동</div>
+
+					<nav class="board-side-nav">
+
+						<a class="board-side-link" th:href="@{/board/my-posts}"> <span>작성한
+								글</span> <span class="free-board-reply-count"
+							th:text="${myPostsCount != null
+									? myPostsCount
+									: 0}">
+								0 </span>
+
+						</a> <a class="board-side-link" th:href="@{/board/my-replies}"> <span>댓글
+								단 글</span> <span class="free-board-reply-count"
+							th:text="${myRepliesCount != null
+									? myRepliesCount
+									: 0}">
+								0 </span>
+
+						</a> <a class="board-side-link" th:href="@{/board/my-likes}"> <span>좋아요한
+								글</span> <span class="free-board-reply-count"
+							th:text="${myLikesCount != null
+									? myLikesCount
+									: 0}">
+								0 </span>
+
+						</a> <a class="board-side-link" th:href="@{/board/my-saves}"> <span>저장한
+								글</span> <span class="free-board-reply-count"
+							th:text="${mySavesCount != null
+									? mySavesCount
+									: 0}">
+								0 </span>
+
+						</a>
+
+					</nav>
+
+				</div>
+
 				<a class="btn btn-maroon sidebar-write-button"
-					th:if="${loginMember != null and userRegion != null}"
+					th:if="${regionRequired != true}"
 					th:href="@{/board-write.html(category='QUESTION')}"> 글쓰기 </a>
 
 			</aside>
 
-			<!-- 동네질문 게시판 -->
 			<section class="free-board-section">
 
 				<div class="free-board-container">
@@ -62,10 +101,14 @@
 
 							<h1>동네질문</h1>
 
-							<p th:text="${boardDescription}">내 동네 이웃들과 궁금한 점을 나눠보세요.</p>
+							<p
+								th:text="${boardDescription != null
+								? boardDescription
+								: '내 동네 이웃들과 궁금한 점을 나눠보세요.'}">
+								내 동네 이웃들과 궁금한 점을 나눠보세요.</p>
 
-							<span class="board-list-kind" th:if="${userRegion != null}"
-								th:text="${'📍 ' + userRegion}"> 📍 서울 강남구 </span>
+							<p th:if="${userRegion != null}" th:text="${'📍 ' + userRegion}">
+								📍 서울 강남구</p>
 
 						</div>
 
@@ -73,12 +116,23 @@
 
 							<div class="free-board-user-menu" th:if="${loginMember != null}">
 
-								<a class="free-board-user" th:href="@{/board/my-posts}"> <span
+								<a class="free-board-user" th:href="@{/mypage}"> <span
 									class="free-board-user-avatar"> 👤 </span> <strong
-									th:text="${loginMember.nickname}"> 사용자 </strong>
+									th:text="${loginMember.nickname + '님'}"> 회원님 </strong>
 
 								</a> <a class="free-board-user-link" th:href="@{/board/my-posts}">
-									내 글 보기 </a>
+									작성한 글 </a> <a class="free-board-user-link"
+									th:href="@{/board/my-replies}"> 댓글 단 글 </a> <a
+									class="free-board-user-link" th:href="@{/board/my-likes}">
+									좋아요한 글 </a> <a class="free-board-user-link"
+									th:href="@{/board/my-saves}"> 저장한 글 </a>
+
+							</div>
+
+							<div class="free-board-user-menu" th:if="${loginMember == null}">
+
+								<a class="free-board-user-link" th:href="@{/member/login}">
+									로그인 </a>
 
 							</div>
 
@@ -86,103 +140,126 @@
 
 					</header>
 
-					<!-- 주소 미등록 안내 -->
-					<div class="free-board-empty" th:if="${userRegion == null}">
-						마이페이지에 주소를 등록하면 내 동네 질문을 확인하고 작성할 수 있어요.</div>
+					<form class="free-board-search" th:if="${regionRequired != true}"
+						th:action="@{/board-question-list.html}" method="get">
 
-					<!-- 주소 등록 사용자 게시판 -->
-					<th:block th:if="${userRegion != null}">
+						<select name="searchType" aria-label="검색 조건">
 
-						<form class="free-board-search"
-							th:action="@{/board-question-list.html}" method="get">
+							<option value="all"
+								th:selected="${searchType == null
+									or searchType == 'all'}">
+								제목+내용</option>
 
-							<select name="searchType">
+							<option value="title" th:selected="${searchType == 'title'}">
+								제목</option>
 
-								<option value="all"
-									th:selected="${searchType == null or searchType == 'all'}">
-									전체</option>
+							<option value="content" th:selected="${searchType == 'content'}">
+								내용</option>
 
-								<option value="title" th:selected="${searchType == 'title'}">
-									제목</option>
+							<option value="writer" th:selected="${searchType == 'writer'}">
+								작성자</option>
 
-								<option value="content" th:selected="${searchType == 'content'}">
-									내용</option>
+						</select> <input type="search" name="keyword" th:value="${keyword}"
+							placeholder="우리 동네 질문을 검색해 주세요." autocomplete="off">
 
-								<option value="writer" th:selected="${searchType == 'writer'}">
-									작성자</option>
+						<button type="submit">검색</button>
 
-							</select> <input type="text" name="keyword" th:value="${keyword}"
-								placeholder="우리 동네 질문을 검색해보세요.">
+					</form>
 
-							<button type="submit">검색</button>
+					<section class="free-board-list-section">
 
-						</form>
+						<div class="free-board-table-wrap">
 
-						<section class="free-board-list-section">
+							<table class="free-board-table">
 
-							<div class="free-board-table-wrap">
+								<thead>
 
-								<table class="free-board-table">
+									<tr>
 
-									<thead>
-										<tr>
-											<th>번호</th>
-											<th>제목</th>
-											<th>작성자</th>
-											<th>작성일</th>
-											<th>조회</th>
-										</tr>
-									</thead>
+										<th>번호</th>
+										<th>제목</th>
+										<th>닉네임</th>
+										<th>작성일</th>
+										<th>조회수</th>
 
-									<tbody>
+									</tr>
 
-										<tr th:if="${boardList == null or #lists.isEmpty(boardList)}">
+								</thead>
 
-											<td colspan="5" class="free-board-empty">우리 동네에 등록된 질문이
-												없습니다.</td>
+								<tbody>
 
-										</tr>
+									<tr
+										th:if="${regionRequired == true
+										and loginMember == null}">
 
-										<tr th:each="board : ${boardList}">
+										<td colspan="5" class="free-board-empty">로그인 후 내 동네 질문을
+											확인할 수 있어요.</td>
 
-											<td th:text="${board.boardNum}">1</td>
+									</tr>
 
-											<td class="free-board-title-cell"><a
-												th:href="@{/board-detail.html(id=${board.boardNum})}"
-												th:text="${board.title}"> 게시글 제목 </a> <span
-												class="free-board-reply-count"
-												th:if="${board.replyCount != null and board.replyCount > 0}"
-												th:text="|[${board.replyCount}]|"> [1] </span></td>
+									<tr
+										th:if="${regionRequired == true
+										and loginMember != null}">
 
-											<td th:text="${board.writerName}">작성자</td>
+										<td colspan="5" class="free-board-empty">마이페이지에 주소를 등록하면
+											내 동네 질문을 확인하고 작성할 수 있어요.</td>
 
-											<td
-												th:text="${board.createdAt != null
-													? #dates.format(board.createdAt, 'yyyy.MM.dd')
-													: ''}">
-												2026.07.10</td>
+									</tr>
 
-											<td th:text="${board.viewCount}">0</td>
+									<tr
+										th:if="${regionRequired != true
+										and (boardList == null
+										or #lists.isEmpty(boardList))}">
 
-										</tr>
+										<td colspan="5" class="free-board-empty">우리 동네에 등록된 질문이
+											없습니다.</td>
 
-									</tbody>
+									</tr>
 
-								</table>
+									<tr th:if="${regionRequired != true}"
+										th:each="board : ${boardList}">
 
-							</div>
+										<td th:text="${board.boardNum}">1</td>
 
-							<div class="free-board-bottom-actions">
+										<td class="free-board-title-cell"><a
+											th:href="@{/board-detail.html(
+													id=${board.boardNum}
+												)}"
+											th:text="${board.title}"> 게시글 제목 </a> <span
+											class="free-board-reply-count"
+											th:if="${board.replyCount > 0}"
+											th:text="'[' + ${board.replyCount} + ']'"> [1] </span></td>
 
-								<a class="btn btn-maroon community-write-button"
-									th:if="${loginMember != null}"
-									th:href="@{/board-write.html(category='QUESTION')}"> 글쓰기 </a>
+										<td th:text="${board.writerName}">닉네임</td>
 
-							</div>
+										<td
+											th:text="${board.createdAt != null
+											? #dates.format(
+												board.createdAt,
+												'yyyy.MM.dd'
+											)
+											: ''}">
+											2026.07.22</td>
 
-						</section>
+										<td th:text="${board.viewCount}">0</td>
 
-					</th:block>
+									</tr>
+
+								</tbody>
+
+							</table>
+
+						</div>
+
+						<div class="free-board-bottom-actions"
+							th:if="${regionRequired != true}">
+
+							<a class="btn btn-maroon"
+								th:href="@{/board-write.html(category='QUESTION')}"> 글쓰기 </a>
+
+						</div>
+
+					</section>
 
 				</div>
 
@@ -196,6 +273,7 @@
 
 	<script th:src="@{/assets/js/regions.js}"></script>
 	<script th:src="@{/assets/js/common.js}"></script>
+	<script th:src="@{/assets/js/board-list.js}"></script>
 
 </body>
 

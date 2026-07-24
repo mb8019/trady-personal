@@ -45,6 +45,46 @@
 
 				</nav>
 
+				<div th:if="${loginMember != null}">
+
+					<div class="side-title">내 활동</div>
+
+					<nav class="board-side-nav">
+
+						<a class="board-side-link" th:href="@{/board/my-posts}"> <span>작성한
+								글</span> <span class="free-board-reply-count"
+							th:text="${myPostsCount != null
+									? myPostsCount
+									: 0}">
+								0 </span>
+
+						</a> <a class="board-side-link" th:href="@{/board/my-replies}"> <span>댓글
+								단 글</span> <span class="free-board-reply-count"
+							th:text="${myRepliesCount != null
+									? myRepliesCount
+									: 0}">
+								0 </span>
+
+						</a> <a class="board-side-link" th:href="@{/board/my-likes}"> <span>좋아요한
+								글</span> <span class="free-board-reply-count"
+							th:text="${myLikesCount != null
+									? myLikesCount
+									: 0}">
+								0 </span>
+
+						</a> <a class="board-side-link" th:href="@{/board/my-saves}"> <span>저장한
+								글</span> <span class="free-board-reply-count"
+							th:text="${mySavesCount != null
+									? mySavesCount
+									: 0}">
+								0 </span>
+
+						</a>
+
+					</nav>
+
+				</div>
+
 				<a class="btn btn-maroon sidebar-write-button"
 					th:href="@{/board-write.html(category='REVIEW')}"> 글쓰기 </a>
 
@@ -66,17 +106,25 @@
 
 						<div class="free-board-user-actions">
 
-							<div class="free-board-user-menu">
+							<div class="free-board-user-menu" th:if="${loginMember != null}">
 
-								<a class="free-board-user" th:if="${loginMember != null}"
-									th:href="@{/mypage}"> <span class="free-board-user-avatar">👤</span>
+								<a class="free-board-user" th:href="@{/mypage}"> <span
+									class="free-board-user-avatar"> 👤 </span> <strong
+									th:text="${loginMember.nickname + '님'}"> 회원님 </strong>
 
-									<strong th:text="${loginMember.nickname + '님'}"> 닉네임 </strong>
+								</a> <a class="free-board-user-link" th:href="@{/board/my-posts}">
+									작성한 글 </a> <a class="free-board-user-link"
+									th:href="@{/board/my-replies}"> 댓글 단 글 </a> <a
+									class="free-board-user-link" th:href="@{/board/my-likes}">
+									좋아요한 글 </a> <a class="free-board-user-link"
+									th:href="@{/board/my-saves}"> 저장한 글 </a>
 
-								</a> <a class="free-board-user-link" th:if="${loginMember != null}"
-									th:href="@{/board/my-posts}"> 내가 작성한 글 </a> <a
-									class="free-board-user-link" th:if="${loginMember == null}"
-									th:href="@{/member/login}"> 로그인 </a>
+							</div>
+
+							<div class="free-board-user-menu" th:if="${loginMember == null}">
+
+								<a class="free-board-user-link" th:href="@{/member/login}">
+									로그인 </a>
 
 							</div>
 
@@ -87,9 +135,11 @@
 					<form class="free-board-search"
 						th:action="@{/board-review-list.html}" method="get">
 
-						<select name="searchType">
+						<select name="searchType" aria-label="검색 조건">
 
-							<option value="all" th:selected="${searchType == 'all'}">
+							<option value="all"
+								th:selected="${searchType == null
+									or searchType == 'all'}">
 								제목+내용</option>
 
 							<option value="title" th:selected="${searchType == 'title'}">
@@ -102,7 +152,7 @@
 								작성자</option>
 
 						</select> <input type="search" name="keyword" th:value="${keyword}"
-							placeholder="거래후기 게시글을 검색해주세요.">
+							placeholder="거래후기 게시글을 검색해 주세요." autocomplete="off">
 
 						<button type="submit">검색</button>
 
@@ -117,18 +167,22 @@
 								<thead>
 
 									<tr>
+
 										<th>번호</th>
 										<th>제목</th>
 										<th>닉네임</th>
 										<th>작성일</th>
 										<th>조회수</th>
+
 									</tr>
 
 								</thead>
 
 								<tbody>
 
-									<tr th:if="${boardList == null or #lists.isEmpty(boardList)}">
+									<tr
+										th:if="${boardList == null
+										or #lists.isEmpty(boardList)}">
 
 										<td colspan="5" class="free-board-empty">등록된 거래후기 게시글이
 											없습니다.</td>
@@ -140,19 +194,24 @@
 										<td th:text="${board.boardNum}">1</td>
 
 										<td class="free-board-title-cell"><a
-											th:href="@{/board-detail.html(id=${board.boardNum})}"
+											th:href="@{/board-detail.html(
+													id=${board.boardNum}
+												)}"
 											th:text="${board.title}"> 게시글 제목 </a> <span
 											class="free-board-reply-count"
 											th:if="${board.replyCount > 0}"
-											th:text="|[${board.replyCount}]|"> [1] </span></td>
+											th:text="'[' + ${board.replyCount} + ']'"> [1] </span></td>
 
 										<td th:text="${board.writerName}">닉네임</td>
 
 										<td
 											th:text="${board.createdAt != null
-												? #dates.format(board.createdAt, 'yyyy.MM.dd')
-												: ''}">
-											2026.07.08</td>
+											? #dates.format(
+												board.createdAt,
+												'yyyy.MM.dd'
+											)
+											: ''}">
+											2026.07.22</td>
 
 										<td th:text="${board.viewCount}">0</td>
 
@@ -166,7 +225,7 @@
 
 						<div class="free-board-bottom-actions">
 
-							<a class="btn btn-maroon community-write-button"
+							<a class="btn btn-maroon"
 								th:href="@{/board-write.html(category='REVIEW')}"> 글쓰기 </a>
 
 						</div>
@@ -185,6 +244,7 @@
 
 	<script th:src="@{/assets/js/regions.js}"></script>
 	<script th:src="@{/assets/js/common.js}"></script>
+	<script th:src="@{/assets/js/board-list.js}"></script>
 
 </body>
 

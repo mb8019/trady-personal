@@ -1,313 +1,458 @@
-document.addEventListener("DOMContentLoaded", () => {
+/* ===== Trady 커뮤니티 게시글 작성 ===== */
+document.addEventListener('DOMContentLoaded', function() {
+	'use strict';
 
-	const boardWriteForm = document.getElementById("boardWriteForm");
+	const initializeHeader = function() {
+		if (typeof window.tradyInitHeader === 'function') {
+			window.tradyInitHeader('community');
+		}
+	};
+
+	if (typeof window.tradyOnCategoriesReady === 'function') {
+		window.tradyOnCategoriesReady(initializeHeader);
+	} else {
+		initializeHeader();
+	}
+
+	const boardWriteForm =
+		document.getElementById('boardWriteForm');
 
 	if (!boardWriteForm) {
 		return;
 	}
 
-	const boardType = document.getElementById("boardType");
-	const boardCategory = document.getElementById("boardCategory");
-	const boardTitle = document.getElementById("boardTitle");
-	const boardContent = document.getElementById("boardContent");
-	const boardPhoto = document.getElementById("boardPhoto");
+	const boardType =
+		document.getElementById('boardType');
 
-	const boardFileName = document.getElementById("boardFileName");
-	const imagePreview = document.getElementById("imagePreview");
-	const imagePreviewEmpty = document.getElementById("imagePreviewEmpty");
+	const boardCategory =
+		document.getElementById('boardCategory');
+
+	const boardTitle =
+		document.getElementById('boardTitle');
+
+	const boardContent =
+		document.getElementById('boardContent');
+
+	const boardPhoto =
+		document.getElementById('boardPhoto');
+
+	const boardFileName =
+		document.getElementById('boardFileName');
+
+	const imagePreview =
+		document.getElementById('imagePreview');
+
+	const imagePreviewEmpty =
+		document.getElementById('imagePreviewEmpty');
+
+	const submitButton =
+		boardWriteForm.querySelector(
+			'button[type="submit"]'
+		);
 
 	const csrfToken =
-		document.querySelector('meta[name="_csrf"]')?.content;
+		document.querySelector(
+			'meta[name="_csrf"]'
+		)?.content || '';
 
 	const csrfHeader =
-		document.querySelector('meta[name="_csrf_header"]')?.content;
+		document.querySelector(
+			'meta[name="_csrf_header"]'
+		)?.content || '';
 
-	let previewUrl = null;
+	let previewObjectUrl = null;
 
+	/* ==================================================
+	 * 카테고리별 목록 주소
+	 * ================================================== */
 
-	function boardListUrl(category) {
-
-		switch (category) {
-
-			case "INFO":
-				return "/board-info-list.html";
-
-			case "REVIEW":
-				return "/board-review-list.html";
-
-			case "QUESTION":
-				return "/board-question-list.html";
-
-			case "SHARE":
-				return "/board-category-list.html?category=SHARE";
-
-			default:
-				return "/board-free-list.html";
-		}
-	}
-
-
-	function categoryName(category) {
+	function getListUrl(category) {
 
 		switch (category) {
 
-			case "INFO":
-				return "정보공유";
+			case 'INFO':
+				return '/board-info-list.html';
 
-			case "REVIEW":
-				return "거래후기";
+			case 'REVIEW':
+				return '/board-review-list.html';
 
-			case "QUESTION":
-				return "동네질문";
+			case 'QUESTION':
+				return '/board-question-list.html';
 
-			case "SHARE":
-				return "나눔";
+			case 'SHARE':
+				return '/board-category-list.html'
+					+ '?category=SHARE';
 
+			case 'FREE':
 			default:
-				return "자유게시판";
+				return '/board-free-list.html';
 		}
 	}
 
+	/* ==================================================
+	 * 이미지 미리보기 주소 해제
+	 * ================================================== */
 
-	if (boardCategory) {
+	function revokePreviewObjectUrl() {
 
-		boardCategory.addEventListener("change", () => {
+		if (!previewObjectUrl) {
+			return;
+		}
 
-			const selectedCategory = boardCategory.value || "FREE";
+		URL.revokeObjectURL(
+			previewObjectUrl
+		);
 
-			document.querySelectorAll(".board-side-link").forEach((link) => {
-				link.classList.remove("active");
-			});
-
-			const sidebarTargetMap = {
-				FREE: "/board-free-list.html",
-				INFO: "/board-info-list.html",
-				REVIEW: "/board-review-list.html",
-				QUESTION: "/board-question-list.html",
-				SHARE: "/board-category-list.html?category=SHARE"
-			};
-
-			const targetUrl = sidebarTargetMap[selectedCategory];
-
-			if (!targetUrl) {
-				return;
-			}
-
-			document.querySelectorAll(".board-side-link").forEach((link) => {
-
-				const href = link.getAttribute("href");
-
-				if (href === targetUrl) {
-					link.classList.add("active");
-				}
-			});
-
-		});
+		previewObjectUrl = null;
 	}
 
+	/* ==================================================
+	 * 이미지 미리보기 초기화
+	 * ================================================== */
+
+	function resetImagePreview() {
+
+		revokePreviewObjectUrl();
+
+		if (imagePreview) {
+			imagePreview.removeAttribute('src');
+			imagePreview.hidden = true;
+		}
+
+		if (imagePreviewEmpty) {
+			imagePreviewEmpty.hidden = false;
+		}
+
+		if (boardFileName) {
+			boardFileName.textContent =
+				'선택된 파일 없음';
+		}
+	}
+
+	/* ==================================================
+	 * 이미지 선택
+	 * ================================================== */
 
 	if (boardPhoto) {
 
-		boardPhoto.addEventListener("change", () => {
+		boardPhoto.addEventListener(
+			'change',
+			function() {
 
-			const photo = boardPhoto.files[0];
+				const file =
+					boardPhoto.files?.[0];
 
-			if (previewUrl) {
-
-				URL.revokeObjectURL(previewUrl);
-
-				previewUrl = null;
-			}
-
-			if (!photo) {
-
-				if (boardFileName) {
-					boardFileName.textContent = "선택된 파일 없음";
+				if (!file) {
+					resetImagePreview();
+					return;
 				}
 
+				if (
+					!file.type
+						.toLowerCase()
+						.startsWith('image/')
+				) {
+
+					alert(
+						'이미지 파일만 선택할 수 있습니다.'
+					);
+
+					boardPhoto.value = '';
+
+					resetImagePreview();
+
+					return;
+				}
+
+				revokePreviewObjectUrl();
+
+				previewObjectUrl =
+					URL.createObjectURL(file);
+
 				if (imagePreview) {
-					imagePreview.hidden = true;
-					imagePreview.removeAttribute("src");
+
+					imagePreview.src =
+						previewObjectUrl;
+
+					imagePreview.hidden =
+						false;
 				}
 
 				if (imagePreviewEmpty) {
-					imagePreviewEmpty.hidden = false;
+					imagePreviewEmpty.hidden =
+						true;
 				}
-
-				return;
-			}
-
-			if (!photo.type.startsWith("image/")) {
-
-				alert("이미지 파일만 선택할 수 있어요.");
-
-				boardPhoto.value = "";
 
 				if (boardFileName) {
-					boardFileName.textContent = "선택된 파일 없음";
+					boardFileName.textContent =
+						file.name;
 				}
-
-				if (imagePreview) {
-					imagePreview.hidden = true;
-					imagePreview.removeAttribute("src");
-				}
-
-				if (imagePreviewEmpty) {
-					imagePreviewEmpty.hidden = false;
-				}
-
-				return;
 			}
-
-			if (boardFileName) {
-				boardFileName.textContent = photo.name;
-			}
-
-			previewUrl = URL.createObjectURL(photo);
-
-			if (imagePreview) {
-
-				imagePreview.src = previewUrl;
-				imagePreview.hidden = false;
-			}
-
-			if (imagePreviewEmpty) {
-				imagePreviewEmpty.hidden = true;
-			}
-
-		});
+		);
 	}
 
+	/* ==================================================
+	 * 서버 응답 처리
+	 * ================================================== */
 
-	boardWriteForm.addEventListener("submit", async (event) => {
+	function handleResult(
+		result,
+		category
+	) {
 
-		event.preventDefault();
+		switch (result) {
 
-		const type = boardType?.value || "FREE";
-		const category = boardCategory?.value || "FREE";
-		const title = boardTitle.value.trim();
-		const content = boardContent.value.trim();
-		const photo = boardPhoto?.files[0];
+			case 'ok':
 
-		if (!title) {
+				alert(
+					'게시글이 등록되었습니다.'
+				);
 
-			alert("제목을 입력해주세요.");
+				window.location.href =
+					getListUrl(category);
 
-			boardTitle.focus();
+				return;
 
-			return;
+			case 'loginRequired':
+
+				alert(
+					'로그인이 필요한 기능입니다.'
+				);
+
+				window.location.href =
+					'/member/login';
+
+				return;
+
+			case 'invalidCategory':
+
+				alert(
+					'올바르지 않은 게시판입니다.'
+				);
+
+				boardCategory?.focus();
+
+				return;
+
+			case 'emptyTitle':
+
+				alert(
+					'제목을 입력해주세요.'
+				);
+
+				boardTitle?.focus();
+
+				return;
+
+			case 'emptyContent':
+
+				alert(
+					'내용을 입력해주세요.'
+				);
+
+				boardContent?.focus();
+
+				return;
+
+			case 'regionRequired':
+
+				alert(
+					'동네질문을 작성하려면 '
+					+ '마이페이지에 주소를 등록해주세요.'
+				);
+
+				return;
+
+			default:
+
+				alert(
+					'게시글 등록에 실패했습니다.'
+				);
 		}
+	}
 
-		if (!content) {
+	/* ==================================================
+	 * 게시글 등록
+	 * ================================================== */
 
-			alert("내용을 입력해주세요.");
+	boardWriteForm.addEventListener(
+		'submit',
+		async function(event) {
 
-			boardContent.focus();
+			event.preventDefault();
 
-			return;
-		}
+			const type =
+				boardType?.value?.trim()
+				|| 'FREE';
 
-		const formData = new FormData();
+			const category =
+				boardCategory?.value
+					?.trim()
+					?.toUpperCase()
+				|| 'FREE';
 
-		formData.append("type", type);
-		formData.append("category", category);
-		formData.append("title", title);
-		formData.append("content", content);
+			const title =
+				boardTitle?.value.trim()
+				|| '';
 
-		if (photo) {
-			formData.append("photo", photo);
-		}
+			const content =
+				boardContent?.value.trim()
+				|| '';
 
-		const headers = {};
+			if (!title) {
 
-		if (csrfToken && csrfHeader) {
-			headers[csrfHeader] = csrfToken;
-		}
+				alert(
+					'제목을 입력해주세요.'
+				);
 
-		try {
-
-			const response = await fetch("/api/boards", {
-
-				method: "POST",
-				headers: headers,
-				body: formData
-
-			});
-
-			if (!response.ok) {
-				throw new Error("게시글 등록 실패");
-			}
-
-			const result = await response.text();
-
-			if (result === "loginRequired") {
-
-				alert("로그인 후 글을 작성할 수 있어요.");
-
-				location.href = "/member/login";
+				boardTitle?.focus();
 
 				return;
 			}
 
-			if (result === "invalidCategory") {
+			if (!content) {
 
-				alert("게시판을 다시 선택해주세요.");
+				alert(
+					'내용을 입력해주세요.'
+				);
 
-				return;
-			}
-
-			if (result === "regionRequired") {
-
-				alert("마이페이지에 주소를 등록하면 동네질문을 작성할 수 있어요.");
+				boardContent?.focus();
 
 				return;
 			}
 
-			if (result === "emptyTitle") {
+			const formData =
+				new FormData();
 
-				alert("제목을 입력해주세요.");
+			formData.append(
+				'type',
+				type
+			);
 
-				boardTitle.focus();
+			formData.append(
+				'category',
+				category
+			);
 
-				return;
+			formData.append(
+				'title',
+				title
+			);
+
+			formData.append(
+				'content',
+				content
+			);
+
+			const selectedPhoto =
+				boardPhoto?.files?.[0];
+
+			if (selectedPhoto) {
+
+				formData.append(
+					'photo',
+					selectedPhoto
+				);
 			}
 
-			if (result === "emptyContent") {
+			const headers = {};
 
-				alert("내용을 입력해주세요.");
-
-				boardContent.focus();
-
-				return;
+			if (csrfToken && csrfHeader) {
+				headers[csrfHeader] =
+					csrfToken;
 			}
 
-			if (result === "ok") {
+			if (submitButton) {
 
-				alert(categoryName(category) + "에 게시글이 등록되었습니다.");
+				submitButton.disabled =
+					true;
 
-				location.href = boardListUrl(category);
+				submitButton.dataset
+					.originalText =
+					submitButton.textContent;
 
-				return;
+				submitButton.textContent =
+					'등록 중...';
 			}
 
-			alert("게시글 등록에 실패했습니다.");
+			try {
 
-		} catch (error) {
+				const response = await fetch(
+					'/api/boards',
+					{
+						method: 'POST',
+						headers: headers,
+						body: formData,
+						credentials:
+							'same-origin'
+					}
+				);
 
-			console.error(error);
+				if (!response.ok) {
 
-			alert("게시글 등록 중 오류가 발생했습니다.");
+					throw new Error(
+						'게시글 등록 요청 실패: '
+						+ response.status
+					);
+				}
+
+				const result =
+					(
+						await response.text()
+					).trim();
+
+				handleResult(
+					result,
+					category
+				);
+
+			} catch (error) {
+
+				console.error(error);
+
+				alert(
+					'게시글 등록 중 오류가 발생했습니다.'
+				);
+
+			} finally {
+
+				if (submitButton) {
+
+					submitButton.disabled =
+						false;
+
+					submitButton.textContent =
+						submitButton.dataset
+							.originalText
+						|| '등록';
+				}
+			}
 		}
+	);
 
-	});
+	/* ==================================================
+	 * 뒤로가기로 복귀했을 때 버튼 복구
+	 * ================================================== */
 
+	window.addEventListener(
+		'pageshow',
+		function() {
 
-	window.addEventListener("beforeunload", () => {
+			if (!submitButton) {
+				return;
+			}
 
-		if (previewUrl) {
-			URL.revokeObjectURL(previewUrl);
+			submitButton.disabled = false;
+
+			submitButton.textContent =
+				submitButton.dataset
+					.originalText
+				|| '등록';
 		}
+	);
 
-	});
-
+	window.addEventListener(
+		'beforeunload',
+		revokePreviewObjectUrl
+	);
 });

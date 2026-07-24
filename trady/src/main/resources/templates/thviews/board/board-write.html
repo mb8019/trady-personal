@@ -55,6 +55,22 @@
 
 				</nav>
 
+				<div th:if="${loginMember != null}">
+
+					<div class="side-title">내 활동</div>
+
+					<nav class="board-side-nav">
+
+						<a class="board-side-link" th:href="@{/board/my-posts}"> 작성한 글
+						</a> <a class="board-side-link" th:href="@{/board/my-replies}"> 댓글
+							단 글 </a> <a class="board-side-link" th:href="@{/board/my-likes}">
+							좋아요한 글 </a> <a class="board-side-link" th:href="@{/board/my-saves}">
+							저장한 글 </a>
+
+					</nav>
+
+				</div>
+
 				<a class="btn btn-maroon sidebar-write-button"
 					th:href="@{/board-write.html(category=${selectedCategory})}">
 					글쓰기 </a>
@@ -76,7 +92,8 @@
 
 					</header>
 
-					<form class="board-write-form" id="boardWriteForm">
+					<form class="board-write-form" id="boardWriteForm"
+						enctype="multipart/form-data">
 
 						<input type="hidden" id="boardType" name="type" value="FREE">
 
@@ -92,11 +109,11 @@
 
 							<div class="board-write-field">
 
-								<label for="boardCategory">게시판</label>
+								<label for="boardCategory"> 게시판 </label>
 
 								<div class="board-category-select-wrap">
 
-									<select id="boardCategory" name="category">
+									<select id="boardCategory" name="category" required>
 
 										<option value="FREE"
 											th:selected="${selectedCategory == 'FREE'}">자유게시판</option>
@@ -120,12 +137,23 @@
 
 							</div>
 
-							<div class="free-board-empty" th:if="${regionRequired == true}">
-								마이페이지에 주소를 등록하면 동네질문을 작성할 수 있어요.</div>
+							<div class="free-board-empty"
+								th:if="${selectedCategory == 'QUESTION'
+									and regionRequired == true}">
 
-							<div class="board-list-kind"
-								th:if="${selectedCategory == 'QUESTION' and userRegion != null}"
-								th:text="${'📍 ' + userRegion}">📍 서울특별시</div>
+								마이페이지에 주소를 등록해야 동네질문을 작성할 수 있어요.</div>
+
+							<div class="free-board-empty"
+								th:if="${selectedCategory == 'QUESTION'
+									and regionRequired != true
+									and userRegion != null}">
+
+								<span
+									th:text="${'📍 ' + userRegion
+									+ ' 지역에 질문이 등록됩니다.'}">
+									📍 내 동네에 질문이 등록됩니다. </span>
+
+							</div>
 
 						</section>
 
@@ -143,7 +171,7 @@
 
 								<div class="board-image-preview">
 
-									<img id="imagePreview" alt="이미지 미리보기" hidden>
+									<img id="imagePreview" alt="게시글 이미지 미리보기" hidden>
 
 									<div id="imagePreviewEmpty" class="board-image-preview-empty">
 
@@ -158,16 +186,16 @@
 								<div class="board-image-select-area">
 
 									<label class="board-file-box" for="boardPhoto"> <span
-										class="board-file-icon">▧</span> <span
-										class="board-file-title">이미지 선택</span>
+										class="board-file-icon"> ▧ </span> <span
+										class="board-file-title"> 이미지 선택 </span>
 
 									</label> <input type="file" id="boardPhoto" name="photo"
 										accept="image/*">
 
 									<div class="board-file-name">
 
-										<span>선택 파일</span> <strong id="boardFileName">선택된 파일
-											없음</strong>
+										<span>선택 파일</span> <strong id="boardFileName"> 선택된 파일
+											없음 </strong>
 
 									</div>
 
@@ -179,20 +207,28 @@
 
 						<section class="board-form-card">
 
+							<div class="board-form-card-heading">
+
+								<h2>게시글 내용</h2>
+
+								<p>게시글의 제목과 내용을 입력해주세요.</p>
+
+							</div>
+
 							<div class="board-write-field">
 
-								<label for="boardTitle">제목</label> <input type="text"
-									id="boardTitle" name="title" placeholder="제목을 입력해주세요."
+								<label for="boardTitle"> 제목 </label> <input type="text"
+									id="boardTitle" name="title" placeholder="게시글 제목을 입력해주세요."
 									maxlength="100" required>
 
 							</div>
 
 							<div class="board-write-field">
 
-								<label for="boardContent">내용</label>
+								<label for="boardContent"> 내용 </label>
 
 								<textarea id="boardContent" name="content"
-									placeholder="내용을 입력해주세요." required></textarea>
+									placeholder="게시글 내용을 입력해주세요." maxlength="4000" required></textarea>
 
 							</div>
 

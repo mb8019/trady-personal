@@ -55,6 +55,22 @@
 
 				</nav>
 
+				<div th:if="${loginMember != null}">
+
+					<div class="side-title">내 활동</div>
+
+					<nav class="board-side-nav">
+
+						<a class="board-side-link" th:href="@{/board/my-posts}"> 작성한 글
+						</a> <a class="board-side-link" th:href="@{/board/my-replies}"> 댓글
+							단 글 </a> <a class="board-side-link" th:href="@{/board/my-likes}">
+							좋아요한 글 </a> <a class="board-side-link" th:href="@{/board/my-saves}">
+							저장한 글 </a>
+
+					</nav>
+
+				</div>
+
 				<a class="btn btn-maroon sidebar-write-button"
 					th:href="@{/board-write.html(category=${board.category})}"> 글쓰기
 				</a>
@@ -68,7 +84,10 @@
 					<a class="back-link" th:href="${boardListUrl}"> ← 목록으로 </a>
 
 					<article class="post-detail" id="postDetail"
-						th:attr="data-board-num=${board.boardNum}, data-list-url=${boardListUrl}">
+						th:attr="
+							data-board-num=${board.boardNum},
+							data-list-url=${boardListUrl}
+						">
 
 						<section class="board-card post-header-card">
 
@@ -103,10 +122,23 @@
 
 										<span
 											th:text="${board.createdAt != null
-												? #dates.format(board.createdAt, 'yyyy.MM.dd HH:mm')
+												? #dates.format(
+													board.createdAt,
+													'yyyy.MM.dd HH:mm'
+												)
 												: ''}">
-											2026.07.08 </span> <span>·</span> <span
+											2026.07.22 </span> <span>·</span> <span
 											th:text="|조회 ${board.viewCount}|"> 조회 0 </span>
+
+										<th:block
+											th:if="${board.region != null
+												and !#strings.isEmpty(board.region)}">
+
+											<span>·</span>
+
+											<span th:text="${board.region}"> 서울 강남구 </span>
+
+										</th:block>
 
 									</div>
 
@@ -127,10 +159,13 @@
 							<div class="post-content-area">
 
 								<div class="post-image-area"
-									th:if="${board.photo != null and !#strings.isEmpty(board.photo)}">
+									th:if="${board.photo != null
+										and !#strings.isEmpty(board.photo)}">
 
 									<img class="pd-image"
-										th:src="@{/assets/upload/{filename}(filename=${board.photo})}"
+										th:src="@{/assets/upload/{filename}(
+											filename=${board.photo}
+										)}"
 										alt="게시글 이미지">
 
 								</div>
@@ -141,13 +176,25 @@
 
 							<div class="pd-actions">
 
-								<button type="button" id="likeButton" class="like"
-									th:classappend="${liked} ? ' on' : ''">
+								<div class="free-board-user-menu">
 
-									<span>♥</span> <span>좋아요</span> <span id="likeCount"
-										th:text="${likeCount}">0</span>
+									<button type="button" id="likeButton" class="like"
+										th:classappend="${liked} ? ' on' : ''">
 
-								</button>
+										<span>♥</span> <span>좋아요</span> <span id="likeCount"
+											th:text="${likeCount}"> 0 </span>
+
+									</button>
+
+									<button type="button" id="saveButton" class="like"
+										th:classappend="${saved} ? ' on' : ''">
+
+										<span>🔖</span> <span id="saveText"
+											th:text="${saved} ? '저장됨' : '저장'"> 저장 </span>
+
+									</button>
+
+								</div>
 
 							</div>
 
@@ -158,7 +205,11 @@
 							<div class="comment-card-heading">
 
 								<h2
-									th:text="|댓글 ${replyList != null ? #lists.size(replyList) : 0}|">
+									th:text="|댓글 ${
+										replyList != null
+										? #lists.size(replyList)
+										: 0
+									}|">
 									댓글 0</h2>
 
 								<p>게시글에 자유롭게 의견을 남겨보세요.</p>
@@ -187,13 +238,23 @@
 							<div class="cmt-list" id="replyList">
 
 								<div class="cmt" th:each="reply : ${replyList}"
-									th:classappend="${reply.parentReplyNum != null} ? ' cmt-child' : ''"
-									th:attr="data-reply-num=${reply.replyNum}, data-parent-reply-num=${reply.parentReplyNum}, data-reply-target-num=${reply.parentReplyNum != null ? reply.parentReplyNum : reply.replyNum}">
+									th:classappend="${reply.parentReplyNum != null}
+										? ' cmt-child'
+										: ''"
+									th:attr="
+										data-reply-num=${reply.replyNum},
+										data-parent-reply-num=${reply.parentReplyNum},
+										data-reply-target-num=${
+											reply.parentReplyNum != null
+											? reply.parentReplyNum
+											: reply.replyNum
+										}
+									">
 
 									<div class="cavatar">
 
-										<span th:if="${reply.parentReplyNum == null}">👤</span> <span
-											th:if="${reply.parentReplyNum != null}">↳</span>
+										<span th:if="${reply.parentReplyNum == null}"> 👤 </span> <span
+											th:if="${reply.parentReplyNum != null}"> ↳ </span>
 
 									</div>
 
@@ -208,20 +269,26 @@
 													class="cname" th:text="${reply.writerName}"> 작성자 </span> <span
 													class="ctime"
 													th:text="${reply.createdAt != null
-														? #dates.format(reply.createdAt, 'yyyy.MM.dd HH:mm')
+														? #dates.format(
+															reply.createdAt,
+															'yyyy.MM.dd HH:mm'
+														)
 														: ''}">
-													2026.07.08 </span>
+													2026.07.22 </span>
 
 											</div>
 
 											<div class="cmt-actions">
 
 												<button type="button" class="cmt-reply-button"
-													th:if="${loginMember != null and reply.parentReplyNum == null}">
+													th:if="${loginMember != null
+														and reply.parentReplyNum == null}">
 													답글</button>
 
 												<th:block
-													th:if="${loginMember != null and loginMember.userNum == reply.userNum}">
+													th:if="${loginMember != null
+														and loginMember.userNum
+														== reply.userNum}">
 
 													<button type="button" class="cmt-edit-button">수정</button>
 
@@ -275,7 +342,8 @@
 								</div>
 
 								<div class="free-board-empty"
-									th:if="${replyList == null or #lists.isEmpty(replyList)}">
+									th:if="${replyList == null
+										or #lists.isEmpty(replyList)}">
 									등록된 댓글이 없습니다.</div>
 
 							</div>
@@ -297,6 +365,130 @@
 	<script th:src="@{/assets/js/regions.js}"></script>
 	<script th:src="@{/assets/js/common.js}"></script>
 	<script th:src="@{/assets/js/board-detail.js}"></script>
+
+	<script>
+		document.addEventListener("DOMContentLoaded", () => {
+
+			const postDetail =
+				document.getElementById("postDetail");
+
+			const saveButton =
+				document.getElementById("saveButton");
+
+			const saveText =
+				document.getElementById("saveText");
+
+			if (!postDetail || !saveButton) {
+				return;
+			}
+
+			const boardNum =
+				postDetail.dataset.boardNum;
+
+			const csrfToken =
+				document.querySelector(
+					'meta[name="_csrf"]'
+				)?.content;
+
+			const csrfHeader =
+				document.querySelector(
+					'meta[name="_csrf_header"]'
+				)?.content;
+
+			saveButton.addEventListener(
+				"click",
+				async () => {
+
+					if (saveButton.disabled) {
+						return;
+					}
+
+					saveButton.disabled = true;
+
+					const headers = {};
+
+					if (csrfToken && csrfHeader) {
+						headers[csrfHeader] = csrfToken;
+					}
+
+					try {
+
+						const response = await fetch(
+							`/api/boards/${boardNum}/save`,
+							{
+								method: "POST",
+								headers: headers,
+								credentials: "same-origin"
+							}
+						);
+
+						if (!response.ok) {
+							throw new Error(
+								"게시글 저장 처리 실패"
+							);
+						}
+
+						const result =
+							await response.json();
+
+						if (
+							result.result
+							=== "loginRequired"
+						) {
+							alert(
+								"로그인이 필요한 기능입니다."
+							);
+
+							location.href =
+								"/member/login";
+
+							return;
+						}
+
+						if (result.result === "notFound") {
+							alert(
+								"게시글을 찾을 수 없습니다."
+							);
+
+							return;
+						}
+
+						if (result.result !== "ok") {
+							alert(
+								"게시글 저장 처리에 실패했습니다."
+							);
+
+							return;
+						}
+
+						saveButton.classList.toggle(
+							"on",
+							Boolean(result.saved)
+						);
+
+						if (saveText) {
+							saveText.textContent =
+								result.saved
+									? "저장됨"
+									: "저장";
+						}
+
+					} catch (error) {
+
+						console.error(error);
+
+						alert(
+							"게시글 저장 처리 중 오류가 발생했습니다."
+						);
+
+					} finally {
+
+						saveButton.disabled = false;
+					}
+				}
+			);
+		});
+	</script>
 
 </body>
 

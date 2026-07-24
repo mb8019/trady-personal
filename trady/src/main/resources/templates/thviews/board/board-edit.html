@@ -55,6 +55,22 @@
 
 				</nav>
 
+				<div th:if="${loginMember != null}">
+
+					<div class="side-title">내 활동</div>
+
+					<nav class="board-side-nav">
+
+						<a class="board-side-link" th:href="@{/board/my-posts}"> 작성한 글
+						</a> <a class="board-side-link" th:href="@{/board/my-replies}"> 댓글
+							단 글 </a> <a class="board-side-link" th:href="@{/board/my-likes}">
+							좋아요한 글 </a> <a class="board-side-link" th:href="@{/board/my-saves}">
+							저장한 글 </a>
+
+					</nav>
+
+				</div>
+
 				<a class="btn btn-maroon sidebar-write-button"
 					th:href="@{/board-write.html(category=${board.category})}"> 글쓰기
 				</a>
@@ -73,7 +89,7 @@
 
 						<h1>게시글 수정</h1>
 
-						<p>작성한 게시글의 내용을 수정할 수 있어요.</p>
+						<p>작성한 게시글의 제목, 내용과 이미지를 수정할 수 있어요.</p>
 
 					</header>
 
@@ -86,9 +102,35 @@
 
 							<div class="board-form-card-heading">
 
+								<h2>게시글 정보</h2>
+
+								<p>현재 게시판과 작성자 정보를 확인해 주세요.</p>
+
+							</div>
+
+							<div class="board-write-field">
+
+								<label>게시판</label> <input type="text"
+									th:value="${board.categoryName}" readonly>
+
+							</div>
+
+							<div class="board-write-field">
+
+								<label>작성자</label> <input type="text"
+									th:value="${board.writerName}" readonly>
+
+							</div>
+
+						</section>
+
+						<section class="board-form-card">
+
+							<div class="board-form-card-heading">
+
 								<h2>게시글 이미지</h2>
 
-								<p>새 이미지를 선택하면 미리보기에서 바로 확인할 수 있어요.</p>
+								<p>새 이미지를 선택하지 않으면 기존 이미지가 유지됩니다.</p>
 
 							</div>
 
@@ -97,12 +139,16 @@
 								<div class="board-image-preview">
 
 									<img id="imagePreview"
-										th:if="${board.photo != null and !#strings.isEmpty(board.photo)}"
-										th:src="@{/assets/upload/{filename}(filename=${board.photo})}"
+										th:if="${board.photo != null
+											and !#strings.isEmpty(board.photo)}"
+										th:src="@{/assets/upload/{filename}(
+											filename=${board.photo}
+										)}"
 										alt="게시글 이미지 미리보기">
 
 									<div id="imagePreviewEmpty" class="board-image-preview-empty"
-										th:if="${board.photo == null or #strings.isEmpty(board.photo)}">
+										th:if="${board.photo == null
+											or #strings.isEmpty(board.photo)}">
 
 										<span>▧</span>
 
@@ -116,14 +162,16 @@
 
 									<label class="board-file-box" for="boardPhoto"> <span
 										class="board-file-icon">▧</span> <span
-										class="board-file-title">새 이미지 선택</span>
+										class="board-file-title"> 새 이미지 선택 </span>
+
 									</label> <input type="file" id="boardPhoto" name="photo"
 										accept="image/*">
 
 									<div class="board-file-name">
 
 										<span>선택 파일</span> <strong id="boardFileName"
-											th:text="${board.photo != null and !#strings.isEmpty(board.photo)
+											th:text="${board.photo != null
+												and !#strings.isEmpty(board.photo)
 												? board.photo
 												: '선택된 파일 없음'}">
 											선택된 파일 없음 </strong>
@@ -138,20 +186,28 @@
 
 						<section class="board-form-card">
 
-							<div class="board-write-field">
+							<div class="board-form-card-heading">
 
-								<label for="boardTitle">제목</label> <input type="text"
-									id="boardTitle" name="title" th:value="${board.title}"
-									placeholder="게시글 제목" maxlength="100" required>
+								<h2>게시글 내용</h2>
+
+								<p>제목과 내용을 수정해 주세요.</p>
 
 							</div>
 
 							<div class="board-write-field">
 
-								<label for="boardContent">내용</label>
+								<label for="boardTitle"> 제목 </label> <input type="text"
+									id="boardTitle" name="title" th:value="${board.title}"
+									placeholder="게시글 제목을 입력해주세요." maxlength="100" required>
+
+							</div>
+
+							<div class="board-write-field">
+
+								<label for="boardContent"> 내용 </label>
 
 								<textarea id="boardContent" name="content"
-									placeholder="자유롭게 내용을 작성해주세요." required
+									placeholder="게시글 내용을 입력해주세요." maxlength="4000" required
 									th:text="${board.content}"></textarea>
 
 							</div>

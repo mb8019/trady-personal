@@ -7,10 +7,8 @@
 <mapper namespace="kr.spring.board.dao.BoardMapper">
 
 	<!-- ================================================== 게시글 RESULT MAP ================================================== -->
-
 	<resultMap id="boardResultMap"
 		type="kr.spring.board.vo.BoardVO">
-
 		<id property="boardNum" column="BOARD_NUM" />
 
 		<result property="userNum" column="USER_NUM" />
@@ -28,14 +26,11 @@
 		<result property="replyCount" column="REPLY_COUNT" />
 		<result property="likeCount" column="LIKE_COUNT" />
 		<result property="categoryName" column="CATEGORY_NAME" />
-
 	</resultMap>
-	
-	<!-- ================================================== 댓글 RESULT MAP ================================================== -->
 
+	<!-- ================================================== 댓글 RESULT MAP ================================================== -->
 	<resultMap id="replyResultMap"
 		type="kr.spring.board.vo.BoardReplyVO">
-
 		<id property="replyNum" column="REPLY_NUM" />
 
 		<result property="boardNum" column="BOARD_NUM" />
@@ -45,14 +40,10 @@
 		<result property="createdAt" column="CREATED_AT" />
 		<result property="isDeleted" column="IS_DELETED" />
 		<result property="writerName" column="WRITER_NAME" />
-
 	</resultMap>
 
-
 	<!-- ================================================== 게시글 공통 SELECT ================================================== -->
-
 	<sql id="boardSelect">
-
 		SELECT
 		b.BOARD_NUM,
 		b.USER_NUM,
@@ -65,495 +56,460 @@
 		b.VIEW_COUNT,
 		b.CREATED_AT,
 		b.IS_DELETED,
-
-		u.NICKNAME AS
-		WRITER_NAME,
-
+		u.NICKNAME AS WRITER_NAME,
 		CASE b.CATEGORY
 		WHEN 'FREE' THEN '자유게시판'
-		WHEN
-		'INFO' THEN
-		'정보공유'
+		WHEN 'INFO' THEN '정보공유'
 		WHEN 'REVIEW' THEN '거래후기'
 		WHEN 'QUESTION' THEN '동네질문'
-		WHEN 'SHARE'
-		THEN '나눔'
+		WHEN 'SHARE' THEN '나눔'
 		ELSE '커뮤니티'
 		END AS CATEGORY_NAME,
-
 		(
 		SELECT COUNT(*)
-		FROM
-		BOARD_REPLIES r
+		FROM BOARD_REPLIES r
 		WHERE r.BOARD_NUM = b.BOARD_NUM
 		AND r.IS_DELETED = 0
-		) AS
-		REPLY_COUNT,
-
+		) AS REPLY_COUNT,
 		(
 		SELECT COUNT(*)
 		FROM BOARD_LIKES l
-		WHERE l.BOARD_NUM =
-		b.BOARD_NUM
+		WHERE l.BOARD_NUM = b.BOARD_NUM
 		) AS LIKE_COUNT
-
 		FROM BOARDS b
-
 		LEFT JOIN USERS u
-		ON b.USER_NUM
-		= u.USER_NUM
-
+		ON b.USER_NUM = u.USER_NUM
 	</sql>
 
+	<!-- 검색 조건 공통 -->
+	<sql id="searchCondition">
+		<if test="keyword != null and keyword.trim() != ''">
+			<choose>
+				<when test="searchType == 'title'">
+					AND b.TITLE LIKE '%' || #{keyword} || '%'
+				</when>
+				<when test="searchType == 'content'">
+					AND DBMS_LOB.INSTR(b.CONTENT, #{keyword}) &gt; 0
+				</when>
+				<when test="searchType == 'writer'">
+					AND u.NICKNAME LIKE '%' || #{keyword} || '%'
+				</when>
+				<otherwise>
+					AND (
+					b.TITLE LIKE '%' || #{keyword} || '%'
+					OR DBMS_LOB.INSTR(b.CONTENT, #{keyword}) &gt; 0
+					)
+				</otherwise>
+			</choose>
+		</if>
+	</sql>
 
-	<!-- ================================================== 기존 게시글 목록 ================================================== -->
+	<!-- 인기글 필터 공통 -->
+	<sql id="popularFilterCondition">
+		WHERE b.IS_DELETED = 0
+		AND b.TYPE = 'FREE'
 
+		<choose>
+			<when test="tab == 'today'">
+				AND b.CREATED_AT &gt;= TRUNC(SYSDATE)
+			</when>
+			<when test="tab == 'week'">
+				AND b.CREATED_AT &gt;= TRUNC(SYSDATE) - 6
+			</when>
+			<when test="tab == 'region'">
+				<choose>
+					<when test="region != null and region.trim() != ''">
+						AND b.REGION = #{region}
+					</when>
+					<otherwise>
+						AND 1 = 0
+					</otherwise>
+				</choose>
+			</when>
+		</choose>
+
+		<if
+			test="category != null and category.trim() != '' and category != 'ALL'">
+			AND b.CATEGORY = #{category}
+		</if>
+
+		<include refid="searchCondition" />
+	</sql>
+
+	<!-- ================================================== 기존 게시글 목록 / 검색 ================================================== -->
 	<select id="findList" resultMap="boardResultMap">
-
 		<include refid="boardSelect" />
-
 		WHERE b.IS_DELETED = 0
 		AND b.TYPE = #{type}
-
 		ORDER BY b.CREATED_AT DESC
-
 	</select>
-
-
-	<!-- ================================================== 기존 게시글 검색 ================================================== -->
 
 	<select id="findSearchList" resultMap="boardResultMap">
-
 		<include refid="boardSelect" />
-
 		WHERE b.IS_DELETED = 0
 		AND b.TYPE = #{type}
-
-		<choose>
-
-			<when test="searchType == 'title'">
-				AND b.TITLE LIKE '%' || #{keyword} || '%'
-			</when>
-
-			<when test="searchType == 'content'">
-				AND DBMS_LOB.INSTR(b.CONTENT, #{keyword}) > 0
-			</when>
-
-			<when test="searchType == 'writer'">
-				AND u.NICKNAME LIKE '%' || #{keyword} || '%'
-			</when>
-
-			<otherwise>
-				AND (
-				b.TITLE LIKE '%' || #{keyword} || '%'
-				OR
-				DBMS_LOB.INSTR(b.CONTENT, #{keyword}) > 0
-				)
-			</otherwise>
-
-		</choose>
-
+		<include refid="searchCondition" />
 		ORDER BY b.CREATED_AT DESC
-
 	</select>
-	<!-- ================================================== 카테고리별 게시글 목록 ================================================== -->
 
+	<!-- ================================================== 카테고리별 게시글 목록 / 검색 
+		================================================== -->
 	<select id="findCategoryList" resultMap="boardResultMap">
-
 		<include refid="boardSelect" />
-
 		WHERE b.IS_DELETED = 0
 		AND b.TYPE = 'FREE'
 		AND b.CATEGORY = #{category}
-
 		ORDER BY b.CREATED_AT DESC
-
 	</select>
-
-
-	<!-- ================================================== 카테고리별 게시글 검색 ================================================== -->
 
 	<select id="findCategorySearchList" resultMap="boardResultMap">
-
 		<include refid="boardSelect" />
-
 		WHERE b.IS_DELETED = 0
 		AND b.TYPE = 'FREE'
 		AND b.CATEGORY = #{category}
-
-		<choose>
-
-			<when test="searchType == 'title'">
-				AND b.TITLE LIKE '%' || #{keyword} || '%'
-			</when>
-
-			<when test="searchType == 'content'">
-				AND DBMS_LOB.INSTR(b.CONTENT, #{keyword}) > 0
-			</when>
-
-			<when test="searchType == 'writer'">
-				AND u.NICKNAME LIKE '%' || #{keyword} || '%'
-			</when>
-
-			<otherwise>
-				AND (
-				b.TITLE LIKE '%' || #{keyword} || '%'
-				OR
-				DBMS_LOB.INSTR(b.CONTENT, #{keyword}) > 0
-				)
-			</otherwise>
-
-		</choose>
-
+		<include refid="searchCondition" />
 		ORDER BY b.CREATED_AT DESC
-
 	</select>
-
-
-	<!-- ================================================== 회원 지역 조회 ================================================== -->
-
-	<select id="findUserRegion" resultType="string">
-
-		SELECT REGION
-
-		FROM USERS
-
-		WHERE USER_NUM = #{userNum}
-
-	</select>
-
-
-	<!-- ================================================== 동네질문 목록 ================================================== -->
-
-	<select id="findQuestionList" resultMap="boardResultMap">
-
-		<include refid="boardSelect" />
-
-		WHERE b.IS_DELETED = 0
-		AND b.TYPE = 'FREE'
-		AND b.CATEGORY = 'QUESTION'
-		AND b.REGION = #{region}
-
-		ORDER BY b.CREATED_AT DESC
-
-	</select>
-
-
-	<!-- ================================================== 동네질문 검색 ================================================== -->
-
-	<select id="findQuestionSearchList" resultMap="boardResultMap">
-
-		<include refid="boardSelect" />
-
-		WHERE b.IS_DELETED = 0
-		AND b.TYPE = 'FREE'
-		AND b.CATEGORY = 'QUESTION'
-		AND b.REGION = #{region}
-
-		<choose>
-
-			<when test="searchType == 'title'">
-				AND b.TITLE LIKE '%' || #{keyword} || '%'
-			</when>
-
-			<when test="searchType == 'content'">
-				AND DBMS_LOB.INSTR(b.CONTENT, #{keyword}) > 0
-			</when>
-
-			<when test="searchType == 'writer'">
-				AND u.NICKNAME LIKE '%' || #{keyword} || '%'
-			</when>
-
-			<otherwise>
-				AND (
-				b.TITLE LIKE '%' || #{keyword} || '%'
-				OR
-				DBMS_LOB.INSTR(b.CONTENT, #{keyword}) > 0
-				)
-			</otherwise>
-
-		</choose>
-
-		ORDER BY b.CREATED_AT DESC
-
-	</select>
-
-
-	<!-- ================================================== 동네질문 최근글 5개 ================================================== -->
-
-	<select id="findQuestionPreview" resultMap="boardResultMap">
-
-		SELECT *
-
-		FROM (
-
-		<include refid="boardSelect" />
-
-		WHERE b.IS_DELETED = 0
-		AND b.TYPE = 'FREE'
-		AND b.CATEGORY = 'QUESTION'
-		AND b.REGION = #{region}
-
-		ORDER BY b.CREATED_AT DESC
-
-		)
-
-		WHERE ROWNUM &lt;=
-		5
-
-	</select>
-
 
 	<!-- ================================================== 커뮤니티 전체 검색 ================================================== -->
-
 	<select id="findSearchAll" resultMap="boardResultMap">
-
 		<include refid="boardSelect" />
-
 		WHERE b.IS_DELETED = 0
 		AND b.TYPE = 'FREE'
-
-		<choose>
-
-			<when test="searchType == 'title'">
-				AND b.TITLE LIKE '%' || #{keyword} || '%'
-			</when>
-
-			<when test="searchType == 'content'">
-				AND DBMS_LOB.INSTR(b.CONTENT, #{keyword}) > 0
-			</when>
-
-			<when test="searchType == 'writer'">
-				AND u.NICKNAME LIKE '%' || #{keyword} || '%'
-			</when>
-
-			<otherwise>
-				AND (
-				b.TITLE LIKE '%' || #{keyword} || '%'
-				OR
-				DBMS_LOB.INSTR(b.CONTENT, #{keyword}) > 0
-				)
-			</otherwise>
-
-		</choose>
-
+		<include refid="searchCondition" />
 		ORDER BY b.CREATED_AT DESC
-
 	</select>
 
-
-	<!-- ================================================== 카테고리 최근글 5개 ================================================== -->
-
+	<!-- ================================================== 커뮤니티 메인 카테고리 최근글 
+		5개 ================================================== -->
 	<select id="findPreviewList" resultMap="boardResultMap">
-
 		SELECT *
-
 		FROM (
-		SELECT
-		b.BOARD_NUM,
-		b.USER_NUM,
-		b.TYPE,
-		b.CATEGORY,
-		b.REGION,
-		b.TITLE,
-		b.PHOTO,
-		b.CONTENT,
-		b.VIEW_COUNT,
-		b.CREATED_AT,
-		b.IS_DELETED,
-
-		u.NICKNAME AS
-		WRITER_NAME,
-
-		CASE
-		b.CATEGORY
-		WHEN 'FREE' THEN '자유게시판'
-		WHEN 'INFO' THEN
-		'정보공유'
-		WHEN 'REVIEW'
-		THEN '거래후기'
-		WHEN 'QUESTION' THEN '동네질문'
-		WHEN 'SHARE'
-		THEN '나눔'
-		ELSE
-		'커뮤니티'
-		END AS CATEGORY_NAME,
-
-		(
-		SELECT COUNT(*)
-		FROM
-		BOARD_REPLIES r
-		WHERE
-		r.BOARD_NUM = b.BOARD_NUM
-		AND r.IS_DELETED = 0
-		) AS
-		REPLY_COUNT,
-
-		(
-		SELECT
-		COUNT(*)
-		FROM BOARD_LIKES l
-		WHERE l.BOARD_NUM =
-		b.BOARD_NUM
-		) AS
-		LIKE_COUNT
-
-		FROM BOARDS b
-
-		LEFT JOIN USERS u
-		ON b.USER_NUM =
-		u.USER_NUM
-
+		<include refid="boardSelect" />
 		WHERE b.IS_DELETED = 0
 		AND b.TYPE = 'FREE'
-		AND b.CATEGORY =
-		#{category}
-
+		AND b.CATEGORY = #{category}
 		ORDER BY b.CREATED_AT DESC
 		)
-
 		WHERE ROWNUM &lt;= 5
-
 	</select>
 
-
-	<!-- ================================================== 인기 게시글 ================================================== -->
-
+	<!-- ================================================== 기존 인기글 목록 20개 ================================================== -->
 	<select id="findPopularList" resultMap="boardResultMap">
-
 		SELECT *
-
 		FROM (
-		SELECT
-		b.BOARD_NUM,
-		b.USER_NUM,
-		b.TYPE,
-		b.CATEGORY,
-		b.REGION,
-		b.TITLE,
-		b.PHOTO,
-		b.CONTENT,
-		b.VIEW_COUNT,
-		b.CREATED_AT,
-		b.IS_DELETED,
-
-		u.NICKNAME AS
-		WRITER_NAME,
-
-		CASE
-		b.CATEGORY
-		WHEN 'FREE' THEN '자유게시판'
-		WHEN 'INFO' THEN
-		'정보공유'
-		WHEN 'REVIEW'
-		THEN '거래후기'
-		WHEN 'QUESTION' THEN '동네질문'
-		WHEN 'SHARE'
-		THEN '나눔'
-		ELSE
-		'커뮤니티'
-		END AS CATEGORY_NAME,
-
-		(
-		SELECT COUNT(*)
-		FROM
-		BOARD_REPLIES r
-		WHERE
-		r.BOARD_NUM = b.BOARD_NUM
-		AND r.IS_DELETED = 0
-		) AS
-		REPLY_COUNT,
-
-		(
-		SELECT
-		COUNT(*)
-		FROM BOARD_LIKES l
-		WHERE l.BOARD_NUM =
-		b.BOARD_NUM
-		) AS
-		LIKE_COUNT
-
-		FROM BOARDS b
-
-		LEFT JOIN USERS u
-		ON b.USER_NUM =
-		u.USER_NUM
-
+		<include refid="boardSelect" />
 		WHERE b.IS_DELETED = 0
 		AND b.TYPE = 'FREE'
-
 		ORDER BY
 		b.VIEW_COUNT
-		+
-		(
-		SELECT
-		COUNT(*)
-		FROM BOARD_REPLIES r2
-		WHERE r2.BOARD_NUM =
-		b.BOARD_NUM
-		AND
-		r2.IS_DELETED = 0
-		) * 2
-		+
-		(
+		+ (
 		SELECT COUNT(*)
-		FROM BOARD_LIKES
-		l2
-		WHERE
-		l2.BOARD_NUM = b.BOARD_NUM
+		FROM BOARD_REPLIES r2
+		WHERE r2.BOARD_NUM = b.BOARD_NUM
+		AND r2.IS_DELETED = 0
+		) * 2
+		+ (
+		SELECT COUNT(*)
+		FROM BOARD_LIKES l2
+		WHERE l2.BOARD_NUM = b.BOARD_NUM
 		) * 3 DESC,
-
 		b.CREATED_AT DESC
 		)
-
-		WHERE
-		ROWNUM
-		&lt;= 20
-
+		WHERE ROWNUM &lt;= 20
 	</select>
 
-
-	<!-- ================================================== 내가 작성한 글 ================================================== -->
-
-	<select id="findListByUserNum" resultMap="boardResultMap">
-
+	<!-- ================================================== 최근 게시글 ================================================== -->
+	<select id="findRecentList" resultMap="boardResultMap">
+		SELECT *
+		FROM (
 		<include refid="boardSelect" />
+		WHERE b.IS_DELETED = 0
+		AND b.TYPE = 'FREE'
+		ORDER BY b.CREATED_AT DESC
+		)
+		WHERE ROWNUM &lt;= #{limit}
+	</select>
 
+	<!-- ================================================== 인기글 페이징 Oracle ROWNUM 
+		방식: offset부터 size개 조회 ================================================== -->
+	<select id="findPopularPage" resultMap="boardResultMap">
+		SELECT *
+		FROM (
+		SELECT popular_rows.*, ROWNUM AS RN
+		FROM (
+		<include refid="boardSelect" />
+		<include refid="popularFilterCondition" />
+		ORDER BY
+		b.VIEW_COUNT
+		+ (
+		SELECT COUNT(*)
+		FROM BOARD_REPLIES r2
+		WHERE r2.BOARD_NUM = b.BOARD_NUM
+		AND r2.IS_DELETED = 0
+		) * 2
+		+ (
+		SELECT COUNT(*)
+		FROM BOARD_LIKES l2
+		WHERE l2.BOARD_NUM = b.BOARD_NUM
+		) * 3 DESC,
+		b.CREATED_AT DESC
+		) popular_rows
+		WHERE ROWNUM &lt;= (#{offset} + #{size})
+		)
+		WHERE RN &gt; #{offset}
+	</select>
+
+	<select id="countPopularList" resultType="int">
+		SELECT COUNT(*)
+		FROM BOARDS b
+		LEFT JOIN USERS u
+		ON b.USER_NUM = u.USER_NUM
+		<include refid="popularFilterCondition" />
+	</select>
+
+	<!-- ================================================== 내 활동 - 작성한 글 ================================================== -->
+	<select id="findListByUserNum" resultMap="boardResultMap">
+		<include refid="boardSelect" />
 		WHERE b.IS_DELETED = 0
 		AND b.USER_NUM = #{userNum}
-
 		ORDER BY b.CREATED_AT
 		DESC
-
 	</select>
 
-
-	<!-- ================================================== 게시글 상세 ================================================== -->
-
-	<select id="findByNum" resultMap="boardResultMap">
-
+	<select id="findPostsByUserNumPage" resultMap="boardResultMap">
+		SELECT *
+		FROM (
+		SELECT activity_rows.*, ROWNUM AS RN
+		FROM (
 		<include refid="boardSelect" />
+		WHERE b.IS_DELETED = 0
+		AND b.USER_NUM = #{userNum}
+		ORDER BY b.CREATED_AT DESC
+		) activity_rows
+		WHERE ROWNUM &lt;= (#{offset} + #{size})
+		)
+		WHERE RN &gt; #{offset}
+	</select>
 
+	<select id="countPostsByUserNum" resultType="int">
+		SELECT COUNT(*)
+		FROM
+		BOARDS b
+		WHERE b.IS_DELETED = 0
+		AND b.USER_NUM = #{userNum}
+	</select>
+
+	<!-- ================================================== 내 활동 - 댓글 단 글 한 
+		게시글에 댓글을 여러 번 작성해도 게시글은 한 번만 조회 ================================================== -->
+	<select id="findRepliedPostsByUserNumPage"
+		resultMap="boardResultMap">
+		SELECT *
+		FROM (
+		SELECT activity_rows.*, ROWNUM AS RN
+		FROM (
+		<include refid="boardSelect" />
+		WHERE b.IS_DELETED = 0
+		AND EXISTS (
+		SELECT 1
+		FROM BOARD_REPLIES my_reply
+		WHERE my_reply.BOARD_NUM = b.BOARD_NUM
+		AND my_reply.USER_NUM = #{userNum}
+		AND my_reply.IS_DELETED = 0
+		)
+		ORDER BY (
+		SELECT MAX(my_reply.CREATED_AT)
+		FROM BOARD_REPLIES my_reply
+		WHERE my_reply.BOARD_NUM = b.BOARD_NUM
+		AND my_reply.USER_NUM = #{userNum}
+		AND my_reply.IS_DELETED = 0
+		) DESC,
+		b.CREATED_AT DESC
+		) activity_rows
+		WHERE ROWNUM &lt;= (#{offset} + #{size})
+		)
+		WHERE RN &gt; #{offset}
+	</select>
+
+	<select id="countRepliedPostsByUserNum" resultType="int">
+		SELECT
+		COUNT(*)
+		FROM BOARDS b
+		WHERE b.IS_DELETED = 0
+		AND EXISTS (
+		SELECT 1
+		FROM BOARD_REPLIES my_reply
+		WHERE my_reply.BOARD_NUM = b.BOARD_NUM
+		AND my_reply.USER_NUM = #{userNum}
+		AND my_reply.IS_DELETED = 0
+		)
+	</select>
+
+	<!-- ================================================== 내 활동 - 좋아요한 글 ================================================== -->
+	<select id="findLikedPostsByUserNumPage"
+		resultMap="boardResultMap">
+		SELECT *
+		FROM (
+		SELECT activity_rows.*, ROWNUM AS RN
+		FROM (
+		<include refid="boardSelect" />
+		WHERE b.IS_DELETED = 0
+		AND EXISTS (
+		SELECT 1
+		FROM BOARD_LIKES my_like
+		WHERE my_like.BOARD_NUM = b.BOARD_NUM
+		AND my_like.USER_NUM = #{userNum}
+		)
+		ORDER BY (
+		SELECT MAX(my_like.CREATED_AT)
+		FROM BOARD_LIKES my_like
+		WHERE my_like.BOARD_NUM = b.BOARD_NUM
+		AND my_like.USER_NUM = #{userNum}
+		) DESC,
+		b.CREATED_AT DESC
+		) activity_rows
+		WHERE ROWNUM &lt;= (#{offset} + #{size})
+		)
+		WHERE RN &gt; #{offset}
+	</select>
+
+	<select id="countLikedPostsByUserNum" resultType="int">
+		SELECT COUNT(*)
+		FROM BOARDS b
+		WHERE b.IS_DELETED = 0
+		AND EXISTS (
+		SELECT 1
+		FROM BOARD_LIKES my_like
+		WHERE my_like.BOARD_NUM = b.BOARD_NUM
+		AND my_like.USER_NUM = #{userNum}
+		)
+	</select>
+
+	<!-- ================================================== 내 활동 - 저장한 글 BOARD_BOOKMARKS(BOARD_NUM, 
+		USER_NUM, CREATED_AT) 테이블 필요 ================================================== -->
+	<select id="findSavedPostsByUserNumPage"
+		resultMap="boardResultMap">
+		SELECT *
+		FROM (
+		SELECT activity_rows.*, ROWNUM AS RN
+		FROM (
+		<include refid="boardSelect" />
+		WHERE b.IS_DELETED = 0
+		AND EXISTS (
+		SELECT 1
+		FROM BOARD_BOOKMARKS my_save
+		WHERE my_save.BOARD_NUM = b.BOARD_NUM
+		AND my_save.USER_NUM = #{userNum}
+		)
+		ORDER BY (
+		SELECT MAX(my_save.CREATED_AT)
+		FROM BOARD_BOOKMARKS my_save
+		WHERE my_save.BOARD_NUM = b.BOARD_NUM
+		AND my_save.USER_NUM = #{userNum}
+		) DESC,
+		b.CREATED_AT DESC
+		) activity_rows
+		WHERE ROWNUM &lt;= (#{offset} + #{size})
+		)
+		WHERE RN &gt; #{offset}
+	</select>
+
+	<select id="countSavedPostsByUserNum" resultType="int">
+		SELECT COUNT(*)
+		FROM BOARDS b
+		WHERE b.IS_DELETED = 0
+		AND EXISTS (
+		SELECT 1
+		FROM BOARD_BOOKMARKS my_save
+		WHERE my_save.BOARD_NUM = b.BOARD_NUM
+		AND my_save.USER_NUM = #{userNum}
+		)
+	</select>
+
+	<select id="countSaveByUser" resultType="int">
+		SELECT COUNT(*)
+		FROM
+		BOARD_BOOKMARKS
+		WHERE BOARD_NUM = #{boardNum}
+		AND USER_NUM = #{userNum}
+	</select>
+
+	<insert id="insertSave">
+		INSERT INTO BOARD_BOOKMARKS (
+		BOARD_NUM,
+		USER_NUM,
+		CREATED_AT
+		) VALUES (
+		#{boardNum},
+		#{userNum},
+		SYSDATE
+		)
+	</insert>
+
+	<delete id="deleteSave">
+		DELETE FROM BOARD_BOOKMARKS
+		WHERE BOARD_NUM =
+		#{boardNum}
+		AND USER_NUM = #{userNum}
+	</delete>
+
+	<!-- ================================================== 회원 지역 조회 ================================================== -->
+	<select id="findUserRegion" resultType="string">
+		SELECT REGION
+		FROM USERS
+		WHERE USER_NUM = #{userNum}
+	</select>
+
+	<!-- ================================================== 동네질문 목록 / 검색 / 최근글 
+		================================================== -->
+	<select id="findQuestionList" resultMap="boardResultMap">
+		<include refid="boardSelect" />
+		WHERE b.IS_DELETED = 0
+		AND b.TYPE = 'FREE'
+		AND b.CATEGORY = 'QUESTION'
+		AND b.REGION = #{region}
+		ORDER BY b.CREATED_AT DESC
+	</select>
+
+	<select id="findQuestionSearchList" resultMap="boardResultMap">
+		<include refid="boardSelect" />
+		WHERE b.IS_DELETED = 0
+		AND b.TYPE = 'FREE'
+		AND b.CATEGORY = 'QUESTION'
+		AND b.REGION = #{region}
+		<include refid="searchCondition" />
+		ORDER BY b.CREATED_AT DESC
+	</select>
+
+	<select id="findQuestionPreview" resultMap="boardResultMap">
+		SELECT *
+		FROM (
+		<include refid="boardSelect" />
+		WHERE b.IS_DELETED = 0
+		AND b.TYPE = 'FREE'
+		AND b.CATEGORY = 'QUESTION'
+		AND b.REGION = #{region}
+		ORDER BY b.CREATED_AT DESC
+		)
+		WHERE ROWNUM &lt;= 5
+	</select>
+
+	<!-- ================================================== 게시글 상세 / 등록 / 수정 
+		/ 삭제 ================================================== -->
+	<select id="findByNum" resultMap="boardResultMap">
+		<include refid="boardSelect" />
 		WHERE b.BOARD_NUM = #{boardNum}
 		AND b.IS_DELETED = 0
-
 	</select>
 
-
-	<!-- ================================================== 게시글 등록 ================================================== -->
-
 	<insert id="insert" parameterType="kr.spring.board.vo.BoardVO">
-
 		<selectKey keyProperty="boardNum" resultType="long"
 			order="BEFORE">
-
 			SELECT BOARDS_SEQ.NEXTVAL
 			FROM DUAL
-
 		</selectKey>
 
-		INSERT INTO BOARDS
-		(
+		INSERT INTO BOARDS (
 		BOARD_NUM,
 		USER_NUM,
 		TYPE,
@@ -565,9 +521,7 @@
 		VIEW_COUNT,
 		CREATED_AT,
 		IS_DELETED
-		)
-		VALUES
-		(
+		) VALUES (
 		#{boardNum},
 		#{userNum},
 		#{type},
@@ -580,66 +534,40 @@
 		SYSDATE,
 		0
 		)
-
 	</insert>
 
-
-	<!-- ================================================== 게시글 수정 ================================================== -->
-
 	<update id="update" parameterType="kr.spring.board.vo.BoardVO">
-
 		UPDATE BOARDS
-
 		SET TITLE =
 		#{title},
 		CONTENT = #{content},
 		PHOTO = #{photo, jdbcType=VARCHAR}
-
-		WHERE
-		BOARD_NUM = #{boardNum}
+		WHERE BOARD_NUM = #{boardNum}
 		AND USER_NUM
 		= #{userNum}
 		AND IS_DELETED = 0
-
 	</update>
 
-
-	<!-- ================================================== 조회수 증가 ================================================== -->
-
 	<update id="increaseView">
-
 		UPDATE BOARDS
-
 		SET VIEW_COUNT = VIEW_COUNT + 1
-
 		WHERE
 		BOARD_NUM = #{boardNum}
 		AND IS_DELETED = 0
-
 	</update>
-
-
-	<!-- ================================================== 게시글 삭제 ================================================== -->
 
 	<update id="softDelete"
 		parameterType="kr.spring.board.vo.BoardVO">
-
 		UPDATE BOARDS
-
 		SET IS_DELETED = 1
-
 		WHERE BOARD_NUM =
 		#{boardNum}
 		AND USER_NUM = #{userNum}
 		AND IS_DELETED = 0
-
 	</update>
 
-
-	<!-- ================================================== 댓글 목록 ================================================== -->
-
+	<!-- ================================================== 댓글 ================================================== -->
 	<select id="findReplies" resultMap="replyResultMap">
-
 		SELECT
 		r.REPLY_NUM,
 		r.BOARD_NUM,
@@ -649,17 +577,12 @@
 		r.CREATED_AT,
 		r.IS_DELETED,
 		u.NICKNAME AS WRITER_NAME
-
 		FROM BOARD_REPLIES r
-
-		LEFT JOIN
-		USERS u
+		LEFT JOIN USERS u
 		ON r.USER_NUM = u.USER_NUM
-
 		WHERE r.BOARD_NUM = #{boardNum}
 		AND
 		r.IS_DELETED = 0
-
 		ORDER BY
 		NVL(r.PARENT_REPLY_NUM, r.REPLY_NUM) ASC,
 		CASE
@@ -667,25 +590,17 @@
 		ELSE 1
 		END ASC,
 		r.CREATED_AT ASC
-
 	</select>
-
-
-	<!-- ================================================== 댓글 등록 ================================================== -->
 
 	<insert id="insertReply"
 		parameterType="kr.spring.board.vo.BoardReplyVO">
-
 		<selectKey keyProperty="replyNum" resultType="long"
 			order="BEFORE">
-
 			SELECT BOARD_REPLIES_SEQ.NEXTVAL
 			FROM DUAL
-
 		</selectKey>
 
-		INSERT INTO BOARD_REPLIES
-		(
+		INSERT INTO BOARD_REPLIES (
 		REPLY_NUM,
 		BOARD_NUM,
 		PARENT_REPLY_NUM,
@@ -693,9 +608,7 @@
 		CONTENT,
 		CREATED_AT,
 		IS_DELETED
-		)
-		VALUES
-		(
+		) VALUES (
 		#{replyNum},
 		#{boardNum},
 		#{parentReplyNum, jdbcType=NUMERIC},
@@ -704,104 +617,63 @@
 		SYSDATE,
 		0
 		)
-
 	</insert>
-
-	<!-- ================================================== 댓글 수정 ================================================== -->
 
 	<update id="updateReply"
 		parameterType="kr.spring.board.vo.BoardReplyVO">
-
 		UPDATE BOARD_REPLIES
-
 		SET CONTENT = #{content}
-
 		WHERE
 		REPLY_NUM = #{replyNum}
 		AND USER_NUM = #{userNum}
 		AND IS_DELETED = 0
-
 	</update>
-
-
-	<!-- ================================================== 댓글 삭제 ================================================== -->
 
 	<update id="deleteReply"
 		parameterType="kr.spring.board.vo.BoardReplyVO">
-
 		UPDATE BOARD_REPLIES
-
 		SET IS_DELETED = 1
-
 		WHERE REPLY_NUM =
 		#{replyNum}
 		AND USER_NUM = #{userNum}
 		AND IS_DELETED = 0
-
 	</update>
 
-
-	<!-- ================================================== 좋아요 수 ================================================== -->
-
+	<!-- ================================================== 좋아요 ================================================== -->
 	<select id="countLikes" resultType="int">
-
 		SELECT COUNT(*)
-
 		FROM
 		BOARD_LIKES
-
 		WHERE BOARD_NUM = #{boardNum}
-
 	</select>
-
-
-	<!-- ================================================== 좋아요 여부 ================================================== -->
 
 	<select id="countLikeByUser"
 		parameterType="kr.spring.board.vo.BoardFav" resultType="int">
-
 		SELECT COUNT(*)
-
 		FROM BOARD_LIKES
-
 		WHERE BOARD_NUM = #{boardNum}
 		AND USER_NUM = #{userNum}
-
 	</select>
-
-
-	<!-- ================================================== 좋아요 등록 ================================================== -->
 
 	<insert id="insertLike"
 		parameterType="kr.spring.board.vo.BoardFav">
-
-		INSERT INTO BOARD_LIKES
-		(
+		INSERT INTO BOARD_LIKES (
 		BOARD_NUM,
 		USER_NUM,
 		CREATED_AT
-		)
-		VALUES
-		(
+		) VALUES (
 		#{boardNum},
 		#{userNum},
 		SYSDATE
 		)
-
 	</insert>
-
-
-	<!-- ================================================== 좋아요 삭제 ================================================== -->
 
 	<delete id="deleteLike"
 		parameterType="kr.spring.board.vo.BoardFav">
-
 		DELETE FROM BOARD_LIKES
-
 		WHERE BOARD_NUM = #{boardNum}
 		AND
 		USER_NUM = #{userNum}
-
 	</delete>
 
 </mapper>

@@ -15,7 +15,15 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class BoardService {
 
+	private static final int DEFAULT_PAGE_SIZE = 10;
+	private static final int MAX_PAGE_SIZE = 50;
+
 	private final BoardMapper boardMapper;
+
+	/*
+	 * ================================================== 기본 게시글 목록 / 검색
+	 * ==================================================
+	 */
 
 	public List<BoardVO> list(String type) {
 		return boardMapper.findList(type);
@@ -40,42 +48,153 @@ public class BoardService {
 		return boardMapper.findSearchAll(searchType, keyword);
 	}
 
+	/*
+	 * ================================================== 커뮤니티 메인
+	 * ==================================================
+	 */
+
 	public List<BoardVO> preview(String category) {
 		return boardMapper.findPreviewList(category);
 	}
 
-	// 회원 지역 조회
-	public String findUserRegion(Long userNum) {
-		return boardMapper.findUserRegion(userNum);
-	}
-
-	// 동네질문 목록
-	public List<BoardVO> questionList(String region) {
-		return boardMapper.findQuestionList(region);
-	}
-
-	// 동네질문 검색
-	public List<BoardVO> questionSearchList(String region, String searchType, String keyword) {
-
-		return boardMapper.findQuestionSearchList(region, searchType, keyword);
-	}
-
-	// 동네질문 최근글 5개
-	public List<BoardVO> questionPreview(String region) {
-		return boardMapper.findQuestionPreview(region);
-	}
-
+	/**
+	 * 기존 컨트롤러 호환용 인기글 목록
+	 */
 	public List<BoardVO> popular() {
 		return boardMapper.findPopularList();
 	}
 
+	public List<BoardVO> recent(int limit) {
+
+		int safeLimit = Math.max(1, Math.min(limit, 20));
+
+		return boardMapper.findRecentList(safeLimit);
+	}
+
+	public List<BoardVO> popularPage(String tab, String category, String region, String searchType, String keyword,
+			int page, int size) {
+
+		int safePage = normalizePage(page);
+		int safeSize = normalizeSize(size);
+		int offset = (safePage - 1) * safeSize;
+
+		return boardMapper.findPopularPage(tab, emptyToNull(category), emptyToNull(region),
+				normalizeSearchType(searchType), trimToEmpty(keyword), offset, safeSize);
+	}
+
+	public int popularCount(String tab, String category, String region, String searchType, String keyword) {
+
+		return boardMapper.countPopularList(tab, emptyToNull(category), emptyToNull(region),
+				normalizeSearchType(searchType), trimToEmpty(keyword));
+	}
+
+	/*
+	 * ================================================== 내 활동 - 작성한 글
+	 * ==================================================
+	 */
+
+	/**
+	 * 기존 컨트롤러 호환용
+	 */
 	public List<BoardVO> myPosts(Long userNum) {
 		return boardMapper.findListByUserNum(userNum);
 	}
 
+	public List<BoardVO> myPostsPage(Long userNum, int page, int size) {
+
+		int safePage = normalizePage(page);
+		int safeSize = normalizeSize(size);
+		int offset = (safePage - 1) * safeSize;
+
+		return boardMapper.findPostsByUserNumPage(userNum, offset, safeSize);
+	}
+
+	public int myPostsCount(Long userNum) {
+		return boardMapper.countPostsByUserNum(userNum);
+	}
+
+	/*
+	 * ================================================== 내 활동 - 댓글 단 글
+	 * ==================================================
+	 */
+
+	public List<BoardVO> myRepliedPostsPage(Long userNum, int page, int size) {
+
+		int safePage = normalizePage(page);
+		int safeSize = normalizeSize(size);
+		int offset = (safePage - 1) * safeSize;
+
+		return boardMapper.findRepliedPostsByUserNumPage(userNum, offset, safeSize);
+	}
+
+	public int myRepliedPostsCount(Long userNum) {
+		return boardMapper.countRepliedPostsByUserNum(userNum);
+	}
+
+	/*
+	 * ================================================== 내 활동 - 좋아요한 글
+	 * ==================================================
+	 */
+
+	public List<BoardVO> myLikedPostsPage(Long userNum, int page, int size) {
+
+		int safePage = normalizePage(page);
+		int safeSize = normalizeSize(size);
+		int offset = (safePage - 1) * safeSize;
+
+		return boardMapper.findLikedPostsByUserNumPage(userNum, offset, safeSize);
+	}
+
+	public int myLikedPostsCount(Long userNum) {
+		return boardMapper.countLikedPostsByUserNum(userNum);
+	}
+
+	/*
+	 * ================================================== 내 활동 - 저장한 글
+	 * ==================================================
+	 */
+
+	public List<BoardVO> mySavedPostsPage(Long userNum, int page, int size) {
+
+		int safePage = normalizePage(page);
+		int safeSize = normalizeSize(size);
+		int offset = (safePage - 1) * safeSize;
+
+		return boardMapper.findSavedPostsByUserNumPage(userNum, offset, safeSize);
+	}
+
+	public int mySavedPostsCount(Long userNum) {
+		return boardMapper.countSavedPostsByUserNum(userNum);
+	}
+
+	public boolean savedByUser(Long boardNum, Long userNum) {
+
+		return boardMapper.countSaveByUser(boardNum, userNum) > 0;
+	}
+
+	@Transactional
+	public boolean toggleSave(Long boardNum, Long userNum) {
+
+		if (boardMapper.countSaveByUser(boardNum, userNum) > 0) {
+			boardMapper.deleteSave(boardNum, userNum);
+
+			return false;
+		}
+
+		boardMapper.insertSave(boardNum, userNum);
+
+		return true;
+	}
+
+	/*
+	 * ================================================== 게시글 상세 / 등록 / 수정 / 삭제
+	 * ==================================================
+	 */
+
 	@Transactional
 	public BoardVO detail(Long boardNum) {
 		boardMapper.increaseView(boardNum);
+
 		return boardMapper.findByNum(boardNum);
 	}
 
@@ -83,14 +202,17 @@ public class BoardService {
 		return boardMapper.findByNum(boardNum);
 	}
 
+	@Transactional
 	public void write(BoardVO board) {
 		boardMapper.insert(board);
 	}
 
+	@Transactional
 	public boolean modify(BoardVO board) {
 		return boardMapper.update(board) > 0;
 	}
 
+	@Transactional
 	public boolean remove(Long boardNum, Long userNum) {
 
 		BoardVO board = new BoardVO();
@@ -101,14 +223,21 @@ public class BoardService {
 		return boardMapper.softDelete(board) > 0;
 	}
 
+	/*
+	 * ================================================== 댓글
+	 * ==================================================
+	 */
+
 	public List<BoardReplyVO> replies(Long boardNum) {
 		return boardMapper.findReplies(boardNum);
 	}
 
+	@Transactional
 	public void addReply(BoardReplyVO reply) {
 		boardMapper.insertReply(reply);
 	}
 
+	@Transactional
 	public boolean modifyReply(Long replyNum, Long userNum, String content) {
 
 		BoardReplyVO reply = new BoardReplyVO();
@@ -120,6 +249,7 @@ public class BoardService {
 		return boardMapper.updateReply(reply) > 0;
 	}
 
+	@Transactional
 	public boolean removeReply(Long replyNum, Long userNum) {
 
 		BoardReplyVO reply = new BoardReplyVO();
@@ -129,6 +259,11 @@ public class BoardService {
 
 		return boardMapper.deleteReply(reply) > 0;
 	}
+
+	/*
+	 * ================================================== 좋아요
+	 * ==================================================
+	 */
 
 	public int likeCount(Long boardNum) {
 		return boardMapper.countLikes(boardNum);
@@ -153,7 +288,6 @@ public class BoardService {
 		boardFav.setUserNum(userNum);
 
 		if (boardMapper.countLikeByUser(boardFav) > 0) {
-
 			boardMapper.deleteLike(boardFav);
 
 			return false;
@@ -164,4 +298,72 @@ public class BoardService {
 		return true;
 	}
 
+	/*
+	 * ================================================== 지역 기반 동네질문
+	 * ==================================================
+	 */
+
+	public String userRegion(Long userNum) {
+		return boardMapper.findUserRegion(userNum);
+	}
+
+	public List<BoardVO> questionList(String region) {
+		return boardMapper.findQuestionList(region);
+	}
+
+	public List<BoardVO> questionSearchList(String region, String searchType, String keyword) {
+
+		return boardMapper.findQuestionSearchList(region, normalizeSearchType(searchType), trimToEmpty(keyword));
+	}
+
+	public List<BoardVO> questionPreview(String region) {
+		return boardMapper.findQuestionPreview(region);
+	}
+
+	/*
+	 * ================================================== 내부 공통 처리
+	 * ==================================================
+	 */
+
+	private int normalizePage(int page) {
+		return Math.max(page, 1);
+	}
+
+	private int normalizeSize(int size) {
+
+		if (size <= 0) {
+			return DEFAULT_PAGE_SIZE;
+		}
+
+		return Math.min(size, MAX_PAGE_SIZE);
+	}
+
+	private String normalizeSearchType(String searchType) {
+
+		if (searchType == null) {
+			return "all";
+		}
+
+		return switch (searchType.trim().toLowerCase()) {
+		case "title" -> "title";
+		case "content" -> "content";
+		case "writer" -> "writer";
+		default -> "all";
+		};
+	}
+
+	private String trimToEmpty(String value) {
+		return value == null ? "" : value.trim();
+	}
+
+	private String emptyToNull(String value) {
+
+		if (value == null) {
+			return null;
+		}
+
+		String trimmed = value.trim();
+
+		return trimmed.isEmpty() ? null : trimmed;
+	}
 }

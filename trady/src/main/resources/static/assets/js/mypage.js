@@ -250,9 +250,9 @@ tradyInitHeader('mypage');
       if(a.notiChat!=null) notif.chat = (a.notiChat==='Y');
       if(a.notiDeal!=null) notif.deal = (a.notiDeal==='Y');
       if(a.notiMkt!=null)  notif.marketing = (a.notiMkt==='Y');
-      if(a.nickname!=null && !d.user.nickname) d.user.nickname=a.nickname;
-      if(a.email!=null && !d.user.email) d.user.email=a.email;
-      if(a.phone!=null && !d.user.phone) d.user.phone=a.phone;
+      if(a.nickname!=null) d.user.nickname=a.nickname;
+      if(a.email!=null) d.user.email=a.email;
+      if(a.phone!=null) d.user.phone=a.phone;
       if(tab==='settings') render();
     }).catch(function(){});
   }

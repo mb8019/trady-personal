@@ -40,8 +40,9 @@
 
 .side-title {
 	margin: 0 12px 10px;
-	font-size: 14px;
+	font-size: 13px;
 	font-weight: 600;
+	line-height: 1.4;
 	color: #987b82;
 }
 
@@ -62,8 +63,10 @@
 	padding: 10px 14px;
 	border-radius: 11px;
 	box-sizing: border-box;
-	font-size: 15px;
+	font-size: 14px;
 	font-weight: 500;
+	line-height: 1.4;
+	letter-spacing: -0.25px;
 	color: #392b2f;
 	text-decoration: none;
 	transition: background-color 0.15s ease, color 0.15s ease;
@@ -91,7 +94,7 @@
 	border: none;
 	border-radius: 11px;
 	box-sizing: border-box;
-	font-size: 15px;
+	font-size: 14px;
 	font-weight: 700;
 	color: #ffffff;
 	text-decoration: none;
@@ -383,21 +386,26 @@
 	display: flex;
 	align-items: flex-start;
 	justify-content: space-between;
-	gap: 30px;
-	margin-bottom: 28px;
+	gap: 28px;
+	margin-bottom: 24px;
 }
 
 .free-board-title-area h1 {
 	margin: 0;
-	font-size: 30px;
+	font-size: 28px;
 	font-weight: 800;
-	color: var(--ink);
+	line-height: 1.25;
+	letter-spacing: -0.8px;
+	color: #211a1e;
 }
 
 .free-board-title-area p {
-	margin: 10px 0 0;
-	font-size: 15px;
-	color: #665a5d;
+	margin: 7px 0 0;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.55;
+	letter-spacing: -0.15px;
+	color: #91888d;
 }
 
 /* ==================================================
@@ -406,40 +414,52 @@
 .free-board-user-actions {
 	display: flex;
 	align-items: center;
+	flex-shrink: 0;
+	padding-top: 2px;
 }
 
 .free-board-user-menu {
 	display: flex;
 	align-items: center;
-	gap: 12px;
+	gap: 10px;
+	white-space: nowrap;
 }
 
 .free-board-user {
-	display: flex;
+	display: inline-flex;
 	align-items: center;
-	gap: 7px;
+	gap: 6px;
 	color: #392b2f;
 	text-decoration: none;
 }
 
 .free-board-user-avatar {
-	display: flex;
+	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 30px;
-	height: 30px;
+	width: 28px;
+	height: 28px;
 	background: #eee5e8;
 	border-radius: 50%;
-	font-size: 15px;
+	font-size: 13px;
+	line-height: 1;
 }
 
 .free-board-user strong {
-	font-size: 14px;
+	font-size: 12px;
 	font-weight: 700;
+	line-height: 28px;
+	letter-spacing: -0.2px;
 }
 
 .free-board-user-link {
-	font-size: 13px;
+	display: inline-flex;
+	align-items: center;
+	height: 28px;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 28px;
+	letter-spacing: -0.2px;
 	color: #7b6d71;
 	text-decoration: none;
 }
@@ -452,55 +472,61 @@
    자유게시판 검색
 ================================================== */
 .free-board-search {
-	display: flex;
+	display: grid;
+	grid-template-columns: 130px minmax(0, 1fr) 92px;
 	align-items: center;
 	gap: 8px;
-	margin-bottom: 18px;
-	padding: 14px;
-	background: var(--surface);
-	border: 1px solid var(--line);
+	width: 100%;
+	margin: 0 0 16px;
+	padding: 13px;
+	background: #ffffff;
+	border: 1px solid #eee4e7;
 	border-radius: 16px;
+	box-sizing: border-box;
 }
 
 .free-board-search select, .free-board-search input {
-	height: 42px;
-	padding: 0 14px;
+	width: 100%;
+	height: 43px;
 	background: #ffffff;
-	border: 1px solid #e7d6db;
-	border-radius: 10px;
+	border: 1px solid #e8dce0;
+	border-radius: 11px;
 	box-sizing: border-box;
 	font-family: inherit;
-	font-size: 14px;
-	color: #392b2f;
+	font-size: 13px;
+	color: #51464c;
 	outline: none;
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .free-board-search select {
-	flex: 0 0 120px;
+	min-width: 0;
+	padding: 0 36px 0 14px;
 	cursor: pointer;
 }
 
 .free-board-search input {
-	flex: 1;
 	min-width: 0;
+	padding: 0 15px;
 }
 
 .free-board-search input::placeholder {
-	color: #b4a6aa;
+	color: #b2a9ae;
 }
 
 .free-board-search select:focus, .free-board-search input:focus {
-	border-color: var(--primary);
-	box-shadow: 0 0 0 3px rgba(214, 47, 84, 0.06);
+	border-color: #dc2b55;
+	box-shadow: 0 0 0 3px rgba(220, 43, 85, 0.08);
 }
 
 .free-board-search button {
-	flex: 0 0 76px;
-	height: 42px;
-	background: var(--primary);
+	width: 100%;
+	height: 43px;
+	padding: 0;
+	background: #dc2b55;
 	border: none;
-	border-radius: 10px;
+	border-radius: 11px;
+	box-sizing: border-box;
 	font-family: inherit;
 	font-size: 14px;
 	font-weight: 700;
@@ -510,7 +536,7 @@
 }
 
 .free-board-search button:hover {
-	background: var(--primary-dark);
+	background: #c81e47;
 }
 
 /* ==================================================
@@ -523,9 +549,10 @@
 .free-board-table-wrap {
 	width: 100%;
 	overflow: hidden;
-	background: var(--surface);
-	border: 1px solid var(--line);
-	border-radius: 16px;
+	background: #ffffff;
+	border: 1px solid #eee4e7;
+	border-radius: 17px;
+	box-sizing: border-box;
 }
 
 .free-board-table {
@@ -539,17 +566,20 @@
 }
 
 .free-board-table th {
-	height: 48px;
+	height: 47px;
 	padding: 0 12px;
-	border-bottom: 1px solid var(--line);
-	font-size: 13px;
+	border-bottom: 1px solid #eee4e7;
+	box-sizing: border-box;
+	font-size: 12px;
 	font-weight: 700;
-	color: #64575b;
+	line-height: 1;
+	letter-spacing: -0.2px;
+	color: #776c72;
 	text-align: center;
 }
 
 .free-board-table th:nth-child(1), .free-board-table td:nth-child(1) {
-	width: 70px;
+	width: 64px;
 }
 
 .free-board-table th:nth-child(2), .free-board-table td:nth-child(2) {
@@ -557,15 +587,15 @@
 }
 
 .free-board-table th:nth-child(3), .free-board-table td:nth-child(3) {
-	width: 140px;
-}
-
-.free-board-table th:nth-child(4), .free-board-table td:nth-child(4) {
 	width: 120px;
 }
 
+.free-board-table th:nth-child(4), .free-board-table td:nth-child(4) {
+	width: 110px;
+}
+
 .free-board-table th:nth-child(5), .free-board-table td:nth-child(5) {
-	width: 80px;
+	width: 76px;
 }
 
 .free-board-table tbody tr {
@@ -573,17 +603,21 @@
 }
 
 .free-board-table tbody tr:hover {
-	background: #fffafb;
+	background: #fff9fa;
 }
 
 .free-board-table td {
-	height: 54px;
+	height: 64px;
 	padding: 0 12px;
-	border-bottom: 1px solid var(--line-soft);
+	border-bottom: 1px solid #f1eaec;
 	box-sizing: border-box;
-	font-size: 14px;
-	color: #55494c;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.4;
+	letter-spacing: -0.15px;
+	color: #766b71;
 	text-align: center;
+	font-variant-numeric: tabular-nums;
 }
 
 .free-board-table tbody tr:last-child td {
@@ -591,37 +625,63 @@
 }
 
 .free-board-title-cell {
+	overflow: hidden;
 	text-align: left !important;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 }
 
 .free-board-title-cell a {
+	display: inline;
 	font-size: 14px;
-	font-weight: 600;
-	color: var(--ink);
+	font-weight: 700;
+	line-height: 1.4;
+	letter-spacing: -0.3px;
+	color: #30282c;
 	text-decoration: none;
 }
 
 .free-board-title-cell a:hover {
-	color: var(--maroon);
+	color: #dc2b55;
+	text-decoration: underline;
+	text-underline-offset: 3px;
 }
 
 .free-board-reply-count {
 	margin-left: 5px;
-	font-size: 12px;
+	font-size: 11px;
 	font-weight: 700;
-	color: var(--primary);
+	letter-spacing: 0;
+	color: #dc2b55;
 }
 
 .free-board-empty {
-	height: 180px !important;
-	color: var(--muted-2) !important;
+	height: 220px !important;
+	font-size: 13px !important;
+	color: #92888d !important;
 	text-align: center !important;
 }
 
 .free-board-bottom-actions {
 	display: flex;
+	align-items: center;
 	justify-content: flex-end;
-	margin-top: 20px;
+	gap: 8px;
+	margin-top: 18px;
+}
+
+.free-board-bottom-actions .btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 82px;
+	height: 42px;
+	padding: 0 20px;
+	border-radius: 11px;
+	box-sizing: border-box;
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1;
 }
 
 /* ==================================================
@@ -1591,6 +1651,21 @@
 }
 
 /* ==================================================
+   반응형 - 1200px
+================================================== */
+@media ( max-width : 1200px) {
+	.free-board-container {
+		padding: 30px 28px 60px;
+	}
+	.free-board-table th:nth-child(3), .free-board-table td:nth-child(3) {
+		width: 105px;
+	}
+	.free-board-table th:nth-child(4), .free-board-table td:nth-child(4) {
+		width: 100px;
+	}
+}
+
+/* ==================================================
    반응형 - 1100px
 ================================================== */
 @media ( max-width : 1100px) {
@@ -1664,28 +1739,38 @@
 	}
 	.free-board-header {
 		display: block;
+		margin-bottom: 20px;
+	}
+	.free-board-title-area h1 {
+		font-size: 25px;
 	}
 	.free-board-user-actions {
-		margin-top: 18px;
+		margin-top: 16px;
+		padding-top: 0;
 	}
 	.free-board-user-menu {
 		flex-wrap: wrap;
+		gap: 6px 10px;
+		white-space: normal;
 	}
 	.free-board-search {
-		flex-wrap: wrap;
-	}
-	.free-board-search select {
-		flex: 0 0 115px;
-	}
-	.free-board-search input {
-		flex: 1 1 calc(100% - 123px);
+		grid-template-columns: 112px minmax(0, 1fr);
 	}
 	.free-board-search button {
-		flex: 1 1 100%;
+		grid-column: 1/-1;
 	}
 	.free-board-table th:nth-child(3), .free-board-table td:nth-child(3),
 		.free-board-table th:nth-child(5), .free-board-table td:nth-child(5) {
 		display: none;
+	}
+	.free-board-table th:nth-child(1), .free-board-table td:nth-child(1) {
+		width: 54px;
+	}
+	.free-board-table th:nth-child(4), .free-board-table td:nth-child(4) {
+		width: 92px;
+	}
+	.free-board-table td {
+		height: 58px;
 	}
 	.post-header-card, .post-content-card, .comment-card {
 		padding: 22px;
@@ -1743,18 +1828,16 @@
 		padding-right: 16px;
 	}
 	.free-board-search {
+		grid-template-columns: 1fr;
 		padding: 12px;
 	}
 	.free-board-search select, .free-board-search input, .free-board-search button
 		{
-		flex: 1 1 100%;
+		grid-column: 1;
 		width: 100%;
 	}
 	.free-board-table th:nth-child(4), .free-board-table td:nth-child(4) {
 		display: none;
-	}
-	.free-board-table th:nth-child(1), .free-board-table td:nth-child(1) {
-		width: 52px;
 	}
 	.post-header-top {
 		align-items: flex-start;

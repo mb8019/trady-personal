@@ -8,6 +8,7 @@
 <title>Trady — 커뮤니티</title>
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
 <link
 	href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
 	rel="stylesheet">
@@ -23,13 +24,21 @@
 
 	<div class="page">
 
+		<!-- ==============================
+		     공통 헤더
+		============================== -->
 		<div th:replace="~{fragments/header :: siteHeader('community')}"></div>
 
+
+		<!-- ==============================
+		     메인
+		============================== -->
 		<main class="with-sidebar">
 
-			<!-- ==================================================
+
+			<!-- ==============================
 			     왼쪽 게시판 메뉴
-			================================================== -->
+			============================== -->
 			<aside class="sidebar">
 
 				<div class="side-title">게시판</div>
@@ -49,7 +58,10 @@
 
 				</nav>
 
-				<!-- 로그인 사용자 활동 메뉴 -->
+
+				<!-- ==============================
+				     로그인 사용자 활동 메뉴
+				============================== -->
 				<div th:if="${loginMember != null}">
 
 					<div class="side-title">내 활동</div>
@@ -76,48 +88,68 @@
 
 				</div>
 
+
+				<!-- 글쓰기 -->
 				<a class="sidebar-write-button"
 					th:href="@{/board-write.html(category='FREE')}"> 글쓰기 </a>
 
 			</aside>
 
-			<!-- ==================================================
+
+
+			<!-- ==============================
 			     커뮤니티 메인
-			================================================== -->
+			============================== -->
 			<section class="board-main-section community-v2">
 
 				<div class="community-v2-container">
 
-					<!-- 상단 제목 -->
+
+					<!-- ==============================
+					     상단 제목
+					============================== -->
 					<header class="community-v2-header">
 
 						<div>
+
 							<h1>커뮤니티</h1>
+
 							<p>Trady 사용자들과 다양한 이야기를 나눠보세요.</p>
+
 						</div>
+
 
 						<a class="community-v2-write"
 							th:href="@{/board-write.html(category='FREE')}"> 글쓰기 </a>
 
 					</header>
 
-					<!-- ==================================================
+
+
+					<!-- ==============================
 					     게시판별 최신 글 미리보기
-					================================================== -->
+					============================== -->
 					<section class="community-v2-preview-grid">
 
-						<!-- 정보공유 -->
+
+						<!-- ==============================
+						     정보공유
+						============================== -->
 						<article class="community-v2-preview-card">
 
 							<div class="community-v2-card-header">
 
 								<div class="community-v2-card-title">
-									<span class="community-v2-card-icon info">●</span> 정보공유
+
+									<span class="community-v2-card-icon info"> ● </span> 정보공유
+
 								</div>
+
 
 								<a th:href="@{/board-info-list.html}"> 더보기 </a>
 
 							</div>
+
 
 							<div class="community-v2-preview-list">
 
@@ -130,26 +162,36 @@
 
 								</a>
 
+
 								<div class="community-v2-empty"
 									th:if="${infoList == null or #lists.isEmpty(infoList)}">
+
 									등록된 정보공유 글이 없습니다.</div>
 
 							</div>
 
 						</article>
 
-						<!-- 거래후기 -->
+
+
+						<!-- ==============================
+						     거래후기
+						============================== -->
 						<article class="community-v2-preview-card">
 
 							<div class="community-v2-card-header">
 
 								<div class="community-v2-card-title">
-									<span class="community-v2-card-icon review">●</span> 거래후기
+
+									<span class="community-v2-card-icon review"> ● </span> 거래후기
+
 								</div>
+
 
 								<a th:href="@{/board-review-list.html}"> 더보기 </a>
 
 							</div>
+
 
 							<div class="community-v2-preview-list">
 
@@ -162,31 +204,39 @@
 
 								</a>
 
+
 								<div class="community-v2-empty"
 									th:if="${reviewList == null or #lists.isEmpty(reviewList)}">
+
 									등록된 거래후기가 없습니다.</div>
 
 							</div>
 
 						</article>
 
-						<!-- 동네질문 -->
+
+
+						<!-- ==============================
+						     동네질문
+						============================== -->
 						<article class="community-v2-preview-card">
 
 							<div class="community-v2-card-header">
 
 								<div class="community-v2-card-title">
 
-									<span class="community-v2-card-icon question">●</span> <span
+									<span class="community-v2-card-icon question"> ● </span> <span
 										th:if="${questionRegionReady}"
 										th:text="${'📍 ' + userRegion + ' 동네질문'}"> 📍 내 동네질문 </span> <span
 										th:unless="${questionRegionReady}"> 📍 동네질문 </span>
 
 								</div>
 
+
 								<a th:href="@{/board-question-list.html}"> 더보기 </a>
 
 							</div>
+
 
 							<div class="community-v2-preview-list">
 
@@ -200,36 +250,50 @@
 
 								</a>
 
+
 								<div class="community-v2-empty" th:if="${loginMember == null}">
+
 									로그인 후 내 동네 질문을 확인할 수 있어요.</div>
+
 
 								<div class="community-v2-empty"
 									th:if="${loginMember != null and !questionRegionReady}">
+
 									마이페이지에 주소를 등록해 주세요.</div>
+
 
 								<div class="community-v2-empty"
 									th:if="${questionRegionReady
 										and (questionList == null
 										or #lists.isEmpty(questionList))}">
+
 									우리 동네에 등록된 질문이 없습니다.</div>
 
 							</div>
 
 						</article>
 
-						<!-- 나눔 -->
+
+
+						<!-- ==============================
+						     나눔
+						============================== -->
 						<article class="community-v2-preview-card">
 
 							<div class="community-v2-card-header">
 
 								<div class="community-v2-card-title">
-									<span class="community-v2-card-icon share">●</span> 나눔
+
+									<span class="community-v2-card-icon share"> ● </span> 나눔
+
 								</div>
+
 
 								<a th:href="@{/board-category-list.html(category='SHARE')}">
 									더보기 </a>
 
 							</div>
+
 
 							<div class="community-v2-preview-list">
 
@@ -242,26 +306,36 @@
 
 								</a>
 
+
 								<div class="community-v2-empty"
 									th:if="${shareList == null or #lists.isEmpty(shareList)}">
+
 									등록된 나눔 글이 없습니다.</div>
 
 							</div>
 
 						</article>
 
-						<!-- 자유게시판 -->
+
+
+						<!-- ==============================
+						     자유게시판
+						============================== -->
 						<article class="community-v2-preview-card">
 
 							<div class="community-v2-card-header">
 
 								<div class="community-v2-card-title">
-									<span class="community-v2-card-icon free">●</span> 자유게시판
+
+									<span class="community-v2-card-icon free"> ● </span> 자유게시판
+
 								</div>
+
 
 								<a th:href="@{/board-free-list.html}"> 더보기 </a>
 
 							</div>
+
 
 							<div class="community-v2-preview-list">
 
@@ -274,8 +348,10 @@
 
 								</a>
 
+
 								<div class="community-v2-empty"
 									th:if="${freeList == null or #lists.isEmpty(freeList)}">
+
 									등록된 자유게시판 글이 없습니다.</div>
 
 							</div>
@@ -284,22 +360,33 @@
 
 					</section>
 
-					<!-- ==================================================
+
+
+					<!-- ==============================
 					     인기글
-					================================================== -->
+					============================== -->
 					<section class="community-v2-hot-section">
+
 
 						<div class="community-v2-section-header">
 
 							<div>
+
 								<h2>인기글</h2>
+
 								<p>지금 커뮤니티에서 많은 관심을 받고 있는 글이에요.</p>
+
 							</div>
 
 						</div>
 
-						<!-- 인기글 기간 필터 -->
+
+
+						<!-- ==============================
+						     인기글 기간 필터
+						============================== -->
 						<div class="community-hot-filter community-hot-period-filter">
+
 
 							<a class="free-board-user-link"
 								th:classappend="${popularTab == 'all'} ? ' active' : ''"
@@ -311,6 +398,7 @@
 									page=1,
 									size=${pageSize}
 								)}">
+
 								전체 </a> <a class="free-board-user-link"
 								th:classappend="${popularTab == 'today'} ? ' active' : ''"
 								th:href="@{/board-main-list.html(
@@ -321,6 +409,7 @@
 									page=1,
 									size=${pageSize}
 								)}">
+
 								오늘 </a> <a class="free-board-user-link"
 								th:classappend="${popularTab == 'week'} ? ' active' : ''"
 								th:href="@{/board-main-list.html(
@@ -331,6 +420,7 @@
 									page=1,
 									size=${pageSize}
 								)}">
+
 								이번 주 </a> <a class="free-board-user-link"
 								th:if="${questionRegionReady}"
 								th:classappend="${popularTab == 'region'} ? ' active' : ''"
@@ -342,12 +432,18 @@
 									page=1,
 									size=${pageSize}
 								)}">
+
 								우리 동네 </a>
 
 						</div>
 
-						<!-- 인기글 게시판 필터 -->
+
+
+						<!-- ==============================
+						     인기글 게시판 필터
+						============================== -->
 						<div class="community-hot-filter community-hot-category-filter">
+
 
 							<a class="free-board-user-link"
 								th:classappend="${selectedCategory == 'ALL'} ? ' active' : ''"
@@ -359,6 +455,7 @@
 									page=1,
 									size=${pageSize}
 								)}">
+
 								전체 게시판 </a> <a class="free-board-user-link"
 								th:classappend="${selectedCategory == 'FREE'} ? ' active' : ''"
 								th:href="@{/board-main-list.html(
@@ -369,6 +466,7 @@
 									page=1,
 									size=${pageSize}
 								)}">
+
 								자유 </a> <a class="free-board-user-link"
 								th:classappend="${selectedCategory == 'INFO'} ? ' active' : ''"
 								th:href="@{/board-main-list.html(
@@ -379,6 +477,7 @@
 									page=1,
 									size=${pageSize}
 								)}">
+
 								정보공유 </a> <a class="free-board-user-link"
 								th:classappend="${selectedCategory == 'REVIEW'} ? ' active' : ''"
 								th:href="@{/board-main-list.html(
@@ -389,6 +488,7 @@
 									page=1,
 									size=${pageSize}
 								)}">
+
 								거래후기 </a> <a class="free-board-user-link"
 								th:classappend="${selectedCategory == 'QUESTION'} ? ' active' : ''"
 								th:href="@{/board-main-list.html(
@@ -399,6 +499,7 @@
 									page=1,
 									size=${pageSize}
 								)}">
+
 								동네질문 </a> <a class="free-board-user-link"
 								th:classappend="${selectedCategory == 'SHARE'} ? ' active' : ''"
 								th:href="@{/board-main-list.html(
@@ -409,11 +510,16 @@
 									page=1,
 									size=${pageSize}
 								)}">
+
 								나눔 </a>
 
 						</div>
 
-						<!-- 인기글 검색 -->
+
+
+						<!-- ==============================
+						     인기글 검색
+						============================== -->
 						<form class="community-v2-search"
 							th:action="@{/board-main-list.html}" method="get">
 
@@ -440,32 +546,42 @@
 							</select> <input type="search" name="keyword" th:value="${keyword}"
 								placeholder="커뮤니티 게시글을 검색해 주세요." autocomplete="off">
 
+
 							<button type="submit">검색</button>
 
 						</form>
 
-						<!-- 인기글 목록 -->
+
+
+						<!-- ==============================
+						     인기글 목록
+						============================== -->
 						<div class="community-v2-list-card">
+
 
 							<div class="community-v2-list-head">
 
-								<span class="rank-column">순위</span> <span class="title-column">제목</span>
-								<span class="writer-column">닉네임</span> <span class="date-column">작성일</span>
-								<span class="metric-column">댓글</span> <span
-									class="metric-column">조회</span>
+								<span class="rank-column"> 순위 </span> <span class="title-column">
+									제목 </span> <span class="writer-column"> 닉네임 </span> <span
+									class="date-column"> 작성일 </span> <span class="metric-column">
+									댓글 </span> <span class="metric-column"> 조회 </span>
 
 							</div>
+
+
 
 							<div class="community-v2-empty-list"
 								th:if="${hotList == null or #lists.isEmpty(hotList)}">
 
 								<div class="community-v2-empty-icon">🔥</div>
 
-								<strong>조건에 맞는 인기글이 없습니다.</strong>
+								<strong> 조건에 맞는 인기글이 없습니다. </strong>
 
 								<p>검색 조건이나 인기글 범위를 바꿔보세요.</p>
 
 							</div>
+
+
 
 							<a class="community-v2-list-row"
 								th:each="board, status : ${hotList}"
@@ -503,13 +619,19 @@
 
 							</span>
 
+
 							</a>
 
 						</div>
 
-						<!-- 페이징 -->
+
+
+						<!-- ==============================
+						     페이징
+						============================== -->
 						<div class="free-board-bottom-actions"
 							th:if="${totalPages != null and totalPages > 1}">
+
 
 							<a class="pd-edit-button" th:if="${currentPage > 1}"
 								th:href="@{/board-main-list.html(
@@ -520,10 +642,13 @@
 									page=${currentPage - 1},
 									size=${pageSize}
 								)}">
+
 								이전 </a>
+
 
 							<th:block
 								th:each="pageNumber : ${#numbers.sequence(1, totalPages)}">
+
 
 								<a class="pd-edit-button"
 									th:classappend="${pageNumber == currentPage}
@@ -541,6 +666,7 @@
 
 							</th:block>
 
+
 							<a class="pd-edit-button" th:if="${currentPage < totalPages}"
 								th:href="@{/board-main-list.html(
 									tab=${popularTab},
@@ -550,16 +676,23 @@
 									page=${currentPage + 1},
 									size=${pageSize}
 								)}">
+
 								다음 </a>
 
 						</div>
 
+
+
+						<!-- ==============================
+						     하단 글쓰기
+						============================== -->
 						<div class="community-v2-bottom-actions">
 
 							<a class="community-v2-write"
 								th:href="@{/board-write.html(category='FREE')}"> 글쓰기 </a>
 
 						</div>
+
 
 					</section>
 
@@ -569,9 +702,26 @@
 
 		</main>
 
+
+
+		<!-- ==============================
+		     공통 푸터
+		============================== -->
 		<div th:replace="~{fragments/footer :: siteFooter}"></div>
 
 	</div>
+
+
+
+	<!-- ==================================================
+	     JavaScript 로드 순서
+	     1. regions.js
+	        지역 공용 데이터 / TradyRegions
+	     2. common.js
+	        공통 기능
+	     3. board-list.js
+	        게시판 기능
+	     ================================================== -->
 
 	<script th:src="@{/assets/js/regions.js}"></script>
 	<script th:src="@{/assets/js/common.js}"></script>

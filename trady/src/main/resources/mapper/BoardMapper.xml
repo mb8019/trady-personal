@@ -59,7 +59,8 @@
 		u.NICKNAME AS WRITER_NAME,
 		CASE b.CATEGORY
 		WHEN 'FREE' THEN '자유게시판'
-		WHEN 'INFO' THEN '정보공유'
+		WHEN
+		'INFO' THEN '정보공유'
 		WHEN 'REVIEW' THEN '거래후기'
 		WHEN 'QUESTION' THEN '동네질문'
 		WHEN 'SHARE' THEN '나눔'
@@ -69,16 +70,19 @@
 		SELECT COUNT(*)
 		FROM BOARD_REPLIES r
 		WHERE r.BOARD_NUM = b.BOARD_NUM
-		AND r.IS_DELETED = 0
+		AND r.IS_DELETED =
+		0
 		) AS REPLY_COUNT,
 		(
 		SELECT COUNT(*)
 		FROM BOARD_LIKES l
-		WHERE l.BOARD_NUM = b.BOARD_NUM
+		WHERE l.BOARD_NUM
+		= b.BOARD_NUM
 		) AS LIKE_COUNT
 		FROM BOARDS b
 		LEFT JOIN USERS u
-		ON b.USER_NUM = u.USER_NUM
+		ON
+		b.USER_NUM = u.USER_NUM
 	</sql>
 
 	<!-- 검색 조건 공통 -->
@@ -97,7 +101,8 @@
 				<otherwise>
 					AND (
 					b.TITLE LIKE '%' || #{keyword} || '%'
-					OR DBMS_LOB.INSTR(b.CONTENT, #{keyword}) &gt; 0
+					OR
+					DBMS_LOB.INSTR(b.CONTENT, #{keyword}) &gt; 0
 					)
 				</otherwise>
 			</choose>
@@ -161,6 +166,21 @@
 		AND b.CATEGORY = #{category}
 		ORDER BY b.CREATED_AT DESC
 	</select>
+	<select id="findCategoryListByRegion" resultMap="boardResultMap">
+
+		<include refid="boardSelect" />
+
+		WHERE b.IS_DELETED = 0
+		AND b.TYPE = 'FREE'
+		AND b.CATEGORY = #{category}
+
+		<if test="region != null and region.trim() != ''">
+			AND b.REGION = #{region}
+		</if>
+
+		ORDER BY b.CREATED_AT DESC
+
+	</select>
 
 	<select id="findCategorySearchList" resultMap="boardResultMap">
 		<include refid="boardSelect" />
@@ -169,6 +189,24 @@
 		AND b.CATEGORY = #{category}
 		<include refid="searchCondition" />
 		ORDER BY b.CREATED_AT DESC
+	</select>
+	<select id="findCategorySearchListByRegion"
+		resultMap="boardResultMap">
+
+		<include refid="boardSelect" />
+
+		WHERE b.IS_DELETED = 0
+		AND b.TYPE = 'FREE'
+		AND b.CATEGORY = #{category}
+
+		<if test="region != null and region.trim() != ''">
+			AND b.REGION = #{region}
+		</if>
+
+		<include refid="searchCondition" />
+
+		ORDER BY b.CREATED_AT DESC
+
 	</select>
 
 	<!-- ================================================== 커뮤니티 전체 검색 ================================================== -->
@@ -186,9 +224,16 @@
 		SELECT *
 		FROM (
 		<include refid="boardSelect" />
+
 		WHERE b.IS_DELETED = 0
 		AND b.TYPE = 'FREE'
 		AND b.CATEGORY = #{category}
+
+		<!-- 지역이 선택된 경우 해당 지역 게시글만 조회 예: 서울 강남구 부산 해운대구 제주 제주시 -->
+		<if test="region != null and region.trim() != ''">
+			AND b.REGION = #{region}
+		</if>
+
 		ORDER BY b.CREATED_AT DESC
 		)
 		WHERE ROWNUM &lt;= 5
@@ -212,11 +257,13 @@
 		+ (
 		SELECT COUNT(*)
 		FROM BOARD_LIKES l2
-		WHERE l2.BOARD_NUM = b.BOARD_NUM
+		WHERE
+		l2.BOARD_NUM = b.BOARD_NUM
 		) * 3 DESC,
 		b.CREATED_AT DESC
 		)
-		WHERE ROWNUM &lt;= 20
+		WHERE ROWNUM
+		&lt;= 20
 	</select>
 
 	<!-- ================================================== 최근 게시글 ================================================== -->
@@ -245,7 +292,8 @@
 		+ (
 		SELECT COUNT(*)
 		FROM BOARD_REPLIES r2
-		WHERE r2.BOARD_NUM = b.BOARD_NUM
+		WHERE
+		r2.BOARD_NUM = b.BOARD_NUM
 		AND r2.IS_DELETED = 0
 		) * 2
 		+ (
@@ -255,7 +303,8 @@
 		) * 3 DESC,
 		b.CREATED_AT DESC
 		) popular_rows
-		WHERE ROWNUM &lt;= (#{offset} + #{size})
+		WHERE ROWNUM &lt;= (#{offset} +
+		#{size})
 		)
 		WHERE RN &gt; #{offset}
 	</select>
@@ -264,7 +313,8 @@
 		SELECT COUNT(*)
 		FROM BOARDS b
 		LEFT JOIN USERS u
-		ON b.USER_NUM = u.USER_NUM
+		ON b.USER_NUM =
+		u.USER_NUM
 		<include refid="popularFilterCondition" />
 	</select>
 
@@ -285,11 +335,13 @@
 		<include refid="boardSelect" />
 		WHERE b.IS_DELETED = 0
 		AND b.USER_NUM = #{userNum}
-		ORDER BY b.CREATED_AT DESC
+		ORDER BY b.CREATED_AT
+		DESC
 		) activity_rows
 		WHERE ROWNUM &lt;= (#{offset} + #{size})
 		)
-		WHERE RN &gt; #{offset}
+		WHERE RN
+		&gt; #{offset}
 	</select>
 
 	<select id="countPostsByUserNum" resultType="int">
@@ -314,19 +366,24 @@
 		SELECT 1
 		FROM BOARD_REPLIES my_reply
 		WHERE my_reply.BOARD_NUM = b.BOARD_NUM
-		AND my_reply.USER_NUM = #{userNum}
+		AND my_reply.USER_NUM =
+		#{userNum}
 		AND my_reply.IS_DELETED = 0
 		)
 		ORDER BY (
-		SELECT MAX(my_reply.CREATED_AT)
+		SELECT
+		MAX(my_reply.CREATED_AT)
 		FROM BOARD_REPLIES my_reply
-		WHERE my_reply.BOARD_NUM = b.BOARD_NUM
+		WHERE
+		my_reply.BOARD_NUM = b.BOARD_NUM
 		AND my_reply.USER_NUM = #{userNum}
-		AND my_reply.IS_DELETED = 0
+		AND
+		my_reply.IS_DELETED = 0
 		) DESC,
 		b.CREATED_AT DESC
 		) activity_rows
-		WHERE ROWNUM &lt;= (#{offset} + #{size})
+		WHERE
+		ROWNUM &lt;= (#{offset} + #{size})
 		)
 		WHERE RN &gt; #{offset}
 	</select>
@@ -338,9 +395,11 @@
 		WHERE b.IS_DELETED = 0
 		AND EXISTS (
 		SELECT 1
-		FROM BOARD_REPLIES my_reply
+		FROM
+		BOARD_REPLIES my_reply
 		WHERE my_reply.BOARD_NUM = b.BOARD_NUM
-		AND my_reply.USER_NUM = #{userNum}
+		AND
+		my_reply.USER_NUM = #{userNum}
 		AND my_reply.IS_DELETED = 0
 		)
 	</select>
@@ -368,7 +427,8 @@
 		) DESC,
 		b.CREATED_AT DESC
 		) activity_rows
-		WHERE ROWNUM &lt;= (#{offset} + #{size})
+		WHERE ROWNUM &lt;= (#{offset} +
+		#{size})
 		)
 		WHERE RN &gt; #{offset}
 	</select>
@@ -379,9 +439,11 @@
 		WHERE b.IS_DELETED = 0
 		AND EXISTS (
 		SELECT 1
-		FROM BOARD_LIKES my_like
+		FROM
+		BOARD_LIKES my_like
 		WHERE my_like.BOARD_NUM = b.BOARD_NUM
-		AND my_like.USER_NUM = #{userNum}
+		AND
+		my_like.USER_NUM = #{userNum}
 		)
 	</select>
 
@@ -409,7 +471,8 @@
 		) DESC,
 		b.CREATED_AT DESC
 		) activity_rows
-		WHERE ROWNUM &lt;= (#{offset} + #{size})
+		WHERE ROWNUM &lt;= (#{offset} +
+		#{size})
 		)
 		WHERE RN &gt; #{offset}
 	</select>
@@ -420,9 +483,11 @@
 		WHERE b.IS_DELETED = 0
 		AND EXISTS (
 		SELECT 1
-		FROM BOARD_BOOKMARKS my_save
+		FROM
+		BOARD_BOOKMARKS my_save
 		WHERE my_save.BOARD_NUM = b.BOARD_NUM
-		AND my_save.USER_NUM = #{userNum}
+		AND
+		my_save.USER_NUM = #{userNum}
 		)
 	</select>
 
@@ -491,7 +556,8 @@
 		AND b.REGION = #{region}
 		ORDER BY b.CREATED_AT DESC
 		)
-		WHERE ROWNUM &lt;= 5
+		WHERE ROWNUM &lt;=
+		5
 	</select>
 
 	<!-- ================================================== 게시글 상세 / 등록 / 수정 
@@ -542,7 +608,8 @@
 		#{title},
 		CONTENT = #{content},
 		PHOTO = #{photo, jdbcType=VARCHAR}
-		WHERE BOARD_NUM = #{boardNum}
+		WHERE
+		BOARD_NUM = #{boardNum}
 		AND USER_NUM
 		= #{userNum}
 		AND IS_DELETED = 0
@@ -578,7 +645,8 @@
 		r.IS_DELETED,
 		u.NICKNAME AS WRITER_NAME
 		FROM BOARD_REPLIES r
-		LEFT JOIN USERS u
+		LEFT JOIN
+		USERS u
 		ON r.USER_NUM = u.USER_NUM
 		WHERE r.BOARD_NUM = #{boardNum}
 		AND
@@ -661,7 +729,8 @@
 		BOARD_NUM,
 		USER_NUM,
 		CREATED_AT
-		) VALUES (
+		)
+		VALUES (
 		#{boardNum},
 		#{userNum},
 		SYSDATE

@@ -30,17 +30,42 @@ public class BoardService {
 	}
 
 	public List<BoardVO> searchList(String type, String searchType, String keyword) {
-
 		return boardMapper.findSearchList(type, searchType, keyword);
 	}
 
+	/*
+	 * ================================================== 카테고리별 게시글
+	 * ==================================================
+	 */
+
+	/**
+	 * 전체 지역에서 카테고리별 게시글 조회
+	 */
 	public List<BoardVO> categoryList(String category) {
 		return boardMapper.findCategoryList(category);
+	}
+
+	/**
+	 * 특정 지역의 카테고리별 게시글 조회
+	 *
+	 * 예: region = "서울 강남구" category = "REVIEW"
+	 */
+	public List<BoardVO> categoryList(String category, String region) {
+		return boardMapper.findCategoryListByRegion(category, emptyToNull(region));
 	}
 
 	public List<BoardVO> categorySearchList(String category, String searchType, String keyword) {
 
 		return boardMapper.findCategorySearchList(category, searchType, keyword);
+	}
+
+	/**
+	 * 특정 지역 + 카테고리 + 검색
+	 */
+	public List<BoardVO> categorySearchList(String category, String region, String searchType, String keyword) {
+
+		return boardMapper.findCategorySearchListByRegion(category, emptyToNull(region),
+				normalizeSearchType(searchType), trimToEmpty(keyword));
 	}
 
 	public List<BoardVO> searchAll(String searchType, String keyword) {
@@ -53,12 +78,27 @@ public class BoardService {
 	 * ==================================================
 	 */
 
+	/**
+	 * 기존 코드 호환용
+	 *
+	 * 전체 지역에서 카테고리 미리보기
+	 */
 	public List<BoardVO> preview(String category) {
-		return boardMapper.findPreviewList(category);
+		return boardMapper.findPreviewList(category, null);
 	}
 
 	/**
-	 * 기존 컨트롤러 호환용 인기글 목록
+	 * 지역별 커뮤니티 메인 카테고리 미리보기
+	 *
+	 * 예: category = REVIEW region = 서울 강남구
+	 */
+	public List<BoardVO> preview(String category, String region) {
+
+		return boardMapper.findPreviewList(category, emptyToNull(region));
+	}
+
+	/**
+	 * 기존 컨트롤러 호환용 인기글
 	 */
 	public List<BoardVO> popular() {
 		return boardMapper.findPopularList();
@@ -71,11 +111,17 @@ public class BoardService {
 		return boardMapper.findRecentList(safeLimit);
 	}
 
+	/**
+	 * 인기글 페이지
+	 *
+	 * region: 서울 강남구 부산 해운대구 제주 제주시
+	 */
 	public List<BoardVO> popularPage(String tab, String category, String region, String searchType, String keyword,
 			int page, int size) {
 
 		int safePage = normalizePage(page);
 		int safeSize = normalizeSize(size);
+
 		int offset = (safePage - 1) * safeSize;
 
 		return boardMapper.findPopularPage(tab, emptyToNull(category), emptyToNull(region),
@@ -93,9 +139,6 @@ public class BoardService {
 	 * ==================================================
 	 */
 
-	/**
-	 * 기존 컨트롤러 호환용
-	 */
 	public List<BoardVO> myPosts(Long userNum) {
 		return boardMapper.findListByUserNum(userNum);
 	}
@@ -104,6 +147,7 @@ public class BoardService {
 
 		int safePage = normalizePage(page);
 		int safeSize = normalizeSize(size);
+
 		int offset = (safePage - 1) * safeSize;
 
 		return boardMapper.findPostsByUserNumPage(userNum, offset, safeSize);
@@ -122,6 +166,7 @@ public class BoardService {
 
 		int safePage = normalizePage(page);
 		int safeSize = normalizeSize(size);
+
 		int offset = (safePage - 1) * safeSize;
 
 		return boardMapper.findRepliedPostsByUserNumPage(userNum, offset, safeSize);
@@ -140,6 +185,7 @@ public class BoardService {
 
 		int safePage = normalizePage(page);
 		int safeSize = normalizeSize(size);
+
 		int offset = (safePage - 1) * safeSize;
 
 		return boardMapper.findLikedPostsByUserNumPage(userNum, offset, safeSize);
@@ -158,6 +204,7 @@ public class BoardService {
 
 		int safePage = normalizePage(page);
 		int safeSize = normalizeSize(size);
+
 		int offset = (safePage - 1) * safeSize;
 
 		return boardMapper.findSavedPostsByUserNumPage(userNum, offset, safeSize);
@@ -176,6 +223,7 @@ public class BoardService {
 	public boolean toggleSave(Long boardNum, Long userNum) {
 
 		if (boardMapper.countSaveByUser(boardNum, userNum) > 0) {
+
 			boardMapper.deleteSave(boardNum, userNum);
 
 			return false;
@@ -193,6 +241,7 @@ public class BoardService {
 
 	@Transactional
 	public BoardVO detail(Long boardNum) {
+
 		boardMapper.increaseView(boardNum);
 
 		return boardMapper.findByNum(boardNum);
@@ -288,6 +337,7 @@ public class BoardService {
 		boardFav.setUserNum(userNum);
 
 		if (boardMapper.countLikeByUser(boardFav) > 0) {
+
 			boardMapper.deleteLike(boardFav);
 
 			return false;
@@ -308,16 +358,19 @@ public class BoardService {
 	}
 
 	public List<BoardVO> questionList(String region) {
-		return boardMapper.findQuestionList(region);
+
+		return boardMapper.findQuestionList(emptyToNull(region));
 	}
 
 	public List<BoardVO> questionSearchList(String region, String searchType, String keyword) {
 
-		return boardMapper.findQuestionSearchList(region, normalizeSearchType(searchType), trimToEmpty(keyword));
+		return boardMapper.findQuestionSearchList(emptyToNull(region), normalizeSearchType(searchType),
+				trimToEmpty(keyword));
 	}
 
 	public List<BoardVO> questionPreview(String region) {
-		return boardMapper.findQuestionPreview(region);
+
+		return boardMapper.findQuestionPreview(emptyToNull(region));
 	}
 
 	/*
@@ -345,14 +398,17 @@ public class BoardService {
 		}
 
 		return switch (searchType.trim().toLowerCase()) {
+
 		case "title" -> "title";
 		case "content" -> "content";
 		case "writer" -> "writer";
+
 		default -> "all";
 		};
 	}
 
 	private String trimToEmpty(String value) {
+
 		return value == null ? "" : value.trim();
 	}
 

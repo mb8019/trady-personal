@@ -19,12 +19,23 @@ jobs:
         working-directory: trady
 
     steps:
-      # SERVER_HOST secret 확인 (checkout 전이라 trady 디렉터리가 없으므로 workspace 루트에서 실행)
-      - name: Check SERVER_HOST secret
+      # 필수 secret 확인 (checkout 전이라 trady 디렉터리가 없으므로 workspace 루트에서 실행)
+      # SERVER_SSH_KEY는 이 단계에서만 env로 노출
+      - name: Check required secrets
         working-directory: .
+        env:
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
         run: |
+          missing=0
           if [ -z "$SERVER_HOST" ]; then
             echo "::error title=SERVER_HOST 미설정::SERVER_HOST secret이 없습니다. Settings > Secrets and variables > Actions 에서 SERVER_HOST(서버 IP 또는 도메인)를 추가한 뒤 다시 실행하세요."
+            missing=1
+          fi
+          if [ -z "$SERVER_SSH_KEY" ]; then
+            echo "::error title=SERVER_SSH_KEY 미설정::SERVER_SSH_KEY secret이 없습니다. Settings > Secrets and variables > Actions 에서 SERVER_SSH_KEY(EC2 키페어 .pem 파일 전체 내용, BEGIN/END 줄 포함)를 추가한 뒤 다시 실행하세요."
+            missing=1
+          fi
+          if [ "$missing" -ne 0 ]; then
             exit 1
           fi
 

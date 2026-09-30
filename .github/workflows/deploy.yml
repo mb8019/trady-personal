@@ -86,6 +86,39 @@ jobs:
         run: |
           scp build/libs/trady-0.0.1-SNAPSHOT.jar "ubuntu@$SERVER_HOST:~/"
 
+      # DB 접속 정보를 서버의 ~/trady.env 로 전달
+      # secret이 없으면 파일을 지우고 jar 안의 data-config.yml 설정을 그대로 사용
+      - name: Upload DB config
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          trim() { local s="$1"; s="${s#"${s%%[![:space:]]*}"}"; s="${s%"${s##*[![:space:]]}"}"; printf '%s' "$s"; }
+          DB_URL=$(trim "$DB_URL")
+          DB_USERNAME=$(trim "$DB_USERNAME")
+          DB_PASSWORD=$(trim "$DB_PASSWORD")
+
+          if [ -z "$DB_URL$DB_USERNAME$DB_PASSWORD" ]; then
+            echo "::warning title=DB secret 미설정::DB_URL / DB_USERNAME / DB_PASSWORD secret이 없어 data-config.yml의 DB 설정을 사용합니다."
+            ssh "ubuntu@$SERVER_HOST" 'rm -f ~/trady.env'
+            exit 0
+          fi
+          if [ -z "$DB_URL" ] || [ -z "$DB_USERNAME" ] || [ -z "$DB_PASSWORD" ]; then
+            echo "::error title=DB secret 일부 누락::DB_URL, DB_USERNAME, DB_PASSWORD 세 개를 모두 등록하세요."
+            exit 1
+          fi
+
+          # Oracle Cloud 콘솔에서 복사한 접속 문자열 "(description=...)"을 그대로 넣어도 되도록 접두어 보완
+          case "$DB_URL" in
+            jdbc:*) ;;
+            *) DB_URL="jdbc:oracle:thin:@$DB_URL" ;;
+          esac
+
+          printf 'export SPRING_DATASOURCE_URL=%q\nexport SPRING_DATASOURCE_USERNAME=%q\nexport SPRING_DATASOURCE_PASSWORD=%q\n' \
+            "$DB_URL" "$DB_USERNAME" "$DB_PASSWORD" \
+            | ssh "ubuntu@$SERVER_HOST" 'umask 077 && cat > ~/trady.env'
+
       # 실행
       - name: Restart Spring Boot
         run: |
@@ -104,6 +137,11 @@ jobs:
                 pgrep -f 'java -jar' > /dev/null || break
                 sleep 1
               done
+            fi
+
+            # DB 접속 정보 (Upload DB config 단계에서 생성)
+            if [ -f ~/trady.env ]; then
+              . ~/trady.env
             fi
 
             nohup java -jar ~/trady-0.0.1-SNAPSHOT.jar > ~/log.txt 2>&1 < /dev/null &

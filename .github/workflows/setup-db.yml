@@ -142,9 +142,10 @@ jobs:
           echo "== 4/5 Oracle 컨테이너"
           if ! sudo docker inspect oracle > /dev/null 2>&1; then
             sudo docker pull -q "$IMAGE"
-            # 1521 포트는 서버 안(127.0.0.1)에서만 접속 가능
+            # 1521 포트는 서버 안(127.0.0.1)에서만 접속 가능, SYSDATE는 한국 시간
             sudo docker run -d --name oracle --restart unless-stopped \
               -p 127.0.0.1:1521:1521 \
+              -e TZ=Asia/Seoul \
               -e ORACLE_RANDOM_PASSWORD=yes \
               -e APP_USER="$DB_USERNAME" \
               -e APP_USER_PASSWORD="$DB_PASSWORD" \

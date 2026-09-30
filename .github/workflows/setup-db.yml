@@ -1,0 +1,194 @@
+name: Setup Oracle DB on Server
+
+# Actions 탭에서 수동 실행 (처음 한 번)
+# 서버에 Oracle Database Free(Docker)를 설치하고, 서버 홈 폴더의 trady_import.sql(백업 데이터)을 넣는다.
+# 다시 실행해도 이미 된 단계는 건너뛴다.
+on:
+  workflow_dispatch:
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+
+    env:
+      SERVER_HOST: ${{ secrets.SERVER_HOST }}
+
+    steps:
+      - name: Check required secrets
+        env:
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          trim() { local s="$1"; s="${s#"${s%%[![:space:]]*}"}"; s="${s%"${s##*[![:space:]]}"}"; printf '%s' "$s"; }
+          DB_USERNAME=$(trim "$DB_USERNAME")
+          DB_PASSWORD=$(trim "$DB_PASSWORD")
+          missing=0
+          if [ -n "$DB_USERNAME" ] && ! [[ "$DB_USERNAME" =~ ^[A-Za-z][A-Za-z0-9_]{0,29}$ ]]; then
+            echo "::error title=DB_USERNAME 형식 오류::DB_USERNAME은 영문자로 시작하고 영문자/숫자/_ 만 사용하세요. (비워 두면 TRADY)"
+            missing=1
+          fi
+          if [ -z "$SERVER_HOST" ]; then
+            echo "::error title=SERVER_HOST 미설정::SERVER_HOST secret이 없습니다."
+            missing=1
+          fi
+          if [ -z "$SERVER_SSH_KEY" ]; then
+            echo "::error title=SERVER_SSH_KEY 미설정::SERVER_SSH_KEY secret이 없습니다."
+            missing=1
+          fi
+          if [ -z "$DB_PASSWORD" ]; then
+            echo "::error title=DB_PASSWORD 미설정::Settings > Secrets and variables > Actions 에서 DB_PASSWORD(새 DB 계정 비밀번호)를 추가하세요."
+            missing=1
+          elif ! [[ "$DB_PASSWORD" =~ ^[A-Za-z][A-Za-z0-9_]{7,29}$ ]]; then
+            echo "::error title=DB_PASSWORD 형식 오류::DB_PASSWORD는 영문자로 시작하고 영문자/숫자/_ 만 사용해 8~30자로 정하세요."
+            missing=1
+          fi
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Add SSH key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SERVER_SSH_KEY }}
+
+      - name: Add known_hosts
+        run: |
+          mkdir -p ~/.ssh
+          KEYS=$(ssh-keyscan -T 15 -H "$SERVER_HOST" 2>/dev/null || true)
+          if [ -z "$KEYS" ]; then
+            echo "::error title=ssh-keyscan 실패::서버(SERVER_HOST)의 22번 포트에 연결할 수 없습니다. 1) EC2 인스턴스가 실행 중인지 2) SERVER_HOST의 IP가 맞는지(인스턴스 중지/시작 시 퍼블릭 IP가 바뀜) 3) 보안그룹 인바운드 규칙에 22번 포트가 열려 있는지 확인하세요."
+            exit 1
+          fi
+          echo "$KEYS" >> ~/.ssh/known_hosts
+
+      # DB 계정 정보는 명령줄이 아니라 표준입력(스크립트 앞부분)으로 전달
+      - name: Install Oracle and import data
+        env:
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          trim() { local s="$1"; s="${s#"${s%%[![:space:]]*}"}"; s="${s%"${s##*[![:space:]]}"}"; printf '%s' "$s"; }
+          DB_USERNAME=$(trim "$DB_USERNAME")
+          DB_PASSWORD=$(trim "$DB_PASSWORD")
+          {
+            printf 'DB_USERNAME=%q\nDB_PASSWORD=%q\n' "${DB_USERNAME:-TRADY}" "$DB_PASSWORD"
+            cat << 'EOF'
+          set -euo pipefail
+          IMAGE=gvenzl/oracle-free:23-slim
+          SGA=512M
+          PGA=128M
+
+          wait_ready() {
+            for i in $(seq 1 120); do
+              if sudo docker exec oracle healthcheck.sh > /dev/null 2>&1; then
+                return 0
+              fi
+              sleep 5
+            done
+            echo "::error title=DB 시작 실패::Oracle이 10분 안에 준비되지 않았습니다. 아래 컨테이너 로그를 확인하세요."
+            sudo docker logs --tail 60 oracle
+            exit 1
+          }
+
+          # sysdba로 SQL 실행 (컨테이너 안 OS 인증, 비밀번호 불필요)
+          sysdba() {
+            sudo docker exec -i oracle sqlplus -s / as sysdba
+          }
+
+          # AWS 콘솔에서 볼륨을 늘린 경우 루트 파티션/파일시스템을 확장 (이미 최대면 변화 없음)
+          grow_root() {
+            local part disk num
+            part=$(findmnt -n -o SOURCE /) || return 0
+            if [ "$part" = "/dev/root" ]; then
+              part=/dev/$(lsblk -rno NAME,MOUNTPOINT | awk '$2 == "/" {print $1}')
+            fi
+            [ -e "/sys/class/block/$(basename "$part")/partition" ] || return 0
+            disk=/dev/$(lsblk -no PKNAME "$part")
+            num=$(cat "/sys/class/block/$(basename "$part")/partition")
+            sudo growpart "$disk" "$num" > /dev/null 2>&1 || true
+            sudo resize2fs "$part" > /dev/null 2>&1 || true
+          }
+
+          echo "== 1/5 디스크"
+          grow_root
+          df -h /
+          if ! sudo docker inspect oracle > /dev/null 2>&1; then
+            avail_gb=$(( $(df --output=avail -k / | tail -1) / 1024 / 1024 ))
+            if [ "$avail_gb" -lt 9 ]; then
+              echo "::error title=디스크 부족::여유 공간이 ${avail_gb}GB라 Oracle을 설치할 수 없습니다(9GB 이상 필요). AWS 콘솔에서 인스턴스의 볼륨 크기를 20GB로 늘린 뒤 다시 실행하세요."
+              exit 1
+            fi
+          fi
+
+          echo "== 2/5 스왑 (메모리 2GB 보완)"
+          if [ -z "$(swapon --show --noheadings)" ]; then
+            sudo fallocate -l 2G /swapfile
+            sudo chmod 600 /swapfile
+            sudo mkswap /swapfile > /dev/null
+            sudo swapon /swapfile
+            grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab > /dev/null
+          fi
+          free -m
+
+          echo "== 3/5 Docker"
+          if ! command -v docker > /dev/null; then
+            sudo apt-get -o DPkg::Lock::Timeout=300 update -q
+            sudo DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 install -y -q docker.io
+            sudo systemctl enable --now docker
+          fi
+          sudo docker --version
+
+          echo "== 4/5 Oracle 컨테이너"
+          if ! sudo docker inspect oracle > /dev/null 2>&1; then
+            sudo docker pull -q "$IMAGE"
+            # 1521 포트는 서버 안(127.0.0.1)에서만 접속 가능
+            sudo docker run -d --name oracle --restart unless-stopped \
+              -p 127.0.0.1:1521:1521 \
+              -e ORACLE_RANDOM_PASSWORD=yes \
+              -e APP_USER="$DB_USERNAME" \
+              -e APP_USER_PASSWORD="$DB_PASSWORD" \
+              -v oracle-data:/opt/oracle/oradata \
+              "$IMAGE" > /dev/null
+          fi
+          sudo docker start oracle > /dev/null
+          wait_ready
+
+          # 2GB 서버에 맞게 메모리 축소 (기본 SGA 1.5GB)
+          cur_sga=$(printf 'SET HEADING OFF FEEDBACK OFF PAGESIZE 0\nSELECT value FROM v$parameter WHERE name = %s;\nEXIT\n' "'sga_target'" | sysdba | tr -d '[:space:]')
+          if [ "$cur_sga" != "$((512 * 1024 * 1024))" ]; then
+            printf 'ALTER SYSTEM SET sga_max_size=%s SCOPE=SPFILE;\nALTER SYSTEM SET sga_target=%s SCOPE=SPFILE;\nALTER SYSTEM SET pga_aggregate_target=%s SCOPE=SPFILE;\nEXIT\n' "$SGA" "$SGA" "$PGA" | sysdba > /dev/null
+            sudo docker restart oracle > /dev/null
+            wait_ready
+          fi
+
+          # 비밀번호를 secret 값과 항상 일치시킴 (secret을 바꾼 뒤 다시 실행한 경우 대비)
+          printf 'ALTER SESSION SET CONTAINER = FREEPDB1;\nALTER USER %s IDENTIFIED BY "%s" ACCOUNT UNLOCK;\nEXIT\n' "$DB_USERNAME" "$DB_PASSWORD" | sysdba > /dev/null
+
+          echo "== 5/5 데이터"
+          app_sql() {
+            { printf 'CONNECT %s/"%s"@localhost/FREEPDB1\n' "$DB_USERNAME" "$DB_PASSWORD"; cat; } \
+              | sudo docker exec -i -e NLS_LANG=AMERICAN_AMERICA.AL32UTF8 oracle sqlplus -s /nolog
+          }
+          tables=$(printf 'SET HEADING OFF FEEDBACK OFF PAGESIZE 0\nSELECT COUNT(*) FROM user_tables;\nEXIT\n' | app_sql | tr -d '[:space:]')
+          if [ "$tables" != "0" ]; then
+            echo "이미 테이블 ${tables}개가 있어 데이터 넣기는 건너뜁니다."
+          elif [ ! -f ~/trady_import.sql ]; then
+            echo "::error title=백업 파일 없음::서버 홈 폴더에 trady_import.sql 이 없습니다. PC의 PowerShell에서 scp로 먼저 올린 뒤 다시 실행하세요."
+            exit 1
+          else
+            out=$( { echo "SET FEEDBACK OFF"; grep -v '^ALTER SESSION SET CURRENT_SCHEMA' ~/trady_import.sql; printf '\nEXIT\n'; } | app_sql 2>&1 )
+            if echo "$out" | grep -qE 'ORA-|SP2-'; then
+              echo "::error title=데이터 넣기 실패::아래 오류를 확인하세요."
+              echo "$out" | grep -E -B3 'ORA-|SP2-' | head -60
+              exit 1
+            fi
+            # 개인정보가 담긴 백업 파일은 넣은 뒤 서버에서 삭제
+            rm -f ~/trady_import.sql
+            echo "데이터 넣기 완료"
+          fi
+
+          printf 'SET HEADING OFF FEEDBACK OFF PAGESIZE 0\nSELECT %s || COUNT(*) FROM user_tables;\nSELECT %s || COUNT(*) FROM users;\nSELECT %s || COUNT(*) FROM boards;\nEXIT\n' "'테이블 '" "'회원 '" "'게시글 '" | app_sql
+          echo "DB 준비 완료. 이제 Deploy to Ubuntu Server 워크플로를 실행하세요."
+          EOF
+          } | ssh -o ServerAliveInterval=30 "ubuntu@$SERVER_HOST" 'bash -s'

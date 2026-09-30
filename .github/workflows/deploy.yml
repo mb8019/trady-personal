@@ -4,16 +4,30 @@ on:
   push:
     branches:
       - main
+  # Actions 탭에서 수동 실행
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    env:
+      SERVER_HOST: ${{ secrets.SERVER_HOST }}
 
     defaults:
       run:
         working-directory: trady
 
     steps:
+      # SERVER_HOST secret 확인 (checkout 전이라 trady 디렉터리가 없으므로 workspace 루트에서 실행)
+      - name: Check SERVER_HOST secret
+        working-directory: .
+        run: |
+          if [ -z "$SERVER_HOST" ]; then
+            echo "::error title=SERVER_HOST 미설정::SERVER_HOST secret이 없습니다. Settings > Secrets and variables > Actions 에서 SERVER_HOST(서버 IP 또는 도메인)를 추가한 뒤 다시 실행하세요."
+            exit 1
+          fi
+
       # Repository Checkout
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -45,19 +59,66 @@ jobs:
           ssh-private-key: ${{ secrets.SERVER_SSH_KEY }}
 
       # 서버 등록
+      # ssh-keyscan은 버전에 따라 연결 실패 시에도 exit 0을 반환하므로 출력 유무로 판단
       - name: Add known_hosts
         run: |
-          ssh-keyscan -H 15.164.233.221 >> ~/.ssh/known_hosts
+          mkdir -p ~/.ssh
+          KEYS=$(ssh-keyscan -T 15 -H "$SERVER_HOST" 2>/dev/null || true)
+          if [ -z "$KEYS" ]; then
+            echo "::error title=ssh-keyscan 실패::서버(SERVER_HOST)의 22번 포트에 연결할 수 없습니다. 1) EC2 인스턴스가 실행 중인지 2) SERVER_HOST의 IP가 맞는지(인스턴스 중지/시작 시 퍼블릭 IP가 바뀜) 3) 보안그룹 인바운드 규칙에 22번 포트가 열려 있는지 확인하세요."
+            exit 1
+          fi
+          echo "$KEYS" >> ~/.ssh/known_hosts
 
-      # JAR 업로드
+      # JAR 업로드 (plain jar 제외)
       - name: Upload Jar
         run: |
-          scp build/libs/*.jar ubuntu@15.164.233.221:~/
+          scp build/libs/trady-0.0.1-SNAPSHOT.jar "ubuntu@$SERVER_HOST:~/"
 
       # 실행
       - name: Restart Spring Boot
         run: |
-          ssh ubuntu@15.164.233.221 << 'EOF'
+          ssh "ubuntu@$SERVER_HOST" 'bash -s' << 'EOF'
             pkill -f 'java -jar' || true
-            nohup java -jar ~/trady-0.0.1-SNAPSHOT.jar > log.txt 2>&1 &
+
+            # 기존 프로세스가 완전히 종료될 때까지 대기 (최대 60초, 넘으면 강제 종료)
+            for i in $(seq 1 60); do
+              pgrep -f 'java -jar' > /dev/null || break
+              sleep 1
+            done
+            if pgrep -f 'java -jar' > /dev/null; then
+              echo "기존 java 프로세스가 60초 안에 종료되지 않아 강제 종료합니다."
+              pkill -9 -f 'java -jar' || true
+              for i in $(seq 1 10); do
+                pgrep -f 'java -jar' > /dev/null || break
+                sleep 1
+              done
+            fi
+
+            nohup java -jar ~/trady-0.0.1-SNAPSHOT.jar > ~/log.txt 2>&1 < /dev/null &
+            echo "재시작 완료 (PID $!)"
+          EOF
+
+      # 헬스체크 (최대 90초, 응답 코드와 무관하게 HTTP 응답이 오면 성공)
+      - name: Health check
+        run: |
+          ssh "ubuntu@$SERVER_HOST" 'bash -s' << 'EOF'
+            deadline=$((SECONDS + 90))
+            while [ $SECONDS -lt $deadline ]; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://localhost:8081 || true)
+              if [ -n "$code" ] && [ "$code" != "000" ]; then
+                echo "헬스체크 성공: HTTP $code (${SECONDS}초)"
+                exit 0
+              fi
+              if ! pgrep -f 'java -jar' > /dev/null; then
+                echo "java 프로세스가 종료되었습니다."
+                break
+              fi
+              sleep 3
+            done
+
+            echo "::error title=헬스체크 실패::localhost:8081 이 90초 안에 응답하지 않았습니다. 아래 log.txt 마지막 80줄을 확인하세요."
+            echo "----- log.txt (마지막 80줄) -----"
+            tail -n 80 ~/log.txt
+            exit 1
           EOF

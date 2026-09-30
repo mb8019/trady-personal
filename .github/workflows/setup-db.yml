@@ -36,11 +36,9 @@ jobs:
             echo "::error title=SERVER_SSH_KEY 미설정::SERVER_SSH_KEY secret이 없습니다."
             missing=1
           fi
-          if [ -z "$DB_PASSWORD" ]; then
-            echo "::error title=DB_PASSWORD 미설정::Settings > Secrets and variables > Actions 에서 DB_PASSWORD(새 DB 계정 비밀번호)를 추가하세요."
-            missing=1
-          elif ! [[ "$DB_PASSWORD" =~ ^[A-Za-z][A-Za-z0-9_]{7,29}$ ]]; then
-            echo "::error title=DB_PASSWORD 형식 오류::DB_PASSWORD는 영문자로 시작하고 영문자/숫자/_ 만 사용해 8~30자로 정하세요."
+          # DB_PASSWORD는 선택: 없으면 서버에서 자동 생성
+          if [ -n "$DB_PASSWORD" ] && ! [[ "$DB_PASSWORD" =~ ^[A-Za-z][A-Za-z0-9_]{7,29}$ ]]; then
+            echo "::error title=DB_PASSWORD 형식 오류::DB_PASSWORD는 영문자로 시작하고 영문자/숫자/_ 만 사용해 8~30자로 정하세요. 직접 정할 필요가 없으면 DB_PASSWORD secret을 삭제하세요(서버에서 자동 생성)."
             missing=1
           fi
           if [ "$missing" -ne 0 ]; then
@@ -78,6 +76,20 @@ jobs:
           IMAGE=gvenzl/oracle-free:23-slim
           SGA=512M
           PGA=128M
+          DB_ENV=~/trady-db.env   # Deploy 워크플로가 DB secret이 없을 때 사용하는 접속 정보
+
+          # DB_PASSWORD secret이 없으면 이전에 만든 비밀번호를 재사용하거나 새로 생성
+          if [ -z "$DB_PASSWORD" ] && [ -s "$DB_ENV" ]; then
+            DB_PASSWORD=$(. "$DB_ENV"; printf '%s' "$SPRING_DATASOURCE_PASSWORD")
+          fi
+          if [ -z "$DB_PASSWORD" ]; then
+            DB_PASSWORD="T$(openssl rand -hex 12)"
+          fi
+          (
+            umask 077
+            printf 'export SPRING_DATASOURCE_URL=%q\nexport SPRING_DATASOURCE_USERNAME=%q\nexport SPRING_DATASOURCE_PASSWORD=%q\n' \
+              'jdbc:oracle:thin:@//localhost:1521/FREEPDB1' "$DB_USERNAME" "$DB_PASSWORD" > "$DB_ENV"
+          )
 
           wait_ready() {
             for i in $(seq 1 120); do

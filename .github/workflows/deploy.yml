@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - main
+    # 문서(README, ERD)나 DB 스크립트만 바뀐 push는 배포하지 않음
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'db/**'
   # Actions 탭에서 수동 실행
   workflow_dispatch:
 

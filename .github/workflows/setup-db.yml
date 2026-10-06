@@ -36,10 +36,9 @@ jobs:
             echo "::error title=SERVER_SSH_KEY 미설정::SERVER_SSH_KEY secret이 없습니다."
             missing=1
           fi
-          # DB_PASSWORD는 선택: 없으면 서버에서 자동 생성
+          # DB_PASSWORD는 선택: 없거나 형식이 맞지 않으면 서버에서 자동 생성한 비밀번호 사용
           if [ -n "$DB_PASSWORD" ] && ! [[ "$DB_PASSWORD" =~ ^[A-Za-z][A-Za-z0-9_]{7,29}$ ]]; then
-            echo "::error title=DB_PASSWORD 형식 오류::DB_PASSWORD는 영문자로 시작하고 영문자/숫자/_ 만 사용해 8~30자로 정하세요. 직접 정할 필요가 없으면 DB_PASSWORD secret을 삭제하세요(서버에서 자동 생성)."
-            missing=1
+            echo "::warning title=DB_PASSWORD 무시됨::DB_PASSWORD secret이 형식(영문자로 시작, 영문자/숫자/_ 8~30자)에 맞지 않아 사용하지 않고, 서버에서 자동 생성한 비밀번호를 사용합니다."
           fi
           if [ "$missing" -ne 0 ]; then
             exit 1
@@ -69,6 +68,9 @@ jobs:
           trim() { local s="$1"; s="${s#"${s%%[![:space:]]*}"}"; s="${s%"${s##*[![:space:]]}"}"; printf '%s' "$s"; }
           DB_USERNAME=$(trim "$DB_USERNAME")
           DB_PASSWORD=$(trim "$DB_PASSWORD")
+          if ! [[ "$DB_PASSWORD" =~ ^[A-Za-z][A-Za-z0-9_]{7,29}$ ]]; then
+            DB_PASSWORD=""   # 형식이 맞지 않으면 서버에서 자동 생성
+          fi
           {
             printf 'DB_USERNAME=%q\nDB_PASSWORD=%q\n' "${DB_USERNAME:-TRADY}" "$DB_PASSWORD"
             cat << 'EOF'

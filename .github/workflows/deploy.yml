@@ -92,10 +92,9 @@ jobs:
           scp build/libs/trady-0.0.1-SNAPSHOT.jar "ubuntu@$SERVER_HOST:~/"
 
       # DB 접속 정보를 서버의 ~/trady.env 로 전달
-      # - DB secret이 없으면 Setup Oracle DB on Server 워크플로가 서버에 만든 ~/trady-db.env 사용
+      # - DB_URL secret이 없으면 Setup Oracle DB on Server 워크플로가 서버에 만든 ~/trady-db.env 사용
       #   (그것도 없으면 파일을 지우고 jar 안의 data-config.yml 설정을 그대로 사용)
-      # - DB_PASSWORD만 있으면 서버 안의 Oracle(localhost:1521/FREEPDB1)에 TRADY 계정으로 접속
-      # - DB_URL / DB_USERNAME secret을 넣으면 그 값을 사용
+      # - DB_URL secret이 있으면 외부 DB로 보고 DB_URL / DB_USERNAME(기본 TRADY) / DB_PASSWORD 사용
       - name: Upload DB config
         env:
           DB_URL: ${{ secrets.DB_URL }}
@@ -107,7 +106,7 @@ jobs:
           DB_USERNAME=$(trim "$DB_USERNAME")
           DB_PASSWORD=$(trim "$DB_PASSWORD")
 
-          if [ -z "$DB_URL$DB_USERNAME$DB_PASSWORD" ]; then
+          if [ -z "$DB_URL" ]; then
             ssh "ubuntu@$SERVER_HOST" 'bash -s' << 'EOF'
               if [ -s ~/trady-db.env ]; then
                 (umask 077 && cp ~/trady-db.env ~/trady.env)
@@ -120,10 +119,9 @@ jobs:
             exit 0
           fi
           if [ -z "$DB_PASSWORD" ]; then
-            echo "::error title=DB_PASSWORD 미설정::DB_URL 또는 DB_USERNAME만 있고 DB_PASSWORD secret이 없습니다."
+            echo "::error title=DB_PASSWORD 미설정::외부 DB(DB_URL secret)를 쓰려면 DB_PASSWORD secret도 필요합니다."
             exit 1
           fi
-          DB_URL=${DB_URL:-jdbc:oracle:thin:@//localhost:1521/FREEPDB1}
           DB_USERNAME=${DB_USERNAME:-TRADY}
 
           # Oracle Cloud 콘솔에서 복사한 접속 문자열 "(description=...)"을 그대로 넣어도 되도록 접두어 보완

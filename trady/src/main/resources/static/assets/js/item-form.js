@@ -8,9 +8,9 @@ tradyInitHeader('market');
   var d = window.TRADY_DATA, T = window.TRADY;
   var editId = T.param('id');
   var editing = editId != null;
-  var item = editing ? d.items.filter(function(x){return x.id===Number(editId);})[0] : null;
+  var item = null;   // 수정 모드: 서버(GET /api/items/{id})에서 불러온 상품
 
-  var form = { category: item? item.cat : '', images: [], status: item? '판매중':'판매중' };
+  var form = { category: '', images: [], status: '판매중' };
 
   // 카테고리 대분류 → 소분류 드롭다운 (거래 지역과 동일한 방식) — 관리자 카테고리 관리와 실시간 동기화
   var catMajorSel = document.getElementById('fCatMajor');
@@ -84,12 +84,29 @@ tradyInitHeader('market');
     document.getElementById('imgCount').textContent = form.images.length+'/5';
   }
 
-  // 미리채움(수정 모드)
-  if(editing && item){
+  // 수정 모드: 서버에서 상품을 불러와 폼을 미리 채움
+  if(editing){
+    fetch('/api/items/'+editId).then(function(r){ return r.ok ? r.json().catch(function(){ return null; }) : null; }).then(function(v){
+      if(!v || !v.itemNum){ document.getElementById('formErr').innerHTML='<div class="form-err">상품 정보를 불러오지 못했습니다.</div>'; return; }
+      item = { title:v.title, price:v.price, loc:v.region, img:v.thumbnail, cat:v.cateName, content:v.content };
+      form.status = { 1:'판매중', 2:'예약중', 3:'거래완료' }[v.status] || '판매중';
+      prefill();
+    });
+  }
+  // 카테고리 미리 선택 (카테고리 목록이 아직이면 tradyOnCategoriesReady 쪽에서 form.category로 선택)
+  function setCategory(cat){
+    form.category = cat || '';
+    if(!catMajorSel || !catSubSel || catMajorSel.options.length <= 1 || !form.category) return;
+    var major = majorOfCat(form.category) || form.category;
+    catMajorSel.value = major; fillCatSub(major, form.category!==major ? form.category : '');
+  }
+  function prefill(){
     document.querySelector('.form-title').textContent = '상품 수정';
     document.title = 'Trady — 상품 수정';
-    document.getElementById('fTitle').value = item.title;
-    document.getElementById('fPrice').value = item.price;
+    document.getElementById('fTitle').value = item.title || '';
+    document.getElementById('fPrice').value = item.price != null ? item.price : '';
+    var desc = document.getElementById('fDesc'); if(desc) desc.value = item.content || '';
+    setCategory(item.cat);
     // 지역 미리채움 (예: "서울 마포구" → 시/도=서울, 구=마포구)
     if(regionSel && item.loc){
       var parts = String(item.loc).split(' ');
@@ -103,12 +120,18 @@ tradyInitHeader('market');
     document.querySelector('.form-fields').insertBefore(statusWrap, document.querySelector('.form-fields').children[3]);
     renderStatus();
     // 버튼 영역: 삭제 + 수정완료
-    var submit = document.querySelector('button[type=submit]');
+    var submit = document.querySelector('#itemForm button[type=submit]');   // 헤더 검색 버튼이 아니라 폼의 등록 버튼
     submit.textContent = '수정 완료';
     var foot = document.createElement('div'); foot.className='form-foot';
     submit.parentNode.insertBefore(foot, submit);
     var del = document.createElement('button'); del.type='button'; del.className='btn btn-danger-ghost'; del.style.padding='14px 24px'; del.textContent='삭제하기';
-    del.onclick = function(){ if(confirm("'"+item.title+"' 글을 삭제할까요?")){ alert('삭제되었습니다. (데모)'); location.href='mypage.html?tab=listings'; } };
+    del.onclick = function(){
+      if(!confirm("'"+item.title+"' 글을 삭제할까요?")) return;
+      fetch('/api/items/'+editId, { method:'DELETE' }).then(function(r){
+        if(r.ok){ alert('삭제되었습니다.'); location.href='mypage.html?tab=listings'; }
+        else alert(r.status===403 ? '내 상품만 삭제할 수 있습니다.' : r.status===401 ? '로그인이 필요합니다.' : '삭제에 실패했습니다.');
+      });
+    };
     submit.style.alignSelf='auto';
     foot.appendChild(del); foot.appendChild(submit);
   }
@@ -146,8 +169,11 @@ tradyInitHeader('market');
         method:'PUT', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({ title:title, content:content, price:Number(price), region:region,
                                cateName:form.category, status:statusCode, thumbnail: form.images[0] || null })
-      }).then(function(r){ return r.text(); })
-        .then(function(){ location.href='mypage.html?tab=listings'; })
+      }).then(function(r){
+          if(r.ok){ location.href='mypage.html?tab=listings'; return; }
+          if(submitBtn) submitBtn.disabled=false;
+          err.innerHTML='<div class="form-err">'+(r.status===403 ? '내 상품만 수정할 수 있습니다.' : r.status===401 ? '로그인이 필요합니다.' : '저장에 실패했습니다.')+'</div>';
+        })
         .catch(function(){ if(submitBtn) submitBtn.disabled=false; err.innerHTML='<div class="form-err">저장 중 오류가 발생했습니다.</div>'; });
     } else {
       // 등록: POST /api/items (SELLER_NUM 은 서버가 로그인 사용자로 설정)

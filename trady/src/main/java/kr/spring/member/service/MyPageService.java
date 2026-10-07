@@ -16,6 +16,14 @@ public class MyPageService {
     private final MyPageMapper myPageMapper;
     private final PasswordEncoder passwordEncoder;   // SecurityConfig 의 BCrypt 빈 주입
 
+    /** 다른 회원이 이미 쓰는 값이면 안내 문구, 문제없으면 null */
+    public String findDuplicate(String userId, String nickname, String email, String phone) {
+        if (nickname != null && !nickname.isEmpty() && myPageMapper.countOtherByNickname(userId, nickname) > 0) return "이미 사용 중인 닉네임입니다.";
+        if (email != null && !email.isEmpty() && myPageMapper.countOtherByEmail(userId, email) > 0) return "이미 사용 중인 이메일입니다.";
+        if (phone != null && !phone.isEmpty() && myPageMapper.countOtherByPhone(userId, phone) > 0) return "이미 가입된 휴대폰 번호입니다.";
+        return null;
+    }
+
     @Transactional
     public void updateProfile(String userId, String nickname, String email, String phone) {
         myPageMapper.updateProfile(userId, nickname, email, phone);

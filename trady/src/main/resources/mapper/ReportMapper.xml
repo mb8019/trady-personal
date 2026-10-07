@@ -25,12 +25,14 @@
 
     <insert id="insert" parameterType="kr.spring.report.vo.ReportVO">
         <selectKey keyProperty="reportNum" resultType="long" order="BEFORE">
-            SELECT SEQ_REPORTS.NEXTVAL FROM DUAL
+            <!-- DB에 SEQ_REPORTS 시퀀스가 없고, REPORTS_SEQ는 기존 번호보다 작아 충돌하므로 현재 최대값 + 1 사용 -->
+            SELECT NVL(MAX(REPORT_NUM), 0) + 1 FROM REPORTS
         </selectKey>
         INSERT INTO REPORTS (REPORT_NUM, TARGET_TYPE, TARGET_NUM, USER_NUM,
                              REASON_CODE, DETAIL, STATUS, CREATED_AT, IMAGE)
         VALUES (#{reportNum}, #{targetType}, #{targetNum}, #{userNum},
-                #{reasonCode}, #{detail}, 0, SYSDATE, #{image})
+                <!-- IMAGE는 NOT NULL인데 신고 화면에는 이미지 첨부가 없어 값이 없으면 'none' 저장 -->
+                #{reasonCode}, #{detail}, 0, SYSDATE, NVL(#{image,jdbcType=VARCHAR}, 'none'))
     </insert>
 
     <update id="updateStatus">

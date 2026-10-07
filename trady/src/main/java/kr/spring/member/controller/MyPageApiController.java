@@ -38,7 +38,16 @@ public class MyPageApiController {
                 ? ((body.get("photo") == null || body.get("photo").isBlank()) ? null : body.get("photo"))
                 : null;
 
-        myPageService.updateProfile(userId, nickname, email, phone);
+        // 닉네임 · 이메일 · 휴대폰은 USERS 유니크 제약이 있어 저장 전에 확인 (500 대신 안내 문구)
+        String duplicate = myPageService.findDuplicate(userId, nickname, email, phone);
+        if (duplicate != null) {
+            return ResponseEntity.status(409).body(Map.of("ok", false, "msg", duplicate));
+        }
+        try {
+            myPageService.updateProfile(userId, nickname, email, phone);
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            return ResponseEntity.status(409).body(Map.of("ok", false, "msg", "이미 사용 중인 정보가 있습니다. 닉네임 · 이메일 · 휴대폰 번호를 확인해 주세요."));
+        }
         if (body.containsKey("photo")) {
             myPageService.updatePhotoByUserId(userId, photo);
         }

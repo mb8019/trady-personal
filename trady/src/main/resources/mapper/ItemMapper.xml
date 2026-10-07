@@ -112,7 +112,7 @@
     <!-- 이미지 -->
     <insert id="insertImage" parameterType="kr.spring.item.vo.ItemImageVO">
         <selectKey keyProperty="imageNum" resultType="long" order="BEFORE">
-            SELECT SEQ_ITEM_IMAGE.NEXTVAL FROM DUAL
+            SELECT ITEM_IMAGE_SEQ.NEXTVAL FROM DUAL
         </selectKey>
         INSERT INTO ITEM_IMAGE (IMAGE_NUM, ITEM_NUM, IMAGE_URL, ORD, IS_THUMB)
         VALUES (#{imageNum}, #{itemNum}, #{imageUrl}, #{ord}, #{isThumb})

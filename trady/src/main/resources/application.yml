@@ -47,8 +47,11 @@ spring:
 
 mybatis: #mybatis 설정
   type-aliases-package: kr.spring.**.vo 
-  mapper-locations: classpath:mapper/*.xml 
-  
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    # Oracle은 타입 없는 null 파라미터를 거부(ORA-17004)하므로, 값이 null이면 JDBC NULL로 보냄
+    jdbc-type-for-null: 'NULL'
+
 logging: #로그 지정
   level:
     root: error

@@ -13,4 +13,8 @@ public class AdminAppealVO {
 	private String reply; // REPLY (관리자 답변 내용)
 	private String createdAt; // CREATED_AT (작성일)
 	private String updatedAt; // UPDATED_AT (수정일)
+
+	// 목록 조회 시 USERS 조인 결과 (화면에 작성자 표시용)
+	private String userId; // USER_ID
+	private String nickname; // NICKNAME
 }

@@ -13,6 +13,10 @@ public interface MyPageMapper {
     kr.spring.member.vo.MemberVO selectMemberForMyPage(Long userNum);
 
     // 닉네임/이메일/전화번호 수정
+    int countOtherByNickname(@Param("userId") String userId, @Param("value") String value);
+    int countOtherByEmail(@Param("userId") String userId, @Param("value") String value);
+    int countOtherByPhone(@Param("userId") String userId, @Param("value") String value);
+
     int updateProfile(@Param("userId") String userId,
                       @Param("nickname") String nickname,
                       @Param("email") String email,

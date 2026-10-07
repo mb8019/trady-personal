@@ -12,6 +12,17 @@
     </select>
 
     <!-- 닉네임/이메일/전화번호 수정 -->
+    <!-- 계정 설정 저장 전 중복 확인: 나를 뺀 다른 회원이 같은 값을 쓰는지 (USERS의 유니크 제약 대응) -->
+    <select id="countOtherByNickname" resultType="int">
+        SELECT COUNT(*) FROM USERS WHERE NICKNAME = #{value} AND USER_ID &lt;&gt; #{userId}
+    </select>
+    <select id="countOtherByEmail" resultType="int">
+        SELECT COUNT(*) FROM USERS WHERE EMAIL = #{value} AND USER_ID &lt;&gt; #{userId}
+    </select>
+    <select id="countOtherByPhone" resultType="int">
+        SELECT COUNT(*) FROM USERS WHERE PHONE = #{value} AND USER_ID &lt;&gt; #{userId}
+    </select>
+
     <update id="updateProfile">
         UPDATE USERS
            SET NICKNAME = #{nickname},

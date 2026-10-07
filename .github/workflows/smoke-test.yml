@@ -1,0 +1,98 @@
+name: Smoke Test (read-only)
+
+# 배포된 서버가 제대로 동작하는지 점검 (Actions 탭에서 수동 실행)
+# - 읽기 전용: 화면/API 조회, 없는 아이디로 로그인 시도만 하고 DB에는 쓰지 않음
+# - 배포 헬스체크(메인 페이지 200)로는 잡히지 않는 로그인 오류, 시간대 문제까지 확인
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+
+    env:
+      SERVER_HOST: ${{ secrets.SERVER_HOST }}
+
+    steps:
+      - name: Check required secrets
+        env:
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          if [ -z "$SERVER_HOST" ] || [ -z "$SERVER_SSH_KEY" ]; then
+            echo "::error title=secret 미설정::SERVER_HOST, SERVER_SSH_KEY secret이 필요합니다. Settings > Secrets and variables > Actions 에서 확인하세요."
+            exit 1
+          fi
+
+      # 외부(인터넷)에서 8081 포트로 접속되는지
+      - name: Check from outside
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "http://$SERVER_HOST:8081/" || true)
+          echo "외부 접속 http://$SERVER_HOST:8081/ -> $code"
+          if [ "$code" != "200" ]; then
+            echo "::error title=외부 접속 실패::서버 밖에서 8081 포트로 접속되지 않습니다. 보안그룹 인바운드 규칙에 8081 포트가 열려 있는지 확인하세요."
+            exit 1
+          fi
+
+      - name: Add SSH key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SERVER_SSH_KEY }}
+
+      - name: Add known_hosts
+        run: |
+          mkdir -p ~/.ssh
+          KEYS=$(ssh-keyscan -T 15 -H "$SERVER_HOST" 2>/dev/null || true)
+          if [ -z "$KEYS" ]; then
+            echo "::error title=ssh-keyscan 실패::서버(SERVER_HOST)의 22번 포트에 연결할 수 없습니다. 인스턴스 실행 여부, IP, 보안그룹 22번 포트를 확인하세요."
+            exit 1
+          fi
+          echo "$KEYS" >> ~/.ssh/known_hosts
+
+      # 서버 안에서 점검
+      - name: Check on server
+        run: |
+          ssh -o ServerAliveInterval=30 "ubuntu@$SERVER_HOST" 'bash -s' <<'EOF'
+          JAR=~/trady-0.0.1-SNAPSHOT.jar; LOG=~/log.txt; B=http://localhost:8081; fail=0
+
+          echo "== 1. 주요 화면 · API 응답"
+          for p in / /item-list.html /item-detail.html?id=1 /member/login /member/register /board-main-list.html /customer/notice/list /customer/faq /api/categories /api/items; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$B$p")
+            echo "  $code $p"; [ "$code" = 200 ] || fail=1
+          done
+
+          echo "== 2. 로그인 쿼리 파일(MemberMapper.xml)이 jar에 있는지"
+          if python3 -c "import sys, zipfile; sys.exit('BOOT-INF/classes/mapper/MemberMapper.xml' not in zipfile.ZipFile(sys.argv[1]).namelist())" "$JAR"; then
+            echo "  OK"
+          else
+            echo "  FAIL: 없음"; fail=1
+          fi
+
+          echo "== 3. 로그인 처리 (없는 아이디로 시도, DB 변경 없음)"
+          CJ=$(mktemp)
+          TOKEN=$(curl -s -c "$CJ" "$B/member/login" | grep -o 'name="csrf-token" content="[^"]*"' | sed 's/.*content="//; s/"$//')
+          LINES=$(wc -l < "$LOG")
+          curl -s -b "$CJ" -c "$CJ" -o /dev/null -w '  POST /member/login -> %{http_code}\n' \
+            --data-urlencode "userId=smoke_no_such_user_$RANDOM" --data-urlencode "password=x" --data-urlencode "_csrf=$TOKEN" "$B/member/login"
+          NEW=""
+          for i in 1 2 3 4 5; do
+            NEW=$(tail -n +$((LINES + 1)) "$LOG" | grep 'CustomFailureHandler' | tail -1)
+            [ -n "$NEW" ] && break
+            sleep 1
+          done
+          echo "  로그: ${NEW##*CustomFailureHandler : }" | cut -c1-200
+          if [ -z "$NEW" ] || echo "$NEW" | grep -q 'Invalid bound statement'; then
+            echo "  FAIL"; fail=1
+          else
+            echo "  OK (회원 조회 쿼리 정상 실행)"
+          fi
+          rm -f "$CJ"
+
+          echo "== 4. 앱 시간대 (DB와 같은 한국 시간이어야 함)"
+          PID=$(pgrep -f -- "-jar .*trady-0.0.1-SNAPSHOT.jar" | head -1)
+          TZV=$(tr '\0' '\n' < "/proc/$PID/environ" 2>/dev/null | grep '^TZ=' || true)
+          echo "  java PID $PID ${TZV:-TZ 없음(UTC)} / 마지막 로그 시각: $(grep -oE '^[0-9T:.-]+(Z|[+-][0-9:]+)' "$LOG" | tail -1)"
+          [ "$TZV" = "TZ=Asia/Seoul" ] || { echo "  FAIL"; fail=1; }
+
+          if [ "$fail" = 0 ]; then echo "== 전체 통과"; else echo "== 실패 항목 있음"; fi
+          exit $fail
+          EOF

@@ -96,3 +96,9 @@ jobs:
           if [ "$fail" = 0 ]; then echo "== 전체 통과"; else echo "== 실패 항목 있음"; fi
           exit $fail
           EOF
+
+      # 참고용: 최근 서버 오류 로그 (점검 결과와 상관없이 출력, 실패로 처리하지 않음)
+      - name: Recent server errors
+        if: always()
+        run: |
+          ssh "ubuntu@$SERVER_HOST" 'grep -nE "ERROR|Caused by|ORA-[0-9]+|Exception:" ~/log.txt | grep -v "CustomFailureHandler" | tail -n 40 | cut -c1-300' || true

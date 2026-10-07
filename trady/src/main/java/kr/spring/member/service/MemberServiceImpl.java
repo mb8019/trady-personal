@@ -62,6 +62,11 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
+    public boolean existsPhone(String phone) {
+        return memberMapper.countByPhone(phone) > 0;
+    }
+
+    @Override
     public void updatePhoto(Long userNum, String filename) {
         myPageMapper.updatePhoto(userNum, filename);
     }

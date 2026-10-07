@@ -431,6 +431,29 @@ $(function () {
 
                     location.href = '/';
 
+                } else if (param.result == 'phoneDuplicated') {
+                    // 휴대폰 번호는 별도 중복확인 버튼이 없어 가입 시점에 서버가 확인
+                    $('#messagePhone').css('color', 'red').text('이미 가입된 휴대폰 번호입니다');
+                    $('#phone').focus();
+
+                } else if (param.result == 'idDuplicated') {
+                    checkId = 0;
+                    $('#message_id').css('color', 'red').text('이미 사용 중인 아이디입니다');
+                    $('#userId').focus();
+
+                } else if (param.result == 'nicknameDuplicated') {
+                    checkNickname = 0;
+                    $('#messageNick').css('color', 'red').text('이미 사용 중인 닉네임입니다');
+                    $('#nickname').focus();
+
+                } else if (param.result == 'emailDuplicated') {
+                    checkEmail = 0;
+                    $('#messageEmail').css('color', 'red').text('이미 사용중인 이메일입니다');
+                    $('#email').focus();
+
+                } else if (param.result == 'duplicated') {
+                    alert('이미 가입된 정보가 있습니다. 아이디 · 닉네임 · 이메일 · 휴대폰 번호를 확인해 주세요.');
+
                 } else {
 
                     alert('회원가입 실패');

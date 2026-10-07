@@ -11,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 import jakarta.servlet.http.HttpServletRequest;
 import kr.spring.member.service.MemberServiceImpl;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import java.util.HashMap;
@@ -36,8 +37,27 @@ public class MemberRestController {
             map.put("result", "idDuplicated");
             return map;
         }
+        // USERS의 닉네임 · 이메일 · 휴대폰 번호는 유니크 제약이 있어 저장 전에 한 번 더 확인
+        if (memberService.existsNickname(memberVO.getNickname())) {
+            map.put("result", "nicknameDuplicated");
+            return map;
+        }
+        if (memberService.existsEmail(memberVO.getEmail())) {
+            map.put("result", "emailDuplicated");
+            return map;
+        }
+        if (memberService.existsPhone(memberVO.getPhone())) {
+            map.put("result", "phoneDuplicated");
+            return map;
+        }
 
-        memberService.registerMember(memberVO);
+        try {
+            memberService.registerMember(memberVO);
+        } catch (DataIntegrityViolationException e) {
+            // 확인 직후 다른 사람이 같은 값으로 가입한 경우 등: 500 대신 실패 결과로 응답
+            map.put("result", "duplicated");
+            return map;
+        }
         map.put("result", "success");
         return map;
     } 

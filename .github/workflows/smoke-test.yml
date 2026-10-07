@@ -60,6 +60,12 @@ jobs:
             echo "  $code $p"; [ "$code" = 200 ] || fail=1
           done
 
+          # 로그인 화면 안의 '회원가입' 링크가 실제로 열리는지 (상대 경로 실수 확인)
+          JOIN=$(curl -s "$B/member/login" | grep -o '아니신가요? <a href="[^"]*"' | sed 's/.*href="//; s/"$//')
+          case "$JOIN" in /*) JU="$B$JOIN" ;; *) JU="$B/member/$JOIN" ;; esac
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$JU")
+          echo "  $code 로그인 화면의 회원가입 링크 ($JOIN)"; [ "$code" = 200 ] || fail=1
+
           echo "== 2. 로그인 쿼리 파일(MemberMapper.xml)이 jar에 있는지"
           if python3 -c "import sys, zipfile; sys.exit('BOOT-INF/classes/mapper/MemberMapper.xml' not in zipfile.ZipFile(sys.argv[1]).namelist())" "$JAR"; then
             echo "  OK"

@@ -52,4 +52,11 @@
         WHERE EMAIL = #{email}
     </select>
 
+    <!-- USERS.PHONE에 유니크 제약이 있어 가입 전에 중복 확인 -->
+    <select id="countByPhone" parameterType="string" resultType="int">
+        SELECT COUNT(*)
+        FROM USERS
+        WHERE PHONE = #{phone}
+    </select>
+
 </mapper>

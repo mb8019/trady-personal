@@ -12,6 +12,7 @@ public interface MemberService {
     void registerMember(MemberVO memberVO);
     boolean existsNickname(String nickname);
     boolean existsEmail(String email);
+    boolean existsPhone(String phone);
    
     void updatePhoto(Long userNum,String filename);
     MemberVO selectMemberForMyPage(Long userNum);

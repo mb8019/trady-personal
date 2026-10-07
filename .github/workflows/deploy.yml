@@ -159,7 +159,8 @@ jobs:
               . ~/trady.env
             fi
 
-            nohup java -jar ~/trady-0.0.1-SNAPSHOT.jar > ~/log.txt 2>&1 < /dev/null &
+            # DB(SYSDATE)와 기존 데이터가 한국 시간이라 앱도 한국 시간으로 실행
+            TZ=Asia/Seoul nohup java -jar ~/trady-0.0.1-SNAPSHOT.jar > ~/log.txt 2>&1 < /dev/null &
             echo "재시작 완료 (PID $!)"
           EOF
 

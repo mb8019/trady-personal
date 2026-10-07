@@ -99,6 +99,17 @@ jobs:
           echo "  java PID $PID ${TZV:-TZ 없음(UTC)} / 마지막 로그 시각: $(grep -oE '^[0-9T:.-]+(Z|[+-][0-9:]+)' "$LOG" | tail -1)"
           [ "$TZV" = "TZ=Asia/Seoul" ] || { echo "  FAIL"; fail=1; }
 
+          echo "== 5. 권한 확인 (비로그인 요청, DB 변경 없음)"
+          # 관리자 화면 · 관리자 API는 로그인 화면으로 보내져야 함 (200이면 누구나 열람 가능한 상태)
+          for p in /admin/member /api/admin/boards; do
+            out=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 15 "$B$p")
+            echo "  $out $p"
+            case "$out" in 302*/member/login) ;; *) echo "  FAIL"; fail=1 ;; esac
+          done
+          # 상품 삭제 API는 로그인 없이 401이어야 함 (없는 상품 번호라 어떤 경우에도 지워지는 데이터 없음)
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 -X DELETE "$B/api/items/999999999")
+          echo "  $code DELETE /api/items/999999999"; [ "$code" = 401 ] || { echo "  FAIL"; fail=1; }
+
           if [ "$fail" = 0 ]; then echo "== 전체 통과"; else echo "== 실패 항목 있음"; fi
           exit $fail
           EOF

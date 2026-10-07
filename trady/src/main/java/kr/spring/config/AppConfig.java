@@ -12,6 +12,8 @@ public class AppConfig implements WebMvcConfigurer{
     public void addViewControllers(ViewControllerRegistry registry) {
         registry.addViewController("/main/resultView").setViewName("thviews/common/resultView");
         registry.addViewController("/main/resultError").setViewName("thviews/common/resultError");
+        // 권한 없는 화면 접근 시 CustomAccessDeniedHandler가 보내는 안내 화면
+        registry.addViewController("/accessDenied").setViewName("thviews/common/accessDenied");
     }
     
 }

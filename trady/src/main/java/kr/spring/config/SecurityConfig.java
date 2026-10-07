@@ -35,8 +35,8 @@ public class SecurityConfig {
 
 				.authorizeHttpRequests(authorize -> authorize
 
-						// 관리자 페이지: ROLE_ADMIN 권한 필요
-						.requestMatchers("/adminMain/**").hasAuthority("ROLE_ADMIN")
+						// 관리자 페이지 · 관리자 API: ROLE_ADMIN 권한 필요 (아래 /api/** 허용보다 먼저 검사)
+						.requestMatchers("/adminMain/**", "/admin/**", "/api/admin/**").hasAuthority("ROLE_ADMIN")
 
 						// 비로그인 접근 허용
 						.requestMatchers("/customer/notice/**","/customer/faq", "/assets/**", "/", "/main/**", "/member/**", "/index.html",
@@ -47,7 +47,7 @@ public class SecurityConfig {
 								"/board-info-list.html", "/board-review-list.html", "/board-question-list.html",
 								"/board-category-list.html", "/board-detail.html",
 
-								"/event.html", "/notice-list.html", "/faq-list.html",
+								"/event.html", "/notice-list.html", "/faq-list.html", "/accessDenied",
 
 								"/api/**")
 						.permitAll()
@@ -62,8 +62,9 @@ public class SecurityConfig {
 				.logout(logout -> logout.logoutUrl("/member/logout").logoutSuccessUrl("/").invalidateHttpSession(true)
 						.deleteCookies("remember-me", "JSESSIONID"))
 
+				// 로그인이 필요한 화면에 비로그인으로 들어오면 오류 화면 대신 로그인 화면으로 이동
 				.exceptionHandling(error -> error.authenticationEntryPoint((request, response, exception) -> {
-					request.getRequestDispatcher("/main/resultError").forward(request, response);
+					response.sendRedirect(request.getContextPath() + "/member/login");
 				}).accessDeniedHandler(customAccessDeniedHandler))
 
 				.build();

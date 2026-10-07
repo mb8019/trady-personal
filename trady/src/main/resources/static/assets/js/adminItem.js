@@ -32,8 +32,9 @@ function loadItemDetail(itemNum) {
                 document.getElementById('dt-counts').textContent = `조회 ${item.viewCount} / 찜 ${item.wishCount}`;
                 document.getElementById('dt-created').textContent = item.createdAt;
                 
-                // 본문 텍스트 (줄바꿈 처리)
-                document.getElementById('dt-content').innerHTML = item.content ? item.content.replace(/\n/g, '<br>') : '내용 없음';
+                // 본문 텍스트 (판매자가 쓴 글이므로 HTML 특수문자는 글자로 바꾼 뒤 줄바꿈 처리)
+                const esc = s => s.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+                document.getElementById('dt-content').innerHTML = item.content ? esc(item.content).replace(/\n/g, '<br>') : '내용 없음';
                 
                 // 상태 텍스트 변환 (DB 제약조건 0, 1, 2 기준)
                 let statusText = '';

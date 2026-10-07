@@ -7,6 +7,7 @@ import kr.spring.chat.service.ChatService;
 import kr.spring.trade.service.TradeService;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
@@ -157,22 +158,39 @@ public class ItemController {
         return res;
     }
 
+    /**
+     * 수정 · 상태 변경 · 삭제 권한 확인: 로그인한 사용자가 이 상품의 판매자인지
+     * @return 문제가 없으면 null, 있으면 바로 돌려줄 응답(401 · 403 · 404)
+     */
+    private ResponseEntity<String> checkSeller(Long itemNum, Principal principal) {
+        if (principal == null) return ResponseEntity.status(401).body("loginRequired");
+        Long myNum = itemService.findUserNumById(principal.getName());
+        ItemVO saved = itemService.detailNoView(itemNum);
+        if (saved == null) return ResponseEntity.status(404).body("notFound");
+        if (myNum == null || !myNum.equals(saved.getSellerNum())) return ResponseEntity.status(403).body("forbidden");
+        return null;
+    }
+
     @PutMapping("/api/items/{itemNum}")
     @ResponseBody
-    public String apiModify(@PathVariable Long itemNum, @RequestBody ItemVO item) {
+    public ResponseEntity<String> apiModify(@PathVariable Long itemNum, @RequestBody ItemVO item, Principal principal) {
+        ResponseEntity<String> denied = checkSeller(itemNum, principal);
+        if (denied != null) return denied;
         item.setItemNum(itemNum);
         if (item.getCateNum() == null && item.getCateName() != null) {
             item.setCateNum(itemService.findCateNumByName(item.getCateName()));
         }
         itemService.modify(item);
-        return "ok";
+        return ResponseEntity.ok("ok");
     }
 
     @PatchMapping("/api/items/{itemNum}/status")
     @ResponseBody
-    public String apiStatus(@PathVariable Long itemNum, @RequestParam int status) {
+    public ResponseEntity<String> apiStatus(@PathVariable Long itemNum, @RequestParam int status, Principal principal) {
+        ResponseEntity<String> denied = checkSeller(itemNum, principal);
+        if (denied != null) return denied;
         itemService.changeStatus(itemNum, status);
-        return "ok";
+        return ResponseEntity.ok("ok");
     }
 
     /**
@@ -202,9 +220,11 @@ public class ItemController {
 
     @DeleteMapping("/api/items/{itemNum}")
     @ResponseBody
-    public String apiRemove(@PathVariable Long itemNum) {
+    public ResponseEntity<String> apiRemove(@PathVariable Long itemNum, Principal principal) {
+        ResponseEntity<String> denied = checkSeller(itemNum, principal);
+        if (denied != null) return denied;
         itemService.remove(itemNum);
-        return "ok";
+        return ResponseEntity.ok("ok");
     }
 
     @PostMapping("/api/items/{itemNum}/wish")

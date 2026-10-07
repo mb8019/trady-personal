@@ -40,19 +40,22 @@ tradyInitHeader('market');
       badge: v.status===2 ? '예약중' : (v.status===3 ? '' : ''), sellerNum: v.sellerNum
     };
   }
+  // 사용자가 입력한 글자(제목·지역 등)를 HTML로 해석하지 않고 글자 그대로 보이게 함
+  function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
+
   function cardHTML(p){
     var liked = window.tradyLikes[p.id] ? ' on' : '';
     var login = window.TRADY_LOGIN || {};
     var isMine = p.sellerNum != null && login.userNum != null && String(login.userNum)===String(p.sellerNum);
     var thumb = p.thumbnail
-      ? '<div class="card-thumb" style="background:url('+p.thumbnail+') center/cover no-repeat">'
+      ? '<div class="card-thumb" style="background:url('+esc(p.thumbnail)+') center/cover no-repeat">'
       : '<div class="card-thumb '+p.th+'"><span class="emoji">'+p.icon+'</span>';
     return '<a class="card" href="/item-detail.html?id='+p.id+'">'+ thumb +
         (p.badge?'<span class="badge" style="background:#E8722B">'+p.badge+'</span>':'')+
         (isMine?'':'<button class="like-btn'+liked+'" data-like="'+p.id+'" onclick="return tradyToggleLike(event,'+p.id+','+p.sellerNum+')">♥</button>')+'</div>'+
-      '<div class="card-body"><div class="card-sub" style="display:inline-block;font-size:11px;font-weight:700;color:#8E2042;background:#FBE8ED;padding:2px 8px;border-radius:6px;margin-bottom:7px">'+p.sub+'</div>'+
-        '<div class="card-title">'+p.title+'</div><div class="card-price">'+T.won(p.price)+'</div>'+
-        '<div class="card-meta"><span>'+p.loc+' · '+p.time+'</span><span class="cm-stat">조회 '+p.views+'</span><span class="cm-stat">♥ '+p.likes+'</span></div></div></a>';
+      '<div class="card-body"><div class="card-sub" style="display:inline-block;font-size:11px;font-weight:700;color:#8E2042;background:#FBE8ED;padding:2px 8px;border-radius:6px;margin-bottom:7px">'+esc(p.sub)+'</div>'+
+        '<div class="card-title">'+esc(p.title)+'</div><div class="card-price">'+T.won(p.price)+'</div>'+
+        '<div class="card-meta"><span>'+esc(p.loc)+' · '+p.time+'</span><span class="cm-stat">조회 '+p.views+'</span><span class="cm-stat">♥ '+p.likes+'</span></div></div></a>';
   }
 
   function renderCatNav(){

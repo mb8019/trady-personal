@@ -24,14 +24,15 @@ public class ReviewController {
     private final ReviewService reviewService;
     private final NotificationService notificationService;
 
+    // 화면 파일(review-list · review-write)이 없어 500이 나던 주소: 후기를 실제로 보는 곳 · 쓰는 곳으로 연결
     @GetMapping("/review-list.html")
     public String list() {
-        return "thviews/member/review-list";
+        return "redirect:/mypage.html?tab=reviews";
     }
 
     @GetMapping("/review-write.html")
     public String write() {
-        return "thviews/member/review-write";
+        return "redirect:/chat.html";
     }
 
     @GetMapping("/api/reviews/received")

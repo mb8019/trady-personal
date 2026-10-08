@@ -8,7 +8,7 @@ tradyInitHeader('home');
   var CAT_ICON = { '전자제품':['th-elec','📱'],'의류':['th-fashion','👕'],'가구/인테리어':['th-furniture','🛋️'],'스포츠/레저':['th-sports','⚽'],'도서':['th-hobby','📚'],'자동차':['th-car','🚗'] };
   function majorOf(sub){ var C=d.categories||{}; for(var m in C){ if((C[m]||[]).indexOf(sub)>=0) return m; } return null; }
   function iconFor(c){ var mj=majorOf(c)||c; return CAT_ICON[mj]||['th-elec','📦']; }
-  function fmtTime(ts){ if(!ts) return '방금'; var t=new Date(ts); if(isNaN(t)) return ts; var df=(Date.now()-t.getTime())/1000; if(df<3600) return Math.floor(df/60)+'분 전'; if(df<86400) return Math.floor(df/3600)+'시간 전'; return (t.getMonth()+1)+'월 '+t.getDate()+'일'; }
+  function fmtTime(ts){ if(!ts) return '방금'; var t=new Date(ts); if(isNaN(t)) return ts; var df=(Date.now()-t.getTime())/1000; if(df<60) return '방금'; if(df<3600) return Math.floor(df/60)+'분 전'; if(df<86400) return Math.floor(df/3600)+'시간 전'; return (t.getMonth()+1)+'월 '+t.getDate()+'일'; }
   // 사용자가 입력한 글자(제목·지역 등)를 HTML로 해석하지 않고 글자 그대로 보이게 함
   function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
   function card(v){

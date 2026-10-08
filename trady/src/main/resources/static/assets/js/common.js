@@ -2077,6 +2077,9 @@ function tradyInitHeader(active) {
 			setInterval(
 				function() {
 
+					/* 다른 탭을 보고 있을 때는 서버에 묻지 않음 */
+					if (document.hidden) return;
+
 					tradyLoadNotifs();
 
 					tradyLoadChatUnread();
@@ -2084,6 +2087,21 @@ function tradyInitHeader(active) {
 				},
 				20000
 			);
+
+
+		/* 탭으로 돌아오면 바로 한 번 갱신 */
+		document.addEventListener(
+			'visibilitychange',
+			function() {
+
+				if (document.hidden) return;
+
+				tradyLoadNotifs();
+
+				tradyLoadChatUnread();
+
+			}
+		);
 
 	}
 
@@ -2903,7 +2921,7 @@ function tradyReport(
 
 				'<div class="rpt-label">신고 대상 (닉네임 / 상품명 등)</div>' +
 
-				'<input id="rptTarget" class="rpt-textarea" style="resize:none;margin-bottom:16px" placeholder="예: 홍길동 / 아이폰 14 Pro">'
+				'<input id="rptTarget" class="rpt-textarea" maxlength="20" style="resize:none;margin-bottom:16px" placeholder="예: 홍길동 / 아이폰 14 Pro">'
 
 			)
 
@@ -3019,7 +3037,7 @@ function tradyReport(
 
 		'</div>' +
 
-		'<textarea id="rptDetail" class="rpt-textarea" rows="4" placeholder="신고 사유를 자세히 적어주시면 처리에 도움이 됩니다."></textarea>' +
+		'<textarea id="rptDetail" class="rpt-textarea" rows="4" maxlength="300" placeholder="신고 사유를 자세히 적어주시면 처리에 도움이 됩니다."></textarea>' +
 
 		'<div class="rpt-hint">허위 신고 시 이용이 제한될 수 있어요. 접수된 신고는 관리자가 확인 후 조치합니다.</div>' +
 

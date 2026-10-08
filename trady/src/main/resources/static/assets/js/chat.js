@@ -100,7 +100,7 @@ tradyInitHeader('chat');
     renderRooms();
     loadMessages(true);
     if(roomTimer) clearInterval(roomTimer);
-    roomTimer = setInterval(function(){ loadMessages(false); }, 4000);
+    roomTimer = setInterval(function(){ if(!document.hidden) loadMessages(false); }, 4000);
   }
 
   function renderRoomShell(){
@@ -122,7 +122,7 @@ tradyInitHeader('chat');
         completeBtn+reviewBtn+
         (r.itemNum? '<a class="btn btn-ghost" href="/item-detail.html?id='+r.itemNum+'" style="padding:9px 16px;font-size:13px;border-radius:10px">상품 보기</a>' : '')+'</div>'+
       '<div class="cr-msgs" id="crMsgs"></div>'+
-      '<div class="cr-input"><div class="box"><input id="crInput" placeholder="메시지를 입력하세요" autocomplete="off"></div><button class="send" id="crSend">전송</button></div>';
+      '<div class="cr-input"><div class="box"><input id="crInput" placeholder="메시지를 입력하세요" autocomplete="off" maxlength="600"></div><button class="send" id="crSend">전송</button></div>';
     document.getElementById('crSend').onclick = send;
     document.getElementById('crInput').onkeydown = function(e){ if(e.key==='Enter'){ e.preventDefault(); send(); } };
     var completeEl = document.getElementById('crComplete');
@@ -167,7 +167,7 @@ tradyInitHeader('chat');
       '<div style="font-size:17px;font-weight:800;margin-bottom:6px">거래 후기 작성</div>'+
       '<div style="font-size:13px;color:#8a8082;margin-bottom:16px">'+esc(r.opponentName||'상대')+'님과의 거래는 어떠셨나요?</div>'+
       '<div id="revStars" style="display:flex;gap:4px;font-size:30px;margin-bottom:16px"></div>'+
-      '<textarea id="revText" rows="4" placeholder="거래 경험을 남겨주세요" style="width:100%;border:1px solid #e3d5da;border-radius:12px;padding:12px;font-size:14px;resize:none;box-sizing:border-box"></textarea>'+
+      '<textarea id="revText" rows="4" maxlength="300" placeholder="거래 경험을 남겨주세요" style="width:100%;border:1px solid #e3d5da;border-radius:12px;padding:12px;font-size:14px;resize:none;box-sizing:border-box"></textarea>'+
       '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">'+
         '<button id="revCancel" class="btn" style="border:1px solid #e3d5da;background:#fff;padding:10px 18px">취소</button>'+
         '<button id="revOk" class="btn btn-primary" style="padding:10px 20px">등록</button></div></div>';
@@ -245,5 +245,11 @@ tradyInitHeader('chat');
     if(q && roomOf(q)) selectRoom(q);
   });
   if(listTimer) clearInterval(listTimer);
-  listTimer = setInterval(function(){ loadRooms(true); }, 6000);
+  // 대화방이 열려 있으면 loadMessages가 4초마다 목록도 갱신하므로 중복 요청 생략, 다른 탭을 볼 때도 생략
+  listTimer = setInterval(function(){ if(!document.hidden && cur==null) loadRooms(true); }, 6000);
+  // 탭으로 돌아오면 바로 갱신
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) return;
+    if(cur!=null) loadMessages(false); else loadRooms(true);
+  });
 })();

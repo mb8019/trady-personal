@@ -60,7 +60,7 @@
                     <input type="hidden" name="parentNum" value="">
 
                     <label>카테고리명</label>
-                    <input type="text" name="name" placeholder="예: 전자제품" required>
+                    <input type="text" name="name" placeholder="예: 전자제품" maxlength="16" required>
 
                     <label>노출순서</label>
                     <input type="number" name="sortOrder" placeholder="예: 1" required>
@@ -85,7 +85,7 @@
                     </select>
 
                     <label>카테고리명</label>
-                    <input type="text" name="name" placeholder="예: 스마트폰" required>
+                    <input type="text" name="name" placeholder="예: 스마트폰" maxlength="16" required>
 
                     <label>노출순서</label>
                     <input type="number" name="sortOrder" placeholder="예: 1" required>
@@ -133,7 +133,7 @@
             </span>
 
             <input type="text"
-                   class="category-name-input edit-input"
+                   class="category-name-input edit-input" maxlength="16"
                    th:value="${parent.name}"
                    style="display:none;">
         </td>
@@ -208,7 +208,7 @@
                         </span>
 
                         <input type="text"
-                               class="category-name-input edit-input"
+                               class="category-name-input edit-input" maxlength="16"
                                th:value="${child.name}"
                                style="display:none;">
 
@@ -295,7 +295,7 @@
             </select>
 
             <label>카테고리명</label>
-            <input type="text" name="name" id="editName" required>
+            <input type="text" name="name" id="editName" maxlength="16" required>
 
             <label>노출순서</label>
             <input type="number" name="sortOrder" id="editSortOrder" required>

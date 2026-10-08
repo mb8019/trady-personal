@@ -39,8 +39,6 @@ public class MemberServiceImpl implements MemberService {
         memberVO.setRole("ROLE_USER");
         memberVO.setStatus(1);
 
-        System.out.println(memberVO);
-
         // 1. 회원 정보 저장
         memberMapper.insertMember(memberVO);
 

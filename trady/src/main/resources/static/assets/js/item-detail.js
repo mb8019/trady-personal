@@ -20,7 +20,7 @@ tradyInitHeader('market');
   function iconFor(c){ var mj=majorOf(c)||c; return CAT_ICON[mj]||['th-elec','📦']; }
   function fmtTime(ts){ if(!ts) return '방금'; var dt=new Date(ts); if(isNaN(dt)) return ts;
     var diff=(Date.now()-dt.getTime())/1000;
-    if(diff<3600) return Math.floor(diff/60)+'분 전'; if(diff<86400) return Math.floor(diff/3600)+'시간 전';
+    if(diff<60) return '방금'; if(diff<3600) return Math.floor(diff/60)+'분 전'; if(diff<86400) return Math.floor(diff/3600)+'시간 전';
     return (dt.getMonth()+1)+'월 '+dt.getDate()+'일'; }
   function notFound(){ box.innerHTML = '<div class="empty" style="margin:40px auto;grid-column:1/-1"><div class="ico">📦</div><div class="t">상품을 찾을 수 없어요</div><div class="s">삭제되었거나 존재하지 않는 상품입니다</div></div>'; }
 

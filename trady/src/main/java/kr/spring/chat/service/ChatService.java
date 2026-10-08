@@ -60,7 +60,10 @@ public class ChatService {
         ChatRoomVO room = chatMapper.findRoom(message.getRoomNum());
         if (!isMine(room, myNum)) return false;   // 내 방이 아니면 전송 불가
         chatMapper.insertMessage(message);
-        chatMapper.updateLastMessage(message.getRoomNum(), message.getContent());
+        // 목록 미리보기(LAST_MESSAGE)는 메시지 본문보다 컬럼이 작아 앞부분만 저장
+        String preview = message.getContent();
+        if (preview != null && preview.length() > 300) preview = preview.substring(0, 300);
+        chatMapper.updateLastMessage(message.getRoomNum(), preview);
         return true;
     }
 

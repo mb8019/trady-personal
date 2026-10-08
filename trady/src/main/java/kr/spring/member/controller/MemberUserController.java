@@ -34,10 +34,7 @@ public class MemberUserController {
                          Model model) {
 
     	Long userNum = principal.getMemberVO().getUserNum();
-    	System.out.println("로그인 principal userNum = " + userNum);
-
     	MemberVO member = memberService.selectMemberForMyPage(userNum);
-    	System.out.println("마이페이지 member = " + member);
 
         model.addAttribute("member", member);
 

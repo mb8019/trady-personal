@@ -152,6 +152,11 @@ public class ItemController {
         if (item.getCateNum() == null && item.getCateName() != null) {
             item.setCateNum(itemService.findCateNumByName(item.getCateName()));
         }
+        if (item.getCateNum() == null) {   // 없는 카테고리면 DB 오류(500) 대신 안내
+            res.put("ok", false);
+            res.put("msg", "카테고리를 다시 선택해 주세요.");
+            return res;
+        }
         Long itemNum = itemService.register(item);
         res.put("ok", true);
         res.put("itemNum", itemNum);
@@ -180,6 +185,7 @@ public class ItemController {
         if (item.getCateNum() == null && item.getCateName() != null) {
             item.setCateNum(itemService.findCateNumByName(item.getCateName()));
         }
+        if (item.getCateNum() == null) return ResponseEntity.badRequest().body("invalidCategory");
         itemService.modify(item);
         return ResponseEntity.ok("ok");
     }

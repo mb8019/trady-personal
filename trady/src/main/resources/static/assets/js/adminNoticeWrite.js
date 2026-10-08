@@ -37,10 +37,10 @@ $(function () {
             return;
         }
 
-        if (title.length > 200) {
+        if (title.length > 66) {
             showError(
                 $('#title'),
-                '제목은 200자 이내로 입력하세요.'
+                '제목은 66자 이내로 입력하세요.'
             );
             return;
         }

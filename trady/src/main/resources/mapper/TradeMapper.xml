@@ -24,11 +24,13 @@
         <result property="itemPrice" column="ITEM_PRICE"/>
         <result property="opponentName" column="OPPONENT_NAME"/>
         <result property="myRole" column="MY_ROLE"/>
+        <result property="tradeDate" column="TRADE_DATE"/>
     </resultMap>
 
     <!-- 내 거래 내역 (구매자/판매자 어느 쪽이든) -->
     <select id="findMine" resultMap="tradeMap">
         SELECT t.*, i.TITLE AS ITEM_TITLE, i.PRICE AS ITEM_PRICE,
+               TO_CHAR(i.COMPLE_AT, 'YYYY.MM.DD') AS TRADE_DATE,
                u.NICKNAME AS OPPONENT_NAME,
                (CASE WHEN t.SELLER_NUM = #{userNum} THEN 'sell' ELSE 'buy' END) AS MY_ROLE
           FROM TRADE t

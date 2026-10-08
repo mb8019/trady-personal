@@ -106,7 +106,10 @@ public class ItemController {
     @GetMapping("/api/items/{itemNum}")
     @ResponseBody
     public ItemVO apiDetail(@PathVariable Long itemNum) {
-        return itemService.detail(itemNum);
+        ItemVO item = itemService.detail(itemNum);
+        // 삭제된 상품(판매자 삭제 1 · 관리자 삭제 2)은 예전 링크로 들어와도 '찾을 수 없음'으로 표시
+        if (item != null && item.getIsDeleted() != 0) return null;
+        return item;
     }
 
     /** 내 판매 상품 (마이페이지) — 로그인 사용자의 SELLER_NUM 으로 조회 */

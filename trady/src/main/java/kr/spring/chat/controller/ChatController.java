@@ -3,6 +3,7 @@ package kr.spring.chat.controller;
 import kr.spring.chat.vo.*;
 import kr.spring.chat.service.*;
 import kr.spring.item.service.ItemService;
+import kr.spring.item.vo.ItemVO;
 import kr.spring.trade.service.TradeService;
 import kr.spring.notification.service.NotificationService;
 
@@ -54,6 +55,14 @@ public class ChatController {
         Long myNum = myUserNum(principal);
         if (myNum == null) { res.put("ok", false); res.put("msg", "로그인이 필요합니다."); return res; }
         room.setBuyerNum(myNum);   // 채팅을 "여는" 사람 = 구매 희망자 = 나
+        // 판매자는 상품 정보에서 결정 (클라이언트가 보낸 sellerNum을 믿으면 남의 상품을 판매완료시킬 수 있음)
+        ItemVO item = room.getItemNum() == null ? null : itemService.detailNoView(room.getItemNum());
+        if (item == null || item.getIsDeleted() != 0) {
+            res.put("ok", false);
+            res.put("msg", "상품을 찾을 수 없습니다.");
+            return res;
+        }
+        room.setSellerNum(item.getSellerNum());
         Long roomNum = chatService.enterRoom(room);
         res.put("ok", roomNum != null);
         res.put("roomNum", roomNum);
@@ -116,7 +125,9 @@ public class ChatController {
         Long myNum = myUserNum(principal);
         if (myNum == null) { res.put("ok", false); res.put("msg", "로그인이 필요합니다."); return res; }
         ChatRoomVO room = chatService.room(roomNum);
-        if (room == null || !myNum.equals(room.getSellerNum())) {
+        ItemVO item = room == null ? null : itemService.detailNoView(room.getItemNum());
+        // 방의 판매자이면서 실제 상품의 판매자여야 함 (예전에 잘못 만들어진 방 대비)
+        if (room == null || item == null || !myNum.equals(room.getSellerNum()) || !myNum.equals(item.getSellerNum())) {
             res.put("ok", false);
             res.put("msg", "판매자만 판매완료 처리할 수 있습니다.");
             return res;

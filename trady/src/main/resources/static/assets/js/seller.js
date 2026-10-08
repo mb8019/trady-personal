@@ -61,7 +61,7 @@ tradyInitHeader('market');
       body.innerHTML = items.length
         ? '<div class="grid grid-4">'+items.map(function(p){
             var thumb = p.thumbnail
-              ? '<div class="card-thumb" style="background:url('+p.thumbnail+') center/cover no-repeat">'
+              ? '<div class="card-thumb" style="background:url('+esc(p.thumbnail)+') center/cover no-repeat">'
               : '<div class="card-thumb '+p.th+'"><span class="emoji">'+p.icon+'</span>';
             return '<a class="card" href="/item-detail.html?id='+p.id+'">'+thumb+'</div>'+
               '<div class="card-body"><div class="card-sub" style="display:inline-block;font-size:11px;font-weight:700;color:#8E2042;background:#FBE8ED;padding:2px 8px;border-radius:6px;margin-bottom:7px">'+esc(p.sub)+'</div>'+

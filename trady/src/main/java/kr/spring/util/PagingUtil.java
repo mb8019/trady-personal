@@ -1,5 +1,12 @@
 package kr.spring.util;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.util.HtmlUtils;
+
 public class PagingUtil {
 	private int startRow;	 // 한 페이지에서 보여줄 게시글의 시작 번호
 	private int endRow;	 // 한 페이지에서 보여줄 게시글의 끝 번호
@@ -36,9 +43,14 @@ public class PagingUtil {
 			int pageCount,String pageUrl,String addKey) {
 
 		if(count >= 0) {
-			String sub_url = "";
-			if(keyword != null) sub_url = "&keyfield="+keyfield+"&keyword="+keyword;
-			if(addKey != null) sub_url += addKey;
+			// 페이지를 넘겨도 지금 화면의 검색어 · 필터 · 개수(size)가 유지되도록 현재 주소의 조건을 그대로 붙임
+			// (현재 주소에 이미 조건이 들어 있으므로 keyword · addKey를 또 붙이면 값이 중복되어 검색이 깨짐)
+			String sub_url = currentQuery();
+			if (sub_url == null) { // 요청 밖에서 쓰일 때는 기존 방식
+				sub_url = "";
+				if(keyword != null) sub_url = "&keyfield="+enc(keyfield)+"&keyword="+enc(keyword);
+				if(addKey != null) sub_url += addKey;
+			}
 
 			// 전체 페이지 수
 			int totalPage = (int) Math.ceil((double) count / rowCount);
@@ -65,7 +77,7 @@ public class PagingUtil {
 				}
 				
 				if (currentPage > pageCount) {
-					page.append("<a href="+pageUrl+"?pageNum="+ (startPage - 1) + sub_url +">");
+					page.append("<a href='"+pageUrl+"?pageNum="+ (startPage - 1) + sub_url +"'>");
 					page.append("[이전]");
 					page.append("</a>");
 				}
@@ -89,7 +101,7 @@ public class PagingUtil {
 				}
 				// 다음 block 페이지
 				if (totalPage - startPage >= pageCount) {
-					page.append("<a href="+pageUrl+"?pageNum="+ (endPage + 1) + sub_url +">");
+					page.append("<a href='"+pageUrl+"?pageNum="+ (endPage + 1) + sub_url +"'>");
 					page.append("[다음]");
 					page.append("</a>");
 				}
@@ -112,5 +124,22 @@ public class PagingUtil {
 	}
 	public int getLimit() {
 		return endRow - startRow + 1;
+	}
+
+	/** 현재 주소의 조건(pageNum 제외)을 "&a=1&b=2" 형태로, HTML 속성에 넣어도 안전하게 이스케이프 */
+	private static String currentQuery() {
+		if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)) return null;
+		String q = attrs.getRequest().getQueryString();
+		if (q == null) return "";
+		StringBuilder sb = new StringBuilder();
+		for (String part : q.split("&")) {
+			if (part.isEmpty() || part.equals("pageNum") || part.startsWith("pageNum=")) continue;
+			sb.append('&').append(part);
+		}
+		return HtmlUtils.htmlEscape(sb.toString());
+	}
+
+	private static String enc(String v) {
+		return v == null ? "" : URLEncoder.encode(v, StandardCharsets.UTF_8);
 	}
 }

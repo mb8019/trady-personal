@@ -30,7 +30,7 @@ tradyInitHeader('market');
     var st = STATUS[v.status] || STATUS[1];
     var liked = !!window.tradyLikes[v.itemNum]; // 서버 값 없으면 false로 시작(첫 클릭 시 서버가 상태 확정)
     var img = v.thumbnail
-      ? '<div class="detail-img" style="background:url('+v.thumbnail+') center/cover no-repeat"><span class="label">'+esc(v.cateName||'')+'</span></div>'
+      ? '<div class="detail-img" style="background:url('+esc(v.thumbnail).replace(/"/g,'&quot;')+') center/cover no-repeat"><span class="label">'+esc(v.cateName||'')+'</span></div>'
       : '<div class="detail-img '+ic[0]+'"><span class="emoji">'+ic[1]+'</span><span class="label">'+esc(v.cateName||'')+'</span></div>';
 
     var actions = mine

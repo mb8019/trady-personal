@@ -43,7 +43,7 @@ tradyInitHeader('mypage');
   function loadTrades(){
     var uid = d.user && d.user.userNum;
     fetch('/api/trades/mine').then(function(r){return r.ok?r.json():[];})
-      .then(function(l){ trades=(l||[]).map(function(v){ var sell=(uid!=null&&String(v.sellerNum)===String(uid)); return { type:sell?'sell':'buy', title:v.itemTitle||'', price:v.itemPrice||0, counter:v.opponentName||'상대', date:'', status:'거래완료', th:'th-elec', icon:'📦' }; }); render(); })
+      .then(function(l){ trades=(l||[]).map(function(v){ var sell=(uid!=null&&String(v.sellerNum)===String(uid)); return { type:sell?'sell':'buy', title:v.itemTitle||'', price:v.itemPrice||0, counter:v.opponentName||'상대', date:v.tradeDate||'', id:v.itemNum, status:'거래완료', th:'th-elec', icon:'📦' }; }); render(); })
       .catch(function(){ trades=[]; });
   }
 
@@ -78,10 +78,10 @@ tradyInitHeader('mypage');
       ? '<span class="v"><span style="color:#F0A500">★</span> <span style="color:#2a2122;font-weight:700">'+avg.toFixed(1)+'</span></span>'
       : '<span class="v"><span style="color:#e3dadd">★</span> <span style="color:#b0a6a8;font-weight:600">평가 없음</span></span>';
     var stat = [['판매중',myListings.filter(function(p){return p.status==='판매중';}).length,'#1F9D6B'],
-      ['거래완료',trades.filter(function(t){return t.status==='거래완료';}).length+myListings.filter(function(p){return p.status==='거래완료';}).length,'#2a2122'],
+      ['거래완료',trades.length+myListings.filter(function(p){return p.status==='거래완료' && !trades.some(function(t){return String(t.id)===String(p.id);});}).length,'#2a2122'],
       ['찜한 상품',likedCount,'#D62F54'],['받은 후기',reviews.length,'#2a2122']];
     return '<div class="prof-card"><div class="pavatar" style="overflow:hidden">'+avatarBig()+'</div>'+
-      '<div style="flex:1"><div class="pname"><b>'+d.user.name+'</b><span>@'+d.user.nickname+'</span></div>'+
+      '<div style="flex:1"><div class="pname"><b>'+esc(d.user.name)+'</b><span>@'+esc(d.user.nickname)+'</span></div>'+
       '<div class="pfollow"><span><b style="color:#2a2122">0</b> 팔로워</span><span><b style="color:#2a2122">0</b> 팔로잉</span></div>'+
       '<div class="pbar-wrap"><div class="pbar-top"><span style="color:#8a8082">평점</span>'+rateHtml+'</div><div class="pbar"><i style="width:'+pct+'%"></i></div></div></div></div>'+
       '<div class="stats">'+stat.map(function(s){return '<div class="stat"><div class="l">'+s[0]+'</div><div class="v" style="color:'+s[2]+'">'+s[1]+'</div></div>';}).join('')+'</div>';
@@ -89,12 +89,12 @@ tradyInitHeader('mypage');
   function viewListings(){
     return '<div class="mp-grid3">'+myListings.map(function(p){
       var thumb = p.thumbnail
-        ? '<div class="li-thumb" style="background:url('+p.thumbnail+') center/cover no-repeat">'
+        ? '<div class="li-thumb" style="background:url('+esc(p.thumbnail)+') center/cover no-repeat">'
         : '<div class="li-thumb '+p.th+'"><span class="emoji">'+p.icon+'</span>';
       return '<div class="li-card" onclick="location.href=\'item-detail.html?id='+p.id+'\'">'+
         thumb+'<span class="status-badge '+statusColor[p.status]+'" style="position:absolute;top:10px;left:10px">'+p.status+'</span>'+
         '<button class="del" onclick="mpDelete(event,'+p.id+')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D62F54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg></button></div>'+
-        '<div class="li-body"><div class="t">'+p.title+'</div><div class="p">'+T.won(p.price)+'</div></div></div>';
+        '<div class="li-body"><div class="t">'+esc(p.title)+'</div><div class="p">'+T.won(p.price)+'</div></div></div>';
     }).join('')+'</div>';
   }
   window.mpDelete = function(e,id){ e.stopPropagation(); if(confirm('이 상품을 삭제할까요?')){ fetch('/api/items/'+id,{method:'DELETE'}).then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(){ myListings=myListings.filter(function(p){return p.id!==id;}); render(); }).catch(function(){ alert('삭제 실패'); }); } };
@@ -106,9 +106,9 @@ tradyInitHeader('mypage');
     return '<div class="trade-tabs">'+tabs.map(function(a){return '<button class="chip'+(tradeFilter===a[0]?' on':'')+'" data-tf="'+a[0]+'">'+a[1]+'</button>';}).join('')+'</div>'+
       '<div style="display:flex;flex-direction:column;gap:12px">'+list.map(function(t){
         var typeC = t.type==='buy'?'#2F7DD6':'#8E2042', typeBg=t.type==='buy'?'#E7F0FB':'#FBE8ED';
-        return '<div class="trade-row" onclick="location.href=\'item-detail.html?id=1\'"><div class="timg '+t.th+'">'+t.icon+'</div>'+
-          '<div style="min-width:0"><div style="display:flex;align-items:center;gap:8px"><span class="ttype" style="color:'+typeC+';background:'+typeBg+'">'+(t.type==='buy'?'구매':'판매')+'</span><span class="ttitle">'+t.title+'</span></div>'+
-          '<div class="tmeta">'+(t.type==='buy'?'판매자':'구매자')+' '+t.counter+' · '+t.date+'</div></div>'+
+        return '<div class="trade-row" onclick="location.href=\'item-detail.html?id='+t.id+'\'"><div class="timg '+t.th+'">'+t.icon+'</div>'+
+          '<div style="min-width:0"><div style="display:flex;align-items:center;gap:8px"><span class="ttype" style="color:'+typeC+';background:'+typeBg+'">'+(t.type==='buy'?'구매':'판매')+'</span><span class="ttitle">'+esc(t.title)+'</span></div>'+
+          '<div class="tmeta">'+(t.type==='buy'?'판매자':'구매자')+' '+esc(t.counter)+(t.date?' · '+t.date:'')+'</div></div>'+
           '<div class="tprice"><div class="pr">'+T.won(t.price)+'</div><span class="status-badge '+(sc[t.status]||'st-sold')+'" style="font-size:11px">'+t.status+'</span></div></div>';
       }).join('')+'</div>';
   }
@@ -118,8 +118,8 @@ tradyInitHeader('mypage');
     var liked = wishItems;
     if(liked.length===0) return '<div class="empty"><div class="ico">🤍</div><div class="t">아직 찜한 상품이 없어요</div><div class="s">마음에 드는 상품에 ♥를 눌러보세요</div><a class="btn btn-primary" href="/item-list.html" style="margin-top:18px;padding:11px 22px">상품 둘러보기</a></div>';
     return '<div class="mp-grid3">'+liked.map(function(p){
-      var thumb = p.thumbnail ? '<div class="li-thumb" style="background:url('+p.thumbnail+') center/cover no-repeat"></div>' : '<div class="li-thumb '+p.th+'"><span class="emoji">'+p.icon+'</span></div>';
-      return '<div class="li-card" onclick="location.href=\'/item-detail.html?id='+p.id+'\'">'+thumb+'<div class="li-body"><div class="t">'+p.title+'</div><div class="p">'+T.won(p.price)+'</div></div></div>';
+      var thumb = p.thumbnail ? '<div class="li-thumb" style="background:url('+esc(p.thumbnail)+') center/cover no-repeat"></div>' : '<div class="li-thumb '+p.th+'"><span class="emoji">'+p.icon+'</span></div>';
+      return '<div class="li-card" onclick="location.href=\'/item-detail.html?id='+p.id+'\'">'+thumb+'<div class="li-body"><div class="t">'+esc(p.title)+'</div><div class="p">'+T.won(p.price)+'</div></div></div>';
     }).join('')+'</div>';
   }
 
@@ -127,7 +127,7 @@ tradyInitHeader('mypage');
     return '<div style="display:flex;flex-direction:column;gap:14px">'+
       (reviews.length ? '' : '<div class="empty" style="padding:40px 0;text-align:center;color:#a3939a">아직 받은 거래 후기가 없어요</div>')+
       reviews.map(function(r){
-        return '<div class="rev"><div class="top"><div class="avatar" style="width:42px;height:42px">'+userSvg()+'</div><div style="flex:1"><div class="nm">'+r.name+'</div><div class="stars">'+stars(r.rating)+'</div></div><span class="date">'+r.date+'</span><button class="report-btn" data-rev-report="'+encodeURIComponent(r.name)+'" style="margin-left:8px">🚨 신고</button></div><div class="txt">'+r.text+'</div></div>';
+        return '<div class="rev"><div class="top"><div class="avatar" style="width:42px;height:42px">'+userSvg()+'</div><div style="flex:1"><div class="nm">'+esc(r.name)+'</div><div class="stars">'+stars(r.rating)+'</div></div><span class="date">'+r.date+'</span><button class="report-btn" data-rev-report="'+encodeURIComponent(r.name)+'" style="margin-left:8px">🚨 신고</button></div><div class="txt">'+esc(r.text)+'</div></div>';
       }).join('')+'</div>';
   }
   function bindReviews(){
@@ -162,10 +162,10 @@ tradyInitHeader('mypage');
             '<div style="font-size:12px;color:#a3939a;margin-top:8px">JPG·PNG, 정사각형 권장</div></div>'+
         '</div></div>'+
       '<div class="set-box"><h3>기본 정보</h3>'+
-        '<div class="set-field"><div class="l">이름 <span style="color:#c3b4b8">(변경 불가)</span></div><div class="set-readonly">'+d.user.name+'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c3b4b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div></div>'+
-        '<div class="set-field"><div class="l">닉네임</div><input class="input" id="setNick" value="'+(d.user.nickname||d.user.name)+'"></div>'+
-        '<div class="set-field"><div class="l">이메일</div><input class="input" id="setEmail" value="'+(d.user.email||'')+'"></div>'+
-        '<div class="set-field" style="margin-bottom:0"><div class="l">전화번호</div><input class="input" id="setPhone" value="'+(d.user.phone||'')+'" placeholder="010-0000-0000"></div></div>'+
+        '<div class="set-field"><div class="l">이름 <span style="color:#c3b4b8">(변경 불가)</span></div><div class="set-readonly">'+esc(d.user.name)+'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c3b4b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div></div>'+
+        '<div class="set-field"><div class="l">닉네임</div><input class="input" id="setNick" value="'+esc(d.user.nickname||d.user.name)+'"></div>'+
+        '<div class="set-field"><div class="l">이메일</div><input class="input" id="setEmail" value="'+esc(d.user.email||'')+'"></div>'+
+        '<div class="set-field" style="margin-bottom:0"><div class="l">전화번호</div><input class="input" id="setPhone" value="'+esc(d.user.phone||'')+'" placeholder="010-0000-0000"></div></div>'+
       '<div class="set-box"><h3>비밀번호 변경</h3><div class="set-field"><div class="l">새 비밀번호</div><input class="input" id="setPw1" type="password" placeholder="새 비밀번호 입력"></div><div class="set-field" style="margin-bottom:0"><div class="l">새 비밀번호 확인</div><input class="input" id="setPw2" type="password" placeholder="새 비밀번호 다시 입력"></div></div>'+
       '<div class="set-box"><h3>집 주소</h3>'+
         '<div class="set-field"><div class="l">우편번호</div><div style="display:flex;gap:8px"><input class="input" id="setZip" value="'+(d.user.zonecode||'')+'" placeholder="우편번호" readonly style="max-width:140px;background:#f7f2f4"><button type="button" class="btn" id="setAddrSearch" style="border:1px solid #e3d5da;background:#fff;padding:0 18px;white-space:nowrap">주소 찾기</button></div></div>'+

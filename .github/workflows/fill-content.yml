@@ -1,0 +1,62 @@
+name: Fill Sample Content
+
+# 배포 서버 DB 정리 (Actions 탭에서 수동 실행)
+# - 백업 파일에 본문이 없어 '(백업에서 복구되지 않은 내용입니다)'로 남은 게시글 · 상품 설명 · 공지 · FAQ · 문의에 예시 본문을 채움
+# - 도서 카테고리의 '고은' 태그 삭제
+# - db/fill-content.sql 실행. 안내 문구가 그대로 남은 행만 바꾸므로 여러 번 실행해도 안전
+on:
+  workflow_dispatch:
+
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+
+    env:
+      SERVER_HOST: ${{ secrets.SERVER_HOST }}
+
+    steps:
+      - name: Check required secrets
+        env:
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          if [ -z "$SERVER_HOST" ] || [ -z "$SERVER_SSH_KEY" ]; then
+            echo "::error title=secret 미설정::SERVER_HOST, SERVER_SSH_KEY secret이 필요합니다. Settings > Secrets and variables > Actions 에서 확인하세요."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Add SSH key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SERVER_SSH_KEY }}
+
+      - name: Add known_hosts
+        run: |
+          mkdir -p ~/.ssh
+          KEYS=$(ssh-keyscan -T 15 -H "$SERVER_HOST" 2>/dev/null || true)
+          if [ -z "$KEYS" ]; then
+            echo "::error title=ssh-keyscan 실패::서버(SERVER_HOST)의 22번 포트에 연결할 수 없습니다. 인스턴스 실행 여부, IP, 보안그룹 22번 포트를 확인하세요."
+            exit 1
+          fi
+          echo "$KEYS" >> ~/.ssh/known_hosts
+
+      - name: Upload SQL
+        run: scp db/fill-content.sql "ubuntu@$SERVER_HOST:~/trady-fill-content.sql"
+
+      # DB 접속 정보는 서버의 ~/trady-db.env(Setup Oracle DB 워크플로가 만든 파일)에서 읽음
+      - name: Run on server
+        run: |
+          ssh -o ServerAliveInterval=30 "ubuntu@$SERVER_HOST" 'bash -s' <<'EOF'
+          set -uo pipefail
+          . ~/trady-db.env
+          out=$( { printf 'CONNECT %s/"%s"@localhost/FREEPDB1\n' "$SPRING_DATASOURCE_USERNAME" "$SPRING_DATASOURCE_PASSWORD"
+                   cat ~/trady-fill-content.sql; printf '\nEXIT\n'; } \
+                 | sudo docker exec -i -e NLS_LANG=AMERICAN_AMERICA.AL32UTF8 oracle sqlplus -s /nolog 2>&1 )
+          rm -f ~/trady-fill-content.sql
+          echo "$out" | grep -v '^[[:space:]]*$' | tail -n 40
+          if echo "$out" | grep -qE 'ORA-|SP2-'; then
+            echo "::error title=실행 실패::위 오류를 확인하세요. 오류가 나면 변경 내용은 모두 취소(ROLLBACK)됩니다."
+            exit 1
+          fi
+          EOF

@@ -55,6 +55,8 @@ jobs:
                  | sudo docker exec -i -e NLS_LANG=AMERICAN_AMERICA.AL32UTF8 oracle sqlplus -s /nolog 2>&1 )
           rm -f ~/trady-fill-content.sql
           echo "$out" | grep -v '^[[:space:]]*$' | tail -n 40
+          # 결과 요약을 Actions 실행 화면 상단에 표시
+          echo "::notice title=결과::$(echo "$out" | grep -E '안내 문구가 남은 글|카테고리:' | tr '\n' ' ')"
           if echo "$out" | grep -qE 'ORA-|SP2-'; then
             echo "::error title=실행 실패::위 오류를 확인하세요. 오류가 나면 변경 내용은 모두 취소(ROLLBACK)됩니다."
             exit 1

@@ -55,7 +55,7 @@ jobs:
           JAR=~/trady-0.0.1-SNAPSHOT.jar; LOG=~/log.txt; B=http://localhost:8081; fail=0
 
           echo "== 1. 주요 화면 · API 응답"
-          for p in / /item-list.html /item-detail.html?id=1 /member/login /member/register /board-main-list.html /customer/notice/list /customer/faq /api/categories /api/items; do
+          for p in / /item-list.html /item-detail.html?id=1 /member/login /member/register /board-main-list.html /customer/notice/list /customer/faq /policy.html /favicon.ico /api/categories /api/items; do
             code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$B$p")
             echo "  $code $p"; [ "$code" = 200 ] || fail=1
           done
@@ -109,6 +109,9 @@ jobs:
           # 상품 삭제 API는 로그인 없이 401이어야 함 (없는 상품 번호라 어떤 경우에도 지워지는 데이터 없음)
           code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 -X DELETE "$B/api/items/999999999")
           echo "  $code DELETE /api/items/999999999"; [ "$code" = 401 ] || { echo "  FAIL"; fail=1; }
+          # 없는 파일은 로그인 화면(302)이 아니라 404 안내 화면이어야 함 (/error 허용 확인)
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 -H 'Accept: text/html' "$B/assets/js/smoke-no-such-file.js")
+          echo "  $code 없는 파일"; [ "$code" = 404 ] || { echo "  FAIL"; fail=1; }
 
           echo "== 6. 사진 (업로드 폴더 · 예시 사진)"
           # 업로드 사진은 jar 밖 고정 폴더에 저장되어야 재배포 후에도 남음

@@ -2,6 +2,7 @@ name: Fill Sample Content
 
 # 배포 서버 DB 정리 (Actions 탭에서 수동 실행)
 # - 백업 파일에 본문이 없어 '(백업에서 복구되지 않은 내용입니다)'로 남은 게시글 · 상품 설명 · 공지 · FAQ · 문의에 예시 본문을 채움
+# - 사진이 없는 상품 · 사진이 깨진 게시글에 예시 사진 연결 (사진 파일은 앱에 포함되어 배포되므로 배포가 끝난 뒤 실행)
 # - 도서 카테고리의 '고은' 태그 삭제
 # - db/fill-content.sql 실행. 안내 문구가 그대로 남은 행만 바꾸므로 여러 번 실행해도 안전
 on:
@@ -56,7 +57,7 @@ jobs:
           rm -f ~/trady-fill-content.sql
           echo "$out" | grep -v '^[[:space:]]*$' | tail -n 40
           # 결과 요약을 Actions 실행 화면 상단에 표시
-          echo "::notice title=결과::$(echo "$out" | grep -E '안내 문구가 남은 글|카테고리:' | tr '\n' ' ')"
+          echo "::notice title=결과::$(echo "$out" | grep -E '안내 문구가 남은 글|카테고리:|예시 사진:' | tr '\n' ' ')"
           if echo "$out" | grep -qE 'ORA-|SP2-'; then
             echo "::error title=실행 실패::위 오류를 확인하세요. 오류가 나면 변경 내용은 모두 취소(ROLLBACK)됩니다."
             exit 1

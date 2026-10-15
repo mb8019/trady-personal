@@ -1,5 +1,5 @@
--- 배포 서버 DB: 백업 파일에 본문이 없어 안내 문구로 채워 둔 글에 예시 본문을 넣고, 도서 카테고리의 '고은' 태그를 정리
--- 안내 문구가 그대로 남은 행만 바꾸므로 여러 번 실행해도 안전 (이미 고쳐 쓴 글은 그대로 둠)
+-- 배포 서버 DB: 백업 파일에 본문이 없어 안내 문구로 채워 둔 글에 예시 본문을 넣고, 사진이 없거나 깨진 곳에 예시 사진을 넣고, 도서 카테고리의 '고은' 태그를 정리
+-- 안내 문구 · 빈 사진 · 깨진 사진이 그대로 남은 행만 바꾸므로 여러 번 실행해도 안전 (이미 고쳐 쓴 글은 그대로 둠)
 -- 실행: Actions 탭 > Fill Sample Content
 SET DEFINE OFF
 SET FEEDBACK OFF
@@ -137,6 +137,36 @@ UPDATE INQUIRIES SET CONTENT = TO_CLOB('안녕하세요. Trady를 자주 이용�
 UPDATE INQUIRIES SET CONTENT = TO_CLOB('거래를 자주 하는 편인데, 판매를 많이 하면 등급이나 혜택 같은 게 있는지 궁금합니다.') WHERE INQ_NUM = 5 AND DBMS_LOB.COMPARE(CONTENT, TO_CLOB('(백업에서 복구되지 않은 내용입니다)')) = 0;
 UPDATE INQUIRIES SET CONTENT = TO_CLOB('판매 글을 다시 위로 올리는 끌어올리기 기능이나 가격 제안 기능이 있으면 좋겠어요. 검토 부탁드립니다.') WHERE INQ_NUM = 6 AND DBMS_LOB.COMPARE(CONTENT, TO_CLOB('(백업에서 복구되지 않은 내용입니다)')) = 0;
 
+-- 예시 사진 (Unsplash 무료 사진, 출처는 docs/photo-credits.md)
+-- 상품: 사진이 없는 상품에만 넣음 (사진 파일은 앱의 static/assets/img/sample/ 에 포함되어 배포됨)
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-1.jpg') WHERE ITEM_NUM = 1 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-2.jpg') WHERE ITEM_NUM = 2 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-3.jpg') WHERE ITEM_NUM = 3 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-4.jpg') WHERE ITEM_NUM = 4 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-5.jpg') WHERE ITEM_NUM = 5 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-6.jpg') WHERE ITEM_NUM = 6 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-7.jpg') WHERE ITEM_NUM = 7 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-8.jpg') WHERE ITEM_NUM = 8 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-9.jpg') WHERE ITEM_NUM = 9 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-10.jpg') WHERE ITEM_NUM = 10 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-11.jpg') WHERE ITEM_NUM = 11 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-16.jpg') WHERE ITEM_NUM = 16 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-18.jpg') WHERE ITEM_NUM = 18 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-19.jpg') WHERE ITEM_NUM = 19 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-20.jpg') WHERE ITEM_NUM = 20 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-22.jpg') WHERE ITEM_NUM = 22 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-23.jpg') WHERE ITEM_NUM = 23 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-24.jpg') WHERE ITEM_NUM = 24 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-25.jpg') WHERE ITEM_NUM = 25 AND THUMBNAIL IS NULL;
+UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-26.jpg') WHERE ITEM_NUM = 26 AND THUMBNAIL IS NULL;
+-- 게시글: 예전 PC에만 있던 업로드 파일을 가리켜 깨져 보이던 사진만 바꿈 (파일은 static/assets/upload/ 에 포함)
+UPDATE BOARDS SET PHOTO = 'sample-board-2.jpg' WHERE BOARD_NUM = 2 AND PHOTO = '4e495f42-ce71-4a41-9dd1-b0f789e14e47.gif';
+UPDATE BOARDS SET PHOTO = 'sample-board-8.jpg' WHERE BOARD_NUM = 8 AND PHOTO = 'e2d6d453-5117-443a-86c8-9aad15a11e46.png';
+UPDATE BOARDS SET PHOTO = 'sample-board-9.jpg' WHERE BOARD_NUM = 9 AND PHOTO = 'f2752b54-aa1f-42a6-a46f-f027a5dbd441.png';
+UPDATE BOARDS SET PHOTO = 'sample-board-28.jpg' WHERE BOARD_NUM = 28 AND PHOTO = '44737b03-522d-4e5c-97d6-dd0339e4782a.png';
+UPDATE BOARDS SET PHOTO = 'sample-board-29.jpg' WHERE BOARD_NUM = 29 AND PHOTO = 'e0a5489e-75a3-43bf-a95f-f9fa9ba2a1bb.png';
+UPDATE BOARDS SET PHOTO = 'sample-board-30.jpg' WHERE BOARD_NUM = 30 AND PHOTO = '55e719bd-2df7-4f30-8629-4bb285fc9b13.png';
+
 -- 도서 카테고리의 '고은' 태그 삭제 (사람 이름이라 카테고리로 맞지 않음). 혹시 이 태그로 등록된 상품이 있으면 '도서'로 옮김
 UPDATE ITEMS SET CATE_NUM = (SELECT MIN(c.CATE_NUM) FROM CATEGORIES c WHERE c.NAME = '도서' AND c.PARENT_NUM = (SELECT MIN(p.CATE_NUM) FROM CATEGORIES p WHERE p.NAME = '도서' AND p.PARENT_NUM IS NULL))
  WHERE CATE_NUM IN (SELECT g.CATE_NUM FROM CATEGORIES g WHERE g.NAME = '고은')
@@ -150,3 +180,4 @@ COMMIT;
 SET HEADING OFF PAGESIZE 0
 SELECT '안내 문구가 남은 글: 게시글 ' || (SELECT COUNT(*) FROM BOARDS WHERE DBMS_LOB.COMPARE(CONTENT, TO_CLOB('(백업에서 복구되지 않은 내용입니다)')) = 0) || ', 상품 ' || (SELECT COUNT(*) FROM ITEMS WHERE DBMS_LOB.COMPARE(CONTENT, TO_CLOB('(백업에서 복구되지 않은 내용입니다)')) = 0) || ', 공지 ' || (SELECT COUNT(*) FROM NOTICE WHERE DBMS_LOB.COMPARE(CONTENT, TO_CLOB('(백업에서 복구되지 않은 내용입니다)')) = 0) || ', FAQ ' || (SELECT COUNT(*) FROM FAQ WHERE DBMS_LOB.COMPARE(ANSWER, TO_CLOB('(백업에서 복구되지 않은 내용입니다)')) = 0) || ', 문의 ' || (SELECT COUNT(*) FROM INQUIRIES WHERE DBMS_LOB.COMPARE(CONTENT, TO_CLOB('(백업에서 복구되지 않은 내용입니다)')) = 0) FROM DUAL;
 SELECT '''고은'' 카테고리: ' || COUNT(*) || '개' FROM CATEGORIES WHERE NAME = '고은';
+SELECT '예시 사진: 상품 ' || (SELECT COUNT(*) FROM ITEMS WHERE DBMS_LOB.SUBSTR(THUMBNAIL, 19, 1) = '/assets/img/sample/') || ', 게시글 ' || (SELECT COUNT(*) FROM BOARDS WHERE PHOTO LIKE 'sample-board-%') FROM DUAL;

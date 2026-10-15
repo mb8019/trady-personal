@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<!-- 없는 주소(404) · 서버 오류(500) 등에서 스프링 기본 오류 화면(Whitelabel) 대신 보여 주는 화면 -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trady — 안내</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/assets/css/common.css}">
+<link rel="stylesheet" th:href="@{/assets/css/result.css}">
+</head>
+<body>
+<div class="page-one">
+	<div class="mark">T</div>
+	<th:block th:switch="${status}">
+		<th:block th:case="404">
+			<h2>페이지를 찾을 수 없어요</h2>
+			<div class="result-display">주소가 바뀌었거나 삭제된 페이지예요.</div>
+		</th:block>
+		<th:block th:case="400">
+			<h2>잘못된 주소예요</h2>
+			<div class="result-display">주소가 올바른지 확인해 주세요.</div>
+		</th:block>
+		<th:block th:case="403">
+			<h2>접근 권한이 없어요</h2>
+			<div class="result-display">이 페이지를 볼 수 있는 권한이 없어요.</div>
+		</th:block>
+		<th:block th:case="*">
+			<h2>일시적인 오류가 발생했어요</h2>
+			<div class="result-display">잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터로 알려 주세요.</div>
+		</th:block>
+	</th:block>
+	<div class="result-display"><p><a class="btn" th:href="@{/}">홈으로</a></p></div>
+</div>
+</body>
+</html>

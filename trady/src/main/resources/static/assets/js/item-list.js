@@ -107,7 +107,8 @@ tradyInitHeader('market');
     renderCatNav(); renderPriceNav(); renderSort();
     var list = sortItems(items);
     document.getElementById('listTitle').textContent = state.sub ? (state.cat+' › '+state.sub) : (state.q ? '"'+state.q+'" 검색결과' : state.cat);
-    document.getElementById('listRegion').textContent = state.region || (d.user&&d.user.region) || '전체';
+    // 지역을 고르지 않으면 목록도 지역으로 거르지 않으므로 '전체 지역'으로 표시 (내 지역을 보여 주면 걸러진 것처럼 보임)
+    document.getElementById('listRegion').textContent = state.region || '전체 지역';
     document.getElementById('listCount').textContent = list.length;
     var grid = document.getElementById('itemGrid'), empty = document.getElementById('emptyState');
     if(!list.length){

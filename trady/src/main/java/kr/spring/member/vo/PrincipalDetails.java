@@ -42,7 +42,6 @@ public class PrincipalDetails implements UserDetails, OAuth2User {
 		collect.add(new GrantedAuthority() {
 			@Override
 			public String getAuthority() {
-				log.debug("memberVO : " + memberVO);
 				return memberVO.getRole();
 			}
 		});

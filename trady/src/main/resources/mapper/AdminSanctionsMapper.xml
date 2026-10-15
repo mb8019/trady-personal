@@ -46,14 +46,17 @@
 
 	<select id="selectSanctionHistory" parameterType="int" resultType="kr.spring.adminsanctions.vo.AdminSanctionVO">
 		SELECT 
-			TO_CHAR(START_DATE, 'YYYY-MM-DD HH24:MI:SS') AS createdAt, ACTION_TYPE AS actionType,
-			PERIOD AS period,
-			REASON AS reason
+			TO_CHAR(s.CREATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS createdAt, s.ACTION_TYPE AS actionType,
+			s.PERIOD AS period,
+			s.REASON AS reason,
+			a.NICKNAME AS adminNickname
 		FROM 
-			SANCTIONS
+			SANCTIONS s
+			LEFT JOIN USERS a ON a.USER_NUM = s.ADMIN_NUM
 		WHERE 
-			USER_NUM = #{userNum}
+			s.USER_NUM = #{userNum}
+		<!-- 처리일시(CREATED_AT) 기준 최신순: START_DATE는 정지에만 있어 복구 · 탈퇴 이력이 null로 보이던 문제 수정 -->
 		ORDER BY 
-			START_DATE DESC </select>
+			s.SANC_NUM DESC </select>
 
 </mapper>

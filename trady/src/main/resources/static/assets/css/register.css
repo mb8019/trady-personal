@@ -255,6 +255,18 @@ button {
     accent-color: var(--pink);
 }
 
+/* 약관 '보기' 링크 (policy.html의 해당 항목을 새 탭으로 열기) */
+.agree-view {
+    float: right;
+    font-size: 13px;
+    color: #a3939a;
+    text-decoration: underline;
+}
+
+.agree-view:hover {
+    color: var(--pink);
+}
+
 .submit-btn {
     width: 100%;
     height: 60px;

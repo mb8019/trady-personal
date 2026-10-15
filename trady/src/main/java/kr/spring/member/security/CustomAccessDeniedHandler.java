@@ -66,11 +66,11 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler{
 		if (accessDeniedException instanceof InvalidCsrfTokenException | 
 				accessDeniedException instanceof MissingCsrfTokenException) {
 			if(request.getRequestURI().equals("/member/logout")) {
-				response.sendRedirect("/main/home");
+				response.sendRedirect(request.getContextPath() + "/");
 				return;
 			}
 			
-			flashMap.put("accessMsg", "CSRF TOKEN 미사용 또는 오류");
+			flashMap.put("accessMsg", "화면을 오래 열어 두어 보안 확인이 만료되었어요. 새로고침한 뒤 다시 시도해 주세요.");
 			flashMapManager.saveOutputFlashMap(flashMap, request, response);
 			response.sendRedirect(request.getContextPath()+"/accessDenied");
 			return;

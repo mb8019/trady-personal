@@ -5,8 +5,7 @@
       layout:decorate="~{layouts/layout_basic}">
 <head> 
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trady 회원가입</title>
+    <title>회원가입</title>
     <link rel="stylesheet" th:href="@{/assets/css/register.css}" href="../assets/css/register.css">
    <link rel="stylesheet" href="/assets/css/header.css">
    <link rel="stylesheet" href="/assets/css/footer.css">
@@ -132,16 +131,19 @@
     <label>
         <input type="checkbox" class="agree required-agree" id="agreeTerms">
         이용약관 동의 <span class="required">(필수)</span>
+        <a class="agree-view" href="/policy.html#terms" target="_blank">보기</a>
     </label>
 
     <label>
         <input type="checkbox" class="agree required-agree" id="agreePrivacy">
         개인정보 수집 및 이용 동의 <span class="required">(필수)</span>
+        <a class="agree-view" href="/policy.html#privacy" target="_blank">보기</a>
     </label>
 
     <label>
         <input type="checkbox" class="agree required-agree" id="agreeLocation">
         위치기반 서비스 이용 동의 <span class="required">(필수)</span>
+        <a class="agree-view" href="/policy.html#privacy" target="_blank">보기</a>
     </label>
 
     <label>
@@ -161,7 +163,6 @@
 </div>
 <th:block layout:fragment="pageScript">
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-  <script th:src="@{/assets/js/regions.js}"></script>
     <script th:src="@{/assets/js/register.js}" src="../assets/js/register.js"></script>
 </th:block>
 </body>

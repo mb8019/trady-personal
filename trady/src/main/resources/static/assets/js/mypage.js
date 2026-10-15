@@ -166,7 +166,7 @@ tradyInitHeader('mypage');
         '<div class="set-field"><div class="l">닉네임</div><input class="input" id="setNick" value="'+esc(d.user.nickname||d.user.name)+'"></div>'+
         '<div class="set-field"><div class="l">이메일</div><input class="input" id="setEmail" value="'+esc(d.user.email||'')+'"></div>'+
         '<div class="set-field" style="margin-bottom:0"><div class="l">전화번호</div><input class="input" id="setPhone" value="'+esc(d.user.phone||'')+'" placeholder="010-0000-0000"></div></div>'+
-      '<div class="set-box"><h3>비밀번호 변경</h3><div class="set-field"><div class="l">새 비밀번호</div><input class="input" id="setPw1" type="password" placeholder="새 비밀번호 입력"></div><div class="set-field" style="margin-bottom:0"><div class="l">새 비밀번호 확인</div><input class="input" id="setPw2" type="password" placeholder="새 비밀번호 다시 입력"></div></div>'+
+      '<div class="set-box"><h3>비밀번호 변경</h3><div class="set-field"><div class="l">현재 비밀번호</div><input class="input" id="setPw0" type="password" autocomplete="current-password" placeholder="지금 쓰는 비밀번호 입력"></div><div class="set-field"><div class="l">새 비밀번호</div><input class="input" id="setPw1" type="password" placeholder="새 비밀번호 입력"></div><div class="set-field" style="margin-bottom:0"><div class="l">새 비밀번호 확인</div><input class="input" id="setPw2" type="password" placeholder="새 비밀번호 다시 입력"></div></div>'+
       '<div class="set-box"><h3>집 주소</h3>'+
         '<div class="set-field"><div class="l">우편번호</div><div style="display:flex;gap:8px"><input class="input" id="setZip" value="'+(d.user.zonecode||'')+'" placeholder="우편번호" readonly style="max-width:140px;background:#f7f2f4"><button type="button" class="btn" id="setAddrSearch" style="border:1px solid #e3d5da;background:#fff;padding:0 18px;white-space:nowrap">주소 찾기</button></div></div>'+
         '<div class="set-field"><div class="l">기본 주소</div><input class="input" id="setAddr1" value="'+esc(d.user.address1||'')+'" placeholder="주소 찾기로 입력" readonly style="background:#f7f2f4"></div>'+
@@ -221,23 +221,28 @@ tradyInitHeader('mypage');
       var phone=document.getElementById('setPhone').value.trim();
       var addr1=(document.getElementById('setAddr1')||{}).value||'';
       var addr2=(document.getElementById('setAddr2')||{}).value||'';
+      var pw0=document.getElementById('setPw0').value;
       var pw1=document.getElementById('setPw1').value;
       var pw2=document.getElementById('setPw2').value;
       // 비밀번호 변경 검증 (입력했을 때만)
       if(pw1||pw2){
         if(pw1.length<8){ alert('비밀번호는 8자 이상이어야 합니다.'); return; }
         if(pw1!==pw2){ alert('새 비밀번호가 일치하지 않습니다.'); return; }
+        if(!pw0){ alert('현재 비밀번호를 입력해 주세요.'); document.getElementById('setPw0').focus(); return; }
       }
-      if(nick){ d.user.nickname=nick; }
-      if(email){ d.user.email=email; }
-      d.user.phone=phone; d.user.address1=addr1; d.user.address2=addr2;
-      var side=document.getElementById('sideName'); if(side&&nick) side.textContent=nick;
+      if(!nick || !email || !phone){ alert('닉네임 · 이메일 · 휴대폰 번호를 모두 입력해 주세요.'); return; }
       // 백엔드 연동: 본인 정보 수정 (닉네임/이메일/전화번호/주소 + 선택 비밀번호 + 선택 프로필 사진)
       fetch('/api/member/update', {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ nickname:nick, email:email, phone:phone, address1:addr1, address2:addr2, newPassword: (pw1||null), photo: (d.user.photo||''), notiChat:(notif.chat?'Y':'N'), notiDeal:(notif.deal?'Y':'N'), notiMkt:(notif.marketing?'Y':'N') })
+        body: JSON.stringify({ nickname:nick, email:email, phone:phone, address1:addr1, address2:addr2, newPassword: (pw1||null), currentPassword: (pw0||null), photo: (d.user.photo||''), notiChat:(notif.chat?'Y':'N'), notiDeal:(notif.deal?'Y':'N'), notiMkt:(notif.marketing?'Y':'N') })
       }).then(function(r){ return r.json().catch(function(){ return {ok:r.ok}; }); })
-        .then(function(res){ alert(res && res.ok ? (pw1?'변경사항과 비밀번호가 저장되었습니다.':'변경사항이 저장되었습니다.') : ((res&&res.msg)||'저장에 실패했습니다.')); render(); })
+        .then(function(res){
+          if(!(res && res.ok)){ alert((res&&res.msg)||'저장에 실패했습니다.'); return; }   // 실패하면 입력한 내용 그대로 두고 다시 고칠 수 있게
+          // 저장에 성공했을 때만 화면의 내 정보 갱신
+          d.user.nickname=nick; d.user.email=email; d.user.phone=phone; d.user.address1=addr1; d.user.address2=addr2;
+          var side=document.getElementById('sideName'); if(side) side.textContent=nick;
+          alert(pw1?'변경사항과 비밀번호가 저장되었습니다.':'변경사항이 저장되었습니다.'); render();
+        })
         .catch(function(){ alert('저장 중 오류가 발생했습니다.'); });
     };
   }

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import kr.spring.bannedword.service.BannedWordService;
 import kr.spring.notification.service.NotificationService;
 import kr.spring.review.service.ReviewService;
 import kr.spring.review.vo.ReviewVO;
@@ -23,6 +24,7 @@ public class ReviewController {
 
     private final ReviewService reviewService;
     private final NotificationService notificationService;
+    private final BannedWordService bannedWordService;
 
     // 화면 파일(review-list · review-write)이 없어 500이 나던 주소: 후기를 실제로 보는 곳 · 쓰는 곳으로 연결
     @GetMapping("/review-list.html")
@@ -61,6 +63,13 @@ public class ReviewController {
         if (review.getItemNum() == null || review.getContent() == null || review.getContent().trim().isEmpty()) {
             res.put("ok", false);
             res.put("msg", "상품과 후기 내용을 확인해 주세요.");
+            return res;
+        }
+
+        String banned = bannedWordService.findBannedWord(review.getContent());
+        if (banned != null) {
+            res.put("ok", false);
+            res.put("msg", BannedWordService.message(banned));
             return res;
         }
 

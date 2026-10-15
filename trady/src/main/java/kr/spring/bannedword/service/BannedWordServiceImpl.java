@@ -38,14 +38,27 @@ public class BannedWordServiceImpl implements BannedWordService {
 
     @Override
     public String checkBannedWord(String content) {
-        if (content == null || content.trim().isEmpty()) {
+        return findBannedWord(content);
+    }
+
+    // 띄어쓰기 · 대소문자를 무시하고 비교 ('카 톡', 'KaKao'처럼 피해 가는 경우도 잡음)
+    @Override
+    public String findBannedWord(String... texts) {
+        StringBuilder all = new StringBuilder();
+        for (String text : texts) {
+            if (text != null) all.append(text).append('\n');
+        }
+        String content = all.toString().replaceAll("\\s+", "").toLowerCase();
+        if (content.isEmpty()) {
             return null;
         }
 
         List<String> bannedList = bannedWordMapper.selectAllBannedTexts();
 
         for (String bannedText : bannedList) {
-            if (content.contains(bannedText)) {
+            if (bannedText == null) continue;
+            String word = bannedText.replaceAll("\\s+", "").toLowerCase();
+            if (!word.isEmpty() && content.contains(word)) {
                 return bannedText;
             }
         }

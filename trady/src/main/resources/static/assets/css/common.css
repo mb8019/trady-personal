@@ -33,6 +33,8 @@ a{color:inherit;text-decoration:none;}
 button{font-family:inherit;}
 img{max-width:100%;display:block;}
 input,textarea,select{font-family:inherit;}
+/* 한글 제목이 글자 단위로 끊겨 '요' 한 글자만 다음 줄로 넘어가지 않도록 단어 단위 줄바꿈 */
+h1,h2,h3{word-break:keep-all;}
 ::-webkit-scrollbar{width:9px;height:9px;}
 ::-webkit-scrollbar-thumb{background:#e6dade;border-radius:999px;}
 

@@ -26,6 +26,9 @@ public interface MyPageMapper {
     int updatePhotoByUserId(@Param("userId") String userId,
                             @Param("photo") String photo);
 
+    // 현재 비밀번호(암호화 값) 조회: 비밀번호 변경 전 본인 확인용
+    String selectPassword(@Param("userId") String userId);
+
     // 비밀번호 수정 (이미 인코딩된 값 전달)
     int updatePassword(@Param("userId") String userId,
                        @Param("password") String encodedPassword);

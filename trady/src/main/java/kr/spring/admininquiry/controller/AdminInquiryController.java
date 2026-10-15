@@ -1,8 +1,10 @@
 package kr.spring.admininquiry.controller;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import kr.spring.admininquiry.service.AdminInquiryService;
 import kr.spring.admininquiry.vo.AdminInquiryVO;
@@ -37,8 +39,12 @@ public class AdminInquiryController {
     public String inquiryDetail(@RequestParam Long inqNum,
                                 Model model) {
 
-        model.addAttribute("inquiry",
-                adminInquiryService.selectInquiry(inqNum));
+        AdminInquiryVO inquiry = adminInquiryService.selectInquiry(inqNum);
+        if (inquiry == null) {
+            // 없는(삭제된) 문의: 화면 오류(500) 대신 404
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        model.addAttribute("inquiry", inquiry);
 
         return "thviews/admin/adminInquiryDetail";
     }
@@ -49,7 +55,10 @@ public class AdminInquiryController {
     @PostMapping("/reply")
     public String reply(AdminInquiryVO inquiryVO) {
 
-        adminInquiryService.updateReply(inquiryVO);
+        // 빈 답변으로 '답변 완료' 처리되지 않도록 내용이 있을 때만 저장
+        if (inquiryVO.getReplyContent() != null && !inquiryVO.getReplyContent().isBlank()) {
+            adminInquiryService.updateReply(inquiryVO);
+        }
 
         return "redirect:/admin/inquiry/detail?inqNum="
                 + inquiryVO.getInqNum();
@@ -58,7 +67,8 @@ public class AdminInquiryController {
     // =========================
     // 문의 삭제
     // =========================
-    @GetMapping("/delete")
+    // 링크(GET)로 지우면 다른 사이트의 이미지 주소 등으로도 삭제될 수 있어 POST + CSRF 토큰으로만 처리
+    @PostMapping("/delete")
     public String delete(@RequestParam Long inqNum) {
 
         adminInquiryService.deleteInquiry(inqNum);

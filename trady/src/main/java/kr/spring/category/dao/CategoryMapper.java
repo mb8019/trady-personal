@@ -33,6 +33,9 @@ public interface CategoryMapper {
     // 하위 카테고리 개수
     int countChildCategory(Long cateNum);
 
+    // 이 카테고리를 쓰는 상품 수 (삭제 전 확인: ITEMS가 CATEGORIES를 참조)
+    int countItemsInCategory(Long cateNum);
+
     // 이름 중복 체크
     int countCategoryName(AdminCategoryVO categoryVO);
     //카테고리 중복방지

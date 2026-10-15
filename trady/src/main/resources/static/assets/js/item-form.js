@@ -172,7 +172,13 @@ tradyInitHeader('market');
       }).then(function(r){
           if(r.ok){ location.href='mypage.html?tab=listings'; return; }
           if(submitBtn) submitBtn.disabled=false;
-          err.innerHTML='<div class="form-err">'+(r.status===403 ? '내 상품만 수정할 수 있습니다.' : r.status===401 ? '로그인이 필요합니다.' : '저장에 실패했습니다.')+'</div>';
+          // 금칙어("bannedWord:단어") · 너무 긴 입력({msg}) 은 서버가 알려 준 내용으로 안내
+          return r.text().then(function(t){
+            var msg = r.status===403 ? '내 상품만 수정할 수 있습니다.' : r.status===401 ? '로그인이 필요합니다.' : '저장에 실패했습니다.';
+            if(t.indexOf('bannedWord:')===0) msg = '사용할 수 없는 단어('+t.slice(11)+')가 들어 있어요. 고쳐서 다시 시도해 주세요.';
+            else { try { var j = JSON.parse(t); if(j && j.msg) msg = j.msg; } catch(e){} }
+            err.innerHTML='<div class="form-err">'+tradyEscape(msg)+'</div>';
+          });
         })
         .catch(function(){ if(submitBtn) submitBtn.disabled=false; err.innerHTML='<div class="form-err">저장 중 오류가 발생했습니다.</div>'; });
     } else {
@@ -187,7 +193,7 @@ tradyInitHeader('market');
             location.href = res.itemNum ? ('item-detail.html?id='+res.itemNum) : ('item-list.html?cat='+encodeURIComponent(form.category));
           } else {
             if(submitBtn) submitBtn.disabled=false;
-            err.innerHTML='<div class="form-err">'+((res&&res.msg)||'등록에 실패했습니다. 로그인 상태를 확인해 주세요.')+'</div>';
+            err.innerHTML='<div class="form-err">'+tradyEscape((res&&res.msg)||'등록에 실패했습니다. 로그인 상태를 확인해 주세요.')+'</div>';
           }
         })
         .catch(function(){ if(submitBtn) submitBtn.disabled=false; err.innerHTML='<div class="form-err">등록 중 오류가 발생했습니다.</div>'; });

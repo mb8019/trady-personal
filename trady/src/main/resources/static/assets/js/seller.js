@@ -27,16 +27,24 @@ tradyInitHeader('market');
   fetch('/api/seller?name='+encodeURIComponent(name))
     .then(function(r){ return r.json(); })
     .then(function(res){
-      if(res && res.found){
-        rating = res.rating || 0;
-        photo = res.photo || null;
-        region = res.region || '지역 미정';
-        items = (res.items||[]).map(normItem);
-        reviews = res.reviews || [];
-      }
+      // 없는(탈퇴한) 회원이면 빈 프로필 · 신고 버튼 대신 안내만 보여 줌
+      if(!(res && res.found)){ notFound(); return; }
+      rating = res.rating || 0;
+      photo = res.photo || null;
+      region = res.region || '지역 미정';
+      items = (res.items||[]).map(normItem);
+      reviews = res.reviews || [];
       head(); render();
     })
-    .catch(function(){ head(); render(); });
+    .catch(function(){ notFound(); });
+
+  function notFound(){
+    document.getElementById('sellerHead').innerHTML = '';
+    document.getElementById('sellerTabs').innerHTML = '';
+    document.getElementById('sellerBody').innerHTML =
+      '<div class="empty"><div class="ico">🙂</div><div class="t">판매자를 찾을 수 없어요</div><div class="s">탈퇴했거나 존재하지 않는 회원입니다</div>'+
+      '<a class="btn btn-primary" href="/item-list.html" style="margin-top:16px;padding:11px 22px">상품 둘러보기</a></div>';
+  }
 
   function head(){
     var ratingText = rating > 0 ? rating.toFixed(1) : '-';

@@ -111,6 +111,13 @@
         WHERE PARENT_NUM = #{cateNum}
     </select>
 
+    <!-- 이 카테고리를 쓰는 상품 수 (삭제된 상품도 외래키로 묶여 있으므로 포함) -->
+    <select id="countItemsInCategory" parameterType="long" resultType="int">
+        SELECT COUNT(*)
+        FROM ITEMS
+        WHERE CATE_NUM = #{cateNum}
+    </select>
+
     <!-- 같은 부모 안에서 이름 중복 체크 -->
     <select id="countCategoryName"
             parameterType="kr.spring.admincategory.vo.AdminCategoryVO"

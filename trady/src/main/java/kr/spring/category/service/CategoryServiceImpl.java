@@ -84,6 +84,11 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
+    public boolean hasItems(Long cateNum) {
+        return categoryMapper.countItemsInCategory(cateNum) > 0;
+    }
+
+    @Override
     public boolean existsCategoryName(AdminCategoryVO adminCategoryVO) {
         return categoryMapper.countCategoryName(adminCategoryVO) > 0;
     }

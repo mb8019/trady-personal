@@ -4,16 +4,20 @@ import kr.spring.adminmember.service.AdminMemberService;
 import kr.spring.adminmember.vo.AdminMemberVO;
 import kr.spring.adminsanctions.vo.AdminSanctionVO;
 import kr.spring.adminmember.vo.AdminMemberSearchVO;
+import kr.spring.member.vo.PrincipalDetails;
 import kr.spring.util.PagingUtil;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashMap;
 import java.util.List;
@@ -65,11 +69,20 @@ public class AdminMemberController {
 	public ResponseEntity<Map<String, Object>> updateStatus(@RequestParam(value = "userNums") List<Integer> userNums,
 			@RequestParam(value = "status") int status,
 			@RequestParam(value = "suspendDays", defaultValue = "0") int suspendDays,
-			@RequestParam(value = "reason", required = false) String reason) {
+			@RequestParam(value = "reason", required = false) String reason,
+			@AuthenticationPrincipal PrincipalDetails principal) {
 
 		Map<String, Object> response = new HashMap<>();
+		// 화면을 거치지 않은 요청도 막음: 상태는 1(정상) · 2(정지) · 9(탈퇴)만, 정지는 1일 이상
+		if ((status != 1 && status != 2 && status != 9) || (status == 2 && suspendDays < 1)) {
+			response.put("success", false);
+			response.put("message", "처리 상태나 정지 기간을 확인해 주세요.");
+			return ResponseEntity.badRequest().body(response);
+		}
+		// 처리한 관리자 번호를 제재 이력에 남김 (제재 이력 화면의 '처리자')
+		Long adminNum = principal == null ? null : principal.getMemberVO().getUserNum();
 		try {
-			adminMemberService.updateMemberStatus(userNums, status, suspendDays, reason);
+			adminMemberService.updateMemberStatus(userNums, status, suspendDays, reason, adminNum);
 
 			response.put("success", true);
 			response.put("message", "상태 변경 성공");
@@ -91,6 +104,10 @@ public class AdminMemberController {
 
 		// 1. 서비스 계층 호출: 넘어온 userNum으로 해당 회원 정보 싹 긁어오기
 		AdminMemberVO member = adminMemberService.getMemberDetail(userNum);
+		if (member == null) {
+			// 없는 회원 번호: 화면 오류(500) 대신 '페이지를 찾을 수 없어요'(404)
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+		}
 
 		// 2. 뷰(HTML)로 데이터 넘기기: "member"라는 이름표를 붙여서 전달
 		model.addAttribute("member", member);

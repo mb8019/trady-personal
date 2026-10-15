@@ -874,7 +874,7 @@ function tradyHeaderHTML(active) {
 
 		'<a class="hot-chip" href="item-list.html?q=노트북"><b style="opacity:.6">2</b>노트북</a>' +
 
-		'<a class="hot-chip" href="item-list.html?q=에어팟"><b style="opacity:.6">3</b>에어팟</a>' +
+		'<a class="hot-chip" href="item-list.html?q=카메라"><b style="opacity:.6">3</b>카메라</a>' +
 
 		'</div>' +
 
@@ -940,11 +940,11 @@ function tradyFooterHTML() {
 
 		'<h4>고객지원</h4>' +
 
-		'<a href="#">공지사항</a>' +
+		'<a href="/customer/notice/list">공지사항</a>' +
 
-		'<a href="#">자주 묻는 질문</a>' +
+		'<a href="/customer/faq">자주 묻는 질문</a>' +
 
-		'<a href="#">1:1 문의</a>' +
+		'<a href="/customer/inquiry/list">1:1 문의</a>' +
 
 		'</div>' +
 
@@ -953,11 +953,11 @@ function tradyFooterHTML() {
 
 		'<h4>회사</h4>' +
 
-		'<a href="#">회사소개</a>' +
+		'<a href="/policy.html#about">회사소개</a>' +
 
-		'<a href="#">이용약관</a>' +
+		'<a href="/policy.html#terms">이용약관</a>' +
 
-		'<a href="#">개인정보처리방침</a>' +
+		'<a href="/policy.html#privacy">개인정보처리방침</a>' +
 
 		'</div>' +
 

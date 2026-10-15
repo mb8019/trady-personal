@@ -3,6 +3,7 @@ package kr.spring.item.controller;
 import kr.spring.item.vo.*;
 import kr.spring.item.dao.*;
 import kr.spring.item.service.*;
+import kr.spring.bannedword.service.BannedWordService;
 import kr.spring.chat.service.ChatService;
 import kr.spring.trade.service.TradeService;
 
@@ -28,6 +29,7 @@ public class ItemController {
     private final ChatService chatService;
     private final TradeService tradeService;
     private final kr.spring.review.service.ReviewService reviewService;
+    private final BannedWordService bannedWordService;
 
     /* ===== 화면 ===== */
     @GetMapping("/item-list.html")
@@ -150,6 +152,13 @@ public class ItemController {
             res.put("msg", "회원 정보를 찾을 수 없습니다.");
             return res;
         }
+        String banned = bannedWordService.findBannedWord(item.getTitle(), item.getContent());
+        if (banned != null) {
+            res.put("ok", false);
+            res.put("result", "bannedWord");
+            res.put("msg", BannedWordService.message(banned));
+            return res;
+        }
         item.setSellerNum(sellerNum);
         // 카테고리명(예: "전자기기")으로 들어오면 CATE_NUM 으로 변환
         if (item.getCateNum() == null && item.getCateName() != null) {
@@ -189,6 +198,8 @@ public class ItemController {
             item.setCateNum(itemService.findCateNumByName(item.getCateName()));
         }
         if (item.getCateNum() == null) return ResponseEntity.badRequest().body("invalidCategory");
+        String banned = bannedWordService.findBannedWord(item.getTitle(), item.getContent());
+        if (banned != null) return ResponseEntity.badRequest().body("bannedWord:" + banned);
         itemService.modify(item);
         return ResponseEntity.ok("ok");
     }

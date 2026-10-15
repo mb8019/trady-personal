@@ -67,7 +67,7 @@
 	<insert id="insertStatusHistory">
 		INSERT INTO SANCTIONS (
 		SANC_NUM, USER_NUM, REASON, PERIOD, START_DATE, END_DATE, CREATED_AT,
-		ACTION_TYPE
+		ACTION_TYPE, ADMIN_NUM
 		) VALUES (
 		SANCTIONS_SEQ.NEXTVAL,
 		#{userNum},
@@ -88,9 +88,22 @@
 		</choose>
 		,
 		SYSDATE,
-		#{statusName}
+		#{statusName},
+		#{adminNum, jdbcType=NUMERIC}
 		)
 	</insert>
+
+	<update id="closeOpenSuspensions">
+		UPDATE SANCTIONS
+		SET END_DATE = SYSDATE
+		WHERE ACTION_TYPE = '정지'
+		AND END_DATE > SYSDATE
+		AND user_num IN
+		<foreach item="num" collection="userNums" open="("
+			separator="," close=")">
+			#{num}
+		</foreach>
+	</update>
 
 	<update id="autoRestoreStatus">
 		UPDATE USERS
@@ -108,6 +121,21 @@
 		SYSDATE
 		)
 	</update>
+
+	<update id="restoreIfSuspendEnded" parameterType="long">
+		UPDATE USERS
+		SET status = 1
+		WHERE user_num = #{userNum}
+		AND status = 2
+		AND (SELECT MAX(END_DATE) FROM SANCTIONS WHERE user_num = #{userNum} AND END_DATE IS NOT NULL) <![CDATA[ <= ]]> SYSDATE
+	</update>
+
+	<select id="selectSuspendEnd" parameterType="long" resultType="string">
+		SELECT TO_CHAR(MAX(END_DATE), 'YYYY-MM-DD HH24:MI')
+		FROM SANCTIONS
+		WHERE user_num = #{userNum}
+		AND END_DATE IS NOT NULL
+	</select>
 
 	<update id="updateLastLogin">
 		UPDATE USERS
@@ -130,7 +158,8 @@
 		TO_CHAR(CREATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS createdAt,
 		TO_CHAR(LAST_LOGIN, 'YYYY-MM-DD HH24:MI:SS') AS lastLogin,
 		ADDRESS_1 AS address1,
-		ADDRESS_2 AS address2
+		ADDRESS_2 AS address2,
+		REGION AS region
 		FROM USERS
 		WHERE USER_NUM = #{userNum}
 	</select>

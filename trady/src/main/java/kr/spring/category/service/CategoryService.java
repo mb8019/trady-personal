@@ -30,6 +30,9 @@ public interface CategoryService {
     // 하위 카테고리 존재 여부
     boolean hasChildCategory(Long cateNum);
 
+    // 이 카테고리를 쓰는 상품이 있는지 (있으면 삭제 불가)
+    boolean hasItems(Long cateNum);
+
     // 카테고리명 중복 여부
     boolean existsCategoryName(AdminCategoryVO categoryVO);
     //순서 중복 여부

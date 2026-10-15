@@ -1,5 +1,6 @@
 package kr.spring.chat.controller;
 
+import kr.spring.bannedword.service.BannedWordService;
 import kr.spring.chat.vo.*;
 import kr.spring.chat.service.*;
 import kr.spring.item.service.ItemService;
@@ -29,6 +30,7 @@ public class ChatController {
     private final ItemService itemService;
     private final TradeService tradeService;
     private final NotificationService notificationService;
+    private final BannedWordService bannedWordService;
 
     /* ===== 화면 ===== */
     @GetMapping("/chat.html")
@@ -83,6 +85,8 @@ public class ChatController {
         Map<String, Object> res = new HashMap<>();
         Long myNum = myUserNum(principal);
         if (myNum == null) { res.put("ok", false); res.put("msg", "로그인이 필요합니다."); return res; }
+        String banned = bannedWordService.findBannedWord(message.getContent());
+        if (banned != null) { res.put("ok", false); res.put("result", "bannedWord"); res.put("msg", BannedWordService.message(banned)); return res; }
         message.setRoomNum(roomNum);
         message.setSenderNum(myNum);   // 보낸 사람 = 항상 로그인한 나 (클라이언트 값 무시)
         boolean sent = chatService.send(message, myNum);

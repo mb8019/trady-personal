@@ -70,10 +70,8 @@ public class FaqController {
     @GetMapping("/write")
     public String faqWriteForm(Model model) {
 
-        model.addAttribute("faqVO", new AdminFaqVO());
-        model.addAttribute("activeMenu", "faq");
-
-        return "thviews/admin/adminFaqWrite";
+        // 등록은 목록 화면의 '자주 묻는 질문 추가' 창에서 처리 (별도 등록 화면 템플릿은 없음) → 목록으로 이동
+        return "redirect:/admin/customer/faq";
     }
 
 
@@ -94,9 +92,7 @@ public class FaqController {
             return "redirect:/admin/customer/faq";
         }
 
-        model.addAttribute("faq", faq);
-        model.addAttribute("activeMenu", "faq");
-
-        return "thviews/admin/adminFaqUpdate";
+        // 수정도 목록 화면에서 바로 처리 (별도 수정 화면 템플릿은 없음) → 목록으로 이동
+        return "redirect:/admin/customer/faq";
     }
 }

@@ -34,7 +34,7 @@ public class AdminMemberService {
 	// ★ 최신 버전: 선택한 회원들의 상태 일괄 변경 및 [모든] 제재 이력 저장
 	// ==========================================
 	@Transactional
-	public void updateMemberStatus(List<Integer> userNums, int status, int suspendDays, String reason) {
+	public void updateMemberStatus(List<Integer> userNums, int status, int suspendDays, String reason, Long adminNum) {
 
 		// 방어 로직: 체크된 회원이 없으면 종료
 		if (userNums == null || userNums.isEmpty()) {
@@ -44,6 +44,9 @@ public class AdminMemberService {
 		// 1. [USERS 테이블] 상태 일괄 업데이트 (파라미터 2개만 넘김)
 		adminMemberMapper.updateMemberStatus(userNums, status);
 
+		// 진행 중이던 정지는 지금 끝난 것으로 기록 (복구 · 재정지 후에도 예전 정지 기간 때문에 자동 복구가 늦어지지 않도록)
+		adminMemberMapper.closeOpenSuspensions(userNums);
+
 		// 2. [SANCTIONS 테이블] 이력 기록용 액션 이름 만들기
 		// 삼항 연산자를 써서 status 값에 따라 이름을 딱딱 정해줌!
 		String statusName = (status == 1) ? "정상복구" : (status == 2) ? "정지" : "강제탈퇴";
@@ -51,7 +54,7 @@ public class AdminMemberService {
 		// 3. [SANCTIONS 테이블] 정지/탈퇴/복구 '무조건' 이력 남기기 (if문 삭제됨!)
 		for (int userNum : userNums) {
 			// 파라미터 5개 꽉꽉 채워서 매퍼로 토스!
-			adminMemberMapper.insertStatusHistory(userNum, suspendDays, reason, status, statusName);
+			adminMemberMapper.insertStatusHistory(userNum, suspendDays, reason, status, statusName, adminNum);
 		}
 	}
 

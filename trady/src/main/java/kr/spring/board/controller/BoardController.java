@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.servlet.http.HttpServletRequest;
+import kr.spring.bannedword.service.BannedWordService;
 import kr.spring.board.service.BoardService;
 import kr.spring.board.vo.BoardReplyVO;
 import kr.spring.board.vo.BoardVO;
@@ -40,11 +41,20 @@ public class BoardController {
 
 	private final BoardService boardService;
 	private final MemberService memberService;
+	private final BannedWordService bannedWordService;
 
-	public BoardController(BoardService boardService, @Qualifier("memberServiceImpl") MemberService memberService) {
+	public BoardController(BoardService boardService, @Qualifier("memberServiceImpl") MemberService memberService,
+			BannedWordService bannedWordService) {
 
 		this.boardService = boardService;
 		this.memberService = memberService;
+		this.bannedWordService = bannedWordService;
+	}
+
+	// 금칙어가 있으면 "bannedWord:단어" (화면에서 안내 문구로 바꿔 보여 줌), 없으면 null
+	private String bannedResult(String... texts) {
+		String word = bannedWordService.findBannedWord(texts);
+		return word == null ? null : "bannedWord:" + word;
 	}
 
 	/*
@@ -783,6 +793,11 @@ public class BoardController {
 			return "emptyContent";
 		}
 
+		String banned = bannedResult(title, content);
+		if (banned != null) {
+			return banned;
+		}
+
 		String selectedCategory = normalizeCategory(category);
 
 		String region = null;
@@ -847,6 +862,11 @@ public class BoardController {
 
 		if (board == null || !loginMember.getUserNum().equals(board.getUserNum())) {
 			return "forbidden";
+		}
+
+		String banned = bannedResult(title, content);
+		if (banned != null) {
+			return banned;
 		}
 
 		String oldPhoto = board.getPhoto();
@@ -936,6 +956,11 @@ public class BoardController {
 			return "notFound";
 		}
 
+		String banned = bannedResult(reply.getContent());
+		if (banned != null) {
+			return banned;
+		}
+
 		reply.setBoardNum(boardNum);
 
 		reply.setUserNum(loginMember.getUserNum());
@@ -965,6 +990,11 @@ public class BoardController {
 
 		if (reply.getContent() == null || reply.getContent().trim().isEmpty()) {
 			return "emptyContent";
+		}
+
+		String banned = bannedResult(reply.getContent());
+		if (banned != null) {
+			return banned;
 		}
 
 		boolean updated = boardService.modifyReply(replyNum, loginMember.getUserNum(), reply.getContent().trim());

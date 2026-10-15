@@ -27,8 +27,12 @@ public interface AdminMemberMapper {
 	// ==========================================
 	void insertStatusHistory(@Param("userNum") int userNum, @Param("suspendDays") int suspendDays,
 			@Param("reason") String reason, @Param("status") int status, // ★ 추가됨: 상태값 (1, 2, 9)
-			@Param("statusName") String statusName // ★ 추가됨: 액션 유형명 (정상복구, 정지, 강제탈퇴)
+			@Param("statusName") String statusName, // ★ 추가됨: 액션 유형명 (정상복구, 정지, 강제탈퇴)
+			@Param("adminNum") Long adminNum // 처리한 관리자 번호
 	);
+
+	// 진행 중인 정지의 종료 시각을 지금으로 바꿈 (상태 변경 직전에 호출)
+	int closeOpenSuspensions(@Param("userNums") List<Integer> userNums);
 
 	// ==========================================
 	// ★ 추가됨: 회원 상세 정보 조회 (회원 번호로 1명만 딱 가져오기)
@@ -45,4 +49,10 @@ public interface AdminMemberMapper {
 
 	// ★ 추가됨: 최근 로그인 시간 업데이트
 	void updateLastLogin(@Param("userId") String userId);
+
+	// 로그인 확인용: 정지 기간이 이미 끝난 회원이면 바로 정상으로 복구 (자동 복구 스케줄러와 같은 기준)
+	int restoreIfSuspendEnded(long userNum);
+
+	// 로그인 확인용: 정지 해제 예정 시각 (기록이 없으면 null)
+	String selectSuspendEnd(long userNum);
 }

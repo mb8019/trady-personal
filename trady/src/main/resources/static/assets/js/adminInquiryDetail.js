@@ -39,8 +39,14 @@ $(function() {
             return;
         }
 
-        location.href =
-            '/admin/inquiry/delete?inqNum=' + inqNum;
+        // POST + CSRF 토큰으로 삭제 요청 (답변 폼에 있는 토큰 사용)
+        const csrf = document.querySelector('input[name="_csrf"]');
+        const form = $('<form method="post" action="/admin/inquiry/delete"></form>');
+        form.append($('<input type="hidden" name="inqNum">').val(inqNum));
+        if (csrf) {
+            form.append($('<input type="hidden" name="_csrf">').val(csrf.value));
+        }
+        form.appendTo('body').submit();
     });
 
 });

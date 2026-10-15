@@ -1,3 +1,8 @@
+// 화면에 넣는 글자 이스케이프 (사유 등에 < > 가 있어도 그대로 보이도록)
+function esc(v) {
+	return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 // 1. [이력보기] 버튼 클릭 시 우측 패널(모달) 열기 & 데이터 통신
 function openRightPanel(userNum, nickname) {
 	// 1-1. 패널 헤더에 선택한 유저 닉네임 꽂아주기
@@ -16,22 +21,24 @@ function openRightPanel(userNum, nickname) {
 			} else {
 				// 1-4. 배열(List)로 넘어온 이력 데이터를 반복문으로 돌면서 테이블 행(tr) 만들기
 				data.forEach(item => {
-					// 기간이 null이면 '영구', 아니면 'N일'로 텍스트 가공
-					let periodText = item.period ? `${item.period}일` : '<span style="color:#901e2e; font-weight:bold;">영구</span>';
+					// 기간: 정지만 'N일'(없으면 영구), 정상복구 · 강제탈퇴는 기간이 없으므로 '-'
+					const type = item.actionType || '-';
+					let periodText = type !== '정지' ? '-'
+						: (item.period ? `${item.period}일` : '<span style="color:#901e2e; font-weight:bold;">영구</span>');
 					
-					// 처리자가 없으면 '시스템' 자동 처리로 방어
-					let adminText = item.adminNickname ? item.adminNickname : '시스템';
+					// 처리한 관리자 닉네임 (예전 이력은 기록이 없어 '-')
+					let adminText = item.adminNickname ? esc(item.adminNickname) : '-';
 
-					// 뱃지 색상 동적 처리 (영구제재면 빨간색, 일반 정지면 주황색)
-					let badgeClass = item.period ? 'badge-warning' : 'badge-danger';
+					// 뱃지 색상 동적 처리 (탈퇴 · 영구 정지는 빨간색, 기간 정지는 주황색, 정상복구는 기본색)
+					let badgeClass = type === '정상복구' ? 'badge-success' : (type === '정지' && item.period ? 'badge-warning' : 'badge-danger');
 
 					// 행(tr) HTML 조립
 					let tr = `
 						<tr>
-							<td>${item.createdAt}</td>
-							<td><span class="badge ${badgeClass}">${item.actionType}</span></td>
+							<td>${esc(item.createdAt)}</td>
+							<td><span class="badge ${badgeClass}">${esc(type)}</span></td>
 							<td>${periodText}</td>
-							<td style="text-align: left;">${item.reason}</td>
+							<td style="text-align: left;">${esc(item.reason)}</td>
 							<td>${adminText}</td>
 						</tr>
 					`;

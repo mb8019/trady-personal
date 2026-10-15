@@ -195,16 +195,19 @@ function openSanctionModal(userNum, nickname) {
 			data.forEach(item => {
 				const tr = document.createElement('tr');
 
+				// 서버(AdminSanctionVO)는 구분을 actionType, 정지 일수를 period 로 보냄
+				const type = item.actionType || '-';
 				// 정지 기간 표시 로직 (정지일 때만 일수 표시, 아니면 '-')
-				let daysTxt = (item.statusName === '정지') ? `${item.suspendDays}일` : '-';
+				let daysTxt = (type === '정지' && item.period != null) ? `${item.period}일` : '-';
 				// 영구 정지(9999 등) 처리 센스
-				if (item.suspendDays >= 9999) daysTxt = '영구';
+				if (item.period >= 9999) daysTxt = '영구';
+				const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 				tr.innerHTML = `
-                    <td>${item.createdAt}</td>
-                    <td><span class="status-badge status-${item.statusName === '정상복구' ? '1' : (item.statusName === '정지' ? '2' : '9')}">${item.statusName}</span></td>
+                    <td>${esc(item.createdAt)}</td>
+                    <td><span class="status-badge status-${type === '정상복구' ? '1' : (type === '정지' ? '2' : '9')}">${esc(type)}</span></td>
                     <td>${daysTxt}</td>
-                    <td style="text-align:left; padding-left:10px;">${item.reason || '사유 없음'}</td>
+                    <td style="text-align:left; padding-left:10px;">${esc(item.reason || '사유 없음')}</td>
                 `;
 				tbody.appendChild(tr);
 			});

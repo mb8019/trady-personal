@@ -72,4 +72,7 @@ server:
       charset: UTF-8
       enabled: true
       force: true
+    session:
+      cookie:
+        same-site: lax # 다른 사이트에서 보낸 POST 요청에는 로그인 쿠키가 실리지 않음 (/api/** 는 CSRF 토큰 검사 생략)
 

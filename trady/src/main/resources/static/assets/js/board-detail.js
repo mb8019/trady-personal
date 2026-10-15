@@ -148,6 +148,17 @@ document.addEventListener('DOMContentLoaded', function() {
 			return false;
 		}
 
+		// 금칙어: 서버가 "bannedWord:단어"로 알려 줌
+		if (typeof result === 'string' && result.startsWith('bannedWord:')) {
+
+			alert(
+				'사용할 수 없는 단어(' + result.slice(11)
+				+ ')가 들어 있어요. 고쳐서 다시 시도해 주세요.'
+			);
+
+			return false;
+		}
+
 		if (result !== 'ok') {
 
 			alert(

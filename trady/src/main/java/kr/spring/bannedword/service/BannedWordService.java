@@ -20,4 +20,12 @@ public interface BannedWordService {
     
     // 4. 금칙어 검사기
     public String checkBannedWord(String content);
+
+    // 5. 여러 입력(제목 · 본문 등)을 한 번에 검사: 처음 발견한 금칙어, 없으면 null
+    public String findBannedWord(String... texts);
+
+    // 금칙어가 있을 때 화면에 보여 줄 안내 문구
+    public static String message(String word) {
+        return "사용할 수 없는 단어(" + word + ")가 들어 있어요. 고쳐서 다시 시도해 주세요.";
+    }
 }

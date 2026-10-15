@@ -41,7 +41,8 @@ import lombok.ToString;
  */
 @Getter
 @Setter
-@ToString(exclude = {"photo"})
+// 로그에 비밀번호(암호화 값) · 연락처가 찍히지 않도록 toString에서 제외
+@ToString(exclude = {"photo", "password", "now_passwd", "phone", "email"})
 public class MemberVO{
  
 	  private Long userNum;

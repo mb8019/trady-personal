@@ -29,6 +29,13 @@ public class MyPageService {
         myPageMapper.updateProfile(userId, nickname, email, phone);
     }
 
+    /** 입력한 현재 비밀번호가 맞는지 (비밀번호 변경 전 본인 확인) */
+    public boolean checkPassword(String userId, String rawPassword) {
+        if (rawPassword == null || rawPassword.isEmpty()) return false;
+        String encoded = myPageMapper.selectPassword(userId);
+        return encoded != null && passwordEncoder.matches(rawPassword, encoded);
+    }
+
     @Transactional
     public void updatePassword(String userId, String rawPassword) {
         myPageMapper.updatePassword(userId, passwordEncoder.encode(rawPassword));

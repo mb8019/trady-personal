@@ -3,6 +3,7 @@ package kr.spring.category.controller;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -55,7 +56,18 @@ public class RestCategoryController {
 			map.put("result", "hasChild");
 			return map;
 		}
-		categoryService.deleteCategory(cateNum);
+		// 이 카테고리로 등록된 상품이 있으면 DB 오류(500) 대신 안내 (화면은 hasItem 문구를 이미 갖고 있음)
+		if(categoryService.hasItems(cateNum)) {
+			map.put("result", "hasItem");
+			return map;
+		}
+		try {
+			categoryService.deleteCategory(cateNum);
+		} catch (DataIntegrityViolationException e) {
+			// 다른 데이터가 아직 이 카테고리를 참조하는 경우
+			map.put("result", "hasItem");
+			return map;
+		}
 		map.put("result", "success");
 		return map;
 	}

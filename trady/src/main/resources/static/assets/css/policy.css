@@ -1,0 +1,14 @@
+/* ===== 회사소개 · 이용약관 · 개인정보처리방침 (policy.html) ===== */
+.pol-doc{background:#fff;border:1px solid #f0e8ea;border-radius:20px;padding:30px 34px;line-height:1.75;color:#3a3133;font-size:15px;}
+.pol-doc h2{font-size:22px;font-weight:800;margin:0 0 14px;color:#2a2122;}
+.pol-doc h3{font-size:16px;font-weight:800;margin:24px 0 6px;color:#2a2122;}
+.pol-doc p{margin:0 0 8px;}
+.pol-doc ul{margin:0 0 8px;padding-left:20px;}
+.pol-doc li{margin:2px 0;}
+.pol-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0;}
+.pol-card{background:#FAF8F9;border:1px solid #f4eef0;border-radius:16px;padding:20px;}
+.pol-card .i{font-size:26px;}
+.pol-card .t{font-size:16px;font-weight:800;margin-top:8px;color:#2a2122;}
+.pol-card .s{font-size:13.5px;color:#8a8082;margin-top:4px;line-height:1.6;}
+.pol-note{font-size:13.5px;color:#a3939a;}
+@media (max-width:720px){.pol-cards{grid-template-columns:1fr;}.pol-doc{padding:22px 20px;}}

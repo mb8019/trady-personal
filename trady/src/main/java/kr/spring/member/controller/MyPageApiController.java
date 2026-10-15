@@ -38,6 +38,21 @@ public class MyPageApiController {
                 ? ((body.get("photo") == null || body.get("photo").isBlank()) ? null : body.get("photo"))
                 : null;
 
+        // 필수 항목 (DB에서 NOT NULL): 비우고 저장하면 DB 오류가 나므로 미리 안내
+        if (isBlank(nickname) || isBlank(email) || isBlank(phone)) {
+            return ResponseEntity.badRequest().body(Map.of("ok", false, "msg", "닉네임 · 이메일 · 휴대폰 번호를 모두 입력해 주세요."));
+        }
+        // 비밀번호 변경은 다른 정보를 저장하기 전에 확인 (실패하면 아무것도 바꾸지 않음)
+        if (newPw != null && !newPw.isBlank()) {
+            if (newPw.length() < 8) {
+                return ResponseEntity.badRequest().body(Map.of("ok", false, "msg", "비밀번호는 8자 이상이어야 합니다."));
+            }
+            // 로그인된 화면만으로 비밀번호를 바꾸지 못하도록 현재 비밀번호 확인
+            if (!myPageService.checkPassword(userId, body.get("currentPassword"))) {
+                return ResponseEntity.badRequest().body(Map.of("ok", false, "msg", "현재 비밀번호가 일치하지 않습니다."));
+            }
+        }
+
         // 닉네임 · 이메일 · 휴대폰은 USERS 유니크 제약이 있어 저장 전에 확인 (500 대신 안내 문구)
         String duplicate = myPageService.findDuplicate(userId, nickname, email, phone);
         if (duplicate != null) {
@@ -62,9 +77,6 @@ public class MyPageApiController {
         }
 
         if (newPw != null && !newPw.isBlank()) {
-            if (newPw.length() < 8) {
-                return ResponseEntity.badRequest().body(Map.of("ok", false, "msg", "비밀번호는 8자 이상이어야 합니다."));
-            }
             myPageService.updatePassword(userId, newPw);
         }
         return ResponseEntity.ok(Map.of("ok", true));
@@ -81,4 +93,5 @@ public class MyPageApiController {
     }
 
     private String trim(String s) { return s == null ? null : s.trim(); }
+    private boolean isBlank(String s) { return s == null || s.isBlank(); }
 }

@@ -5,7 +5,8 @@
 	<meta charset="UTF-8">
 	<meta name="csrf-header" th:content="${_csrf.headerName}" />
 	<meta name="csrf-token" th:content="${_csrf.token}">
-	<title layout:title-pattern="$LAYOUT_TITLE > $CONTENT_TITLE">SpringPage</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title layout:title-pattern="$LAYOUT_TITLE — $CONTENT_TITLE">Trady</title>
 	<link rel="stylesheet" th:href="@{/assets/css/common.css}" type="text/css">
 	<th:block layout:fragment="pageCss"></th:block>   
 </head>
@@ -21,6 +22,10 @@
     <div id="main_footer" th:insert="fragments/footer::footer"></div>
     <!-- footer 끝 -->
 </div>
+<!-- 헤더(지역 선택 · 검색 · 메뉴)가 다른 화면과 똑같이 동작하도록 공통 스크립트 로드 -->
+<script th:src="@{/assets/js/regions.js}"></script>
+<script th:src="@{/assets/js/common.js}"></script>
+<script>tradyInitHeader('');</script>
 <th:block layout:fragment="pageScript"></th:block>
 </body>
 </html>

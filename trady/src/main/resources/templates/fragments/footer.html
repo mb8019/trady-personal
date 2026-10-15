@@ -10,7 +10,7 @@
       <a sec:authorize="isAuthenticated()" th:href="@{/customer/inquiry/list}">1:1 문의</a>
       <a sec:authorize="isAnonymous()" href="javascript:void(0)" onclick="alert('로그인 후 이용 가능합니다.'); location.href='/member/login';">1:1 문의</a>
     </div>
-    <div class="ft-col"><h4>회사</h4><a href="#">회사소개</a><a href="#">이용약관</a><a href="#">개인정보처리방침</a></div>
+    <div class="ft-col"><h4>회사</h4><a href="/policy.html#about">회사소개</a><a href="/policy.html#terms">이용약관</a><a href="/policy.html#privacy">개인정보처리방침</a></div>
   </div>
   <div class="ft-bottom"><div>© 2026 Trady. All rights reserved.</div></div>
 </footer>

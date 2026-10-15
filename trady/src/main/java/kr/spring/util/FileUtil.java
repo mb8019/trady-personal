@@ -6,6 +6,8 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 import javax.imageio.ImageIO;
@@ -19,35 +21,57 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class FileUtil {
-	//업로드 상대 경로 
-	private static final String UPLOAD_PATH = "/assets/upload";
+	/*
+	 * 업로드 파일 저장 폴더 (/assets/upload/** 주소로 제공, AppConfig 참고)
+	 * jar로 실행하면 getRealPath가 실행할 때마다 새로 생기는 임시 폴더를 가리켜 저장이 실패하거나 재배포 때 사라졌음.
+	 * 그래서 jar 밖의 고정 폴더에 저장: 환경 변수 TRADY_UPLOAD_DIR, 없으면 홈 폴더의 trady-upload
+	 */
+	private static final File UPLOAD_DIR = resolveUploadDir();
+	// 게시글 · 프로필 사진으로 받을 수 있는 확장자 (그 밖의 파일이 /assets/upload 로 제공되지 않도록)
+	private static final Set<String> IMAGE_EXT = Set.of(".jpg", ".jpeg", ".png", ".gif", ".webp");
+
+	private static File resolveUploadDir() {
+		String dir = System.getenv("TRADY_UPLOAD_DIR");
+		if (dir == null || dir.isBlank()) dir = System.getProperty("user.home") + File.separator + "trady-upload";
+		File f = new File(dir);
+		f.mkdirs();
+		return f;
+	}
+
+	public static File getUploadDir() {
+		return UPLOAD_DIR;
+	}
+
+	/** 이미지 파일(확장자 기준)인지 */
+	public static boolean isImage(MultipartFile file) {
+		return file != null && IMAGE_EXT.contains(extension(file.getOriginalFilename()));
+	}
+
+	private static String extension(String name) {
+		if (name == null || name.lastIndexOf('.') < 0) return "";
+		return name.substring(name.lastIndexOf('.')).toLowerCase(Locale.ROOT);
+	}
 
 	//파일 업로드 처리
 	public static String createFile(HttpServletRequest request,MultipartFile file) throws IllegalStateException, IOException{
-		//컨텍스트 루트상의 절대 경로 구하기
-		String path = request.getServletContext().getRealPath(UPLOAD_PATH);
 		String filename = null;
 		if(file!=null && !file.isEmpty()) {
-			//파일명이 중복되지 않도록 파일명 변경
-			//원래 파일명을 보존하지 않을 경우
-			filename = UUID.randomUUID()+file.getOriginalFilename().substring(file.getOriginalFilename().lastIndexOf("."));
-			//_ 이후에 원래 파일명을 보존할 경우
-			//filename = UUID.randomUUID()+"_"+file.getOriginalFilename();
-			file.transferTo(new File(path+"/"+filename));
+			if (!isImage(file)) throw new IllegalArgumentException("이미지 파일만 올릴 수 있습니다.");
+			//파일명이 중복되지 않도록 파일명 변경 (확장자만 유지)
+			filename = UUID.randomUUID() + extension(file.getOriginalFilename());
+			file.transferTo(new File(UPLOAD_DIR, filename));
 		}
 		return filename;
 	}
 	//파일 삭제
 	public static void removeFile(HttpServletRequest request, String filename) {
 		if(filename!=null) {
-			//컨텍스트 루트상의 절대 경로 구하기
-			String path = request.getServletContext().getRealPath(UPLOAD_PATH);
-			File file = new File(path+"/"+filename);
+			File file = new File(UPLOAD_DIR, new File(filename).getName());
 			if(file.exists()) file.delete();
 		}
 	}
 	public static String createThumbnail(HttpServletRequest request, String uploadedFile,int thumbnailWidth, int thumbnailHeight){
-		String path = request.getServletContext().getRealPath(UPLOAD_PATH);
+		String path = UPLOAD_DIR.getPath();
 		String thumbnailFile = "s" + uploadedFile;
 		int index = uploadedFile.lastIndexOf(".");
 		if(index !=-1){//썸네일의 확장자는 jpg로 변경

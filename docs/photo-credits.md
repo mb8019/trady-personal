@@ -2,6 +2,7 @@
 
 배포 서버의 예시 상품 · 게시글에 넣은 사진입니다. 모두 [Unsplash](https://unsplash.com)의 무료 사진으로,
 [Unsplash License](https://unsplash.com/license)에 따라 무료로 사용할 수 있습니다 (출처 표기는 의무가 아니지만 아래에 남겨 둡니다).
+커뮤니티 글 28 · 29번(FM 전술)의 사진은 작성자가 올린 원본 캡처입니다.
 
 | 쓰인 곳 | 파일 (static 기준) | 사진작가 | 원본 |
 | --- | --- | --- | --- |
@@ -28,6 +29,4 @@
 | 커뮤니티 글 2 | `assets/upload/sample-board-2.jpg` | Kumiko SHIMIZU | https://unsplash.com/photos/white-cloud-sky-lNxMcE8mvIM |
 | 커뮤니티 글 8 (거래 후기) | `assets/upload/sample-board-8.jpg` | Brandable Box | https://unsplash.com/photos/shallow-focus-photo-of-brown-cardboard-box-8mCsyImZRGY |
 | 커뮤니티 글 9 | `assets/upload/sample-board-9.jpg` | Adam Borkowski | https://unsplash.com/photos/cars-on-road-during-night-time-s1oMlP-RlqU |
-| 커뮤니티 글 28 (FM 전술) | `assets/upload/sample-board-28.jpg` | jasper benning | https://unsplash.com/photos/white-game-board-Ri4FXmD7DPM |
-| 커뮤니티 글 29 (FM 전술) | `assets/upload/sample-board-29.jpg` | Timothy Tan | https://unsplash.com/photos/green-sports-court-illustration-PAe2UhGo-S4 |
 | 커뮤니티 글 30 | `assets/upload/sample-board-30.jpg` | Cytonn Photography | https://unsplash.com/photos/two-people-shaking-hands-n95VMLxqM2I |

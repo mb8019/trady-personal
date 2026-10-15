@@ -806,6 +806,9 @@ public class BoardController {
 		board.setContent(content.trim());
 
 		if (photo != null && !photo.isEmpty()) {
+			if (!FileUtil.isImage(photo)) {
+				return "invalidPhoto";
+			}
 			board.setPhoto(FileUtil.createFile(request, photo));
 		}
 
@@ -850,6 +853,9 @@ public class BoardController {
 		String newPhoto = oldPhoto;
 
 		if (photo != null && !photo.isEmpty()) {
+			if (!FileUtil.isImage(photo)) {
+				return "invalidPhoto";
+			}
 			newPhoto = FileUtil.createFile(request, photo);
 		}
 

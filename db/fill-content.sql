@@ -160,11 +160,12 @@ UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-24.jpg') WHERE ITE
 UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-25.jpg') WHERE ITEM_NUM = 25 AND THUMBNAIL IS NULL;
 UPDATE ITEMS SET THUMBNAIL = TO_CLOB('/assets/img/sample/item-26.jpg') WHERE ITEM_NUM = 26 AND THUMBNAIL IS NULL;
 -- 게시글: 예전 PC에만 있던 업로드 파일을 가리켜 깨져 보이던 사진만 바꿈 (파일은 static/assets/upload/ 에 포함)
+-- 28 · 29번(FM 전술)은 원본 캡처를 찾아 앱에 포함했으므로 원래 파일명을 그대로 사용 (예시 사진으로 바꿨던 경우 되돌림)
+UPDATE BOARDS SET PHOTO = '44737b03-522d-4e5c-97d6-dd0339e4782a.png' WHERE BOARD_NUM = 28 AND PHOTO = 'sample-board-28.jpg';
+UPDATE BOARDS SET PHOTO = 'e0a5489e-75a3-43bf-a95f-f9fa9ba2a1bb.png' WHERE BOARD_NUM = 29 AND PHOTO = 'sample-board-29.jpg';
 UPDATE BOARDS SET PHOTO = 'sample-board-2.jpg' WHERE BOARD_NUM = 2 AND PHOTO = '4e495f42-ce71-4a41-9dd1-b0f789e14e47.gif';
 UPDATE BOARDS SET PHOTO = 'sample-board-8.jpg' WHERE BOARD_NUM = 8 AND PHOTO = 'e2d6d453-5117-443a-86c8-9aad15a11e46.png';
 UPDATE BOARDS SET PHOTO = 'sample-board-9.jpg' WHERE BOARD_NUM = 9 AND PHOTO = 'f2752b54-aa1f-42a6-a46f-f027a5dbd441.png';
-UPDATE BOARDS SET PHOTO = 'sample-board-28.jpg' WHERE BOARD_NUM = 28 AND PHOTO = '44737b03-522d-4e5c-97d6-dd0339e4782a.png';
-UPDATE BOARDS SET PHOTO = 'sample-board-29.jpg' WHERE BOARD_NUM = 29 AND PHOTO = 'e0a5489e-75a3-43bf-a95f-f9fa9ba2a1bb.png';
 UPDATE BOARDS SET PHOTO = 'sample-board-30.jpg' WHERE BOARD_NUM = 30 AND PHOTO = '55e719bd-2df7-4f30-8629-4bb285fc9b13.png';
 
 -- 도서 카테고리의 '고은' 태그 삭제 (사람 이름이라 카테고리로 맞지 않음). 혹시 이 태그로 등록된 상품이 있으면 '도서'로 옮김

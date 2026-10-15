@@ -269,6 +269,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
 				return;
 
+			case 'invalidPhoto':
+
+				alert(
+					'사진은 이미지 파일(jpg, png, gif, webp)만 올릴 수 있습니다.'
+				);
+
+				return;
+
 			case 'emptyTitle':
 
 				alert(

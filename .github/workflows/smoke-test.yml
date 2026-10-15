@@ -110,6 +110,15 @@ jobs:
           code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 -X DELETE "$B/api/items/999999999")
           echo "  $code DELETE /api/items/999999999"; [ "$code" = 401 ] || { echo "  FAIL"; fail=1; }
 
+          echo "== 6. 사진 (업로드 폴더 · 예시 사진)"
+          # 업로드 사진은 jar 밖 고정 폴더에 저장되어야 재배포 후에도 남음
+          UP="${TRADY_UPLOAD_DIR:-$HOME/trady-upload}"
+          if [ -d "$UP" ] && [ -w "$UP" ]; then echo "  OK 업로드 폴더 $UP ($(ls "$UP" | wc -l)개)"; else echo "  FAIL 업로드 폴더 없음: $UP"; fail=1; fi
+          for p in /assets/img/sample/item-1.jpg /assets/upload/sample-board-2.jpg; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$B$p")
+            echo "  $code $p"; [ "$code" = 200 ] || fail=1
+          done
+
           if [ "$fail" = 0 ]; then echo "== 전체 통과"; else echo "== 실패 항목 있음"; fi
           exit $fail
           EOF

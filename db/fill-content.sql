@@ -1,4 +1,4 @@
--- 배포 서버 DB: 백업 파일에 본문이 없어 안내 문구로 채워 둔 글에 예시 본문을 넣고, 사진이 없거나 깨진 곳에 예시 사진을 넣고, 도서 카테고리의 '고은' 태그를 정리
+-- 배포 서버 DB: 백업 파일에 본문이 없어 안내 문구로 채워 둔 글에 예시 본문을 넣고, 사진이 없거나 깨진 곳에 예시 사진을 넣고, 테스트하며 남은 의미 없는 제목 · 댓글을 바꾸고, 도서 카테고리의 '고은' 태그를 정리
 -- 안내 문구 · 빈 사진 · 깨진 사진이 그대로 남은 행만 바꾸므로 여러 번 실행해도 안전 (이미 고쳐 쓴 글은 그대로 둠)
 -- 실행: Actions 탭 > Fill Sample Content
 SET DEFINE OFF
@@ -168,6 +168,26 @@ UPDATE BOARDS SET PHOTO = 'sample-board-8.jpg' WHERE BOARD_NUM = 8 AND PHOTO = '
 UPDATE BOARDS SET PHOTO = 'sample-board-9.jpg' WHERE BOARD_NUM = 9 AND PHOTO = 'f2752b54-aa1f-42a6-a46f-f027a5dbd441.png';
 UPDATE BOARDS SET PHOTO = 'sample-board-30.jpg' WHERE BOARD_NUM = 30 AND PHOTO = '55e719bd-2df7-4f30-8629-4bb285fc9b13.png';
 
+-- 팀 테스트 중에 남은 의미 없는 제목 · 댓글(ㅁㄴㅇ, 하하 등)을 글 내용 · 사진에 맞는 문장으로 바꿈 (원래 문구 그대로일 때만)
+UPDATE BOARDS SET TITLE = '오늘 하늘 정말 맑네요' WHERE BOARD_NUM = 2 AND TITLE = '하하';
+UPDATE BOARDS SET TITLE = '퇴근길 다들 고생 많으셨어요' WHERE BOARD_NUM = 9 AND TITLE = 'ㅁㄴㅇ';
+UPDATE BOARDS SET TITLE = '오랜만에 동네 소식 궁금해요' WHERE BOARD_NUM = 27 AND TITLE = 'ㅁㄴㅇㅁ';
+UPDATE BOARDS SET TITLE = '오늘 거래 기분 좋게 마쳤어요' WHERE BOARD_NUM = 30 AND TITLE = '하하하하하';
+UPDATE ITEMS SET TITLE = '폴더블 스마트폰 판매합니다' WHERE ITEM_NUM = 22 AND TITLE = '로딩중';
+UPDATE ITEMS SET TITLE = '사무용 데스크톱 컴퓨터 팝니다' WHERE ITEM_NUM = 25 AND TITLE = '컴퓨터파라요';
+UPDATE ITEMS SET TITLE = '중고 노트북 판매합니다' WHERE ITEM_NUM = 26 AND TITLE = '허위매물';
+UPDATE ITEMS SET TITLE = '공기계 스마트폰 판매' WHERE ITEM_NUM = 27 AND TITLE = 'ddd';
+UPDATE NOTICE SET TITLE = 'Trady 서비스 개선 안내' WHERE NOTICE_NUM = 81 AND TITLE = 'ㅇㅇㅇ';
+UPDATE BOARD_REPLIES SET CONTENT = '사진은 오늘 아침에 찍었어요 :)' WHERE REPLY_NUM = 2 AND CONTENT = 'ㅁㅁ';
+UPDATE BOARD_REPLIES SET CONTENT = '다들 좋은 하루 보내세요~' WHERE REPLY_NUM = 3 AND CONTENT = '노잼';
+UPDATE BOARD_REPLIES SET CONTENT = '판매자분이 친절하셔서 더 좋았어요.' WHERE REPLY_NUM = 4 AND CONTENT = 'ㅁㄴㅇ';
+UPDATE BOARD_REPLIES SET CONTENT = '댓글로 동네 소식 많이 알려 주세요!' WHERE REPLY_NUM = 15 AND CONTENT = 'ㅁㄴㅇ';
+UPDATE BOARD_REPLIES SET CONTENT = '산책하기 딱 좋은 날씨네요.' WHERE REPLY_NUM = 16 AND CONTENT = 'ㅁㄴㅇ';
+UPDATE BOARD_REPLIES SET CONTENT = '맞아요, 저도 현장에서 꼭 켜 보고 사요.' WHERE REPLY_NUM = 17 AND CONTENT = 'asdasd';
+UPDATE BOARD_REPLIES SET CONTENT = '혹시 옷걸이 아직 남아 있나요?' WHERE REPLY_NUM = 22 AND CONTENT = 'ㅁㄴㅇ';
+UPDATE BOARD_REPLIES SET CONTENT = '내일 저녁에 받으러 가도 될까요?' WHERE REPLY_NUM = 23 AND CONTENT = 'ㅁㄴㅇ';
+UPDATE REVIEWS SET CONTENT = '시간 약속 잘 지켜 주셨어요. 좋은 거래였습니다.' WHERE REVIEW_NUM = 7 AND CONTENT = 'ㅇㅇ';
+
 -- 도서 카테고리의 '고은' 태그 삭제 (사람 이름이라 카테고리로 맞지 않음). 혹시 이 태그로 등록된 상품이 있으면 '도서'로 옮김
 UPDATE ITEMS SET CATE_NUM = (SELECT MIN(c.CATE_NUM) FROM CATEGORIES c WHERE c.NAME = '도서' AND c.PARENT_NUM = (SELECT MIN(p.CATE_NUM) FROM CATEGORIES p WHERE p.NAME = '도서' AND p.PARENT_NUM IS NULL))
  WHERE CATE_NUM IN (SELECT g.CATE_NUM FROM CATEGORIES g WHERE g.NAME = '고은')
@@ -181,4 +201,5 @@ COMMIT;
 SET HEADING OFF PAGESIZE 0
 SELECT '안내 문구가 남은 글: 게시글 ' || (SELECT COUNT(*) FROM BOARDS WHERE DBMS_LOB.COMPARE(CONTENT, TO_CLOB('(백업에서 복구되지 않은 내용입니다)')) = 0) || ', 상품 ' || (SELECT COUNT(*) FROM ITEMS WHERE DBMS_LOB.COMPARE(CONTENT, TO_CLOB('(백업에서 복구되지 않은 내용입니다)')) = 0) || ', 공지 ' || (SELECT COUNT(*) FROM NOTICE WHERE DBMS_LOB.COMPARE(CONTENT, TO_CLOB('(백업에서 복구되지 않은 내용입니다)')) = 0) || ', FAQ ' || (SELECT COUNT(*) FROM FAQ WHERE DBMS_LOB.COMPARE(ANSWER, TO_CLOB('(백업에서 복구되지 않은 내용입니다)')) = 0) || ', 문의 ' || (SELECT COUNT(*) FROM INQUIRIES WHERE DBMS_LOB.COMPARE(CONTENT, TO_CLOB('(백업에서 복구되지 않은 내용입니다)')) = 0) FROM DUAL;
 SELECT '''고은'' 카테고리: ' || COUNT(*) || '개' FROM CATEGORIES WHERE NAME = '고은';
+SELECT '테스트 문구가 남은 곳: ' || ((SELECT COUNT(*) FROM BOARDS WHERE IS_DELETED = 0 AND TITLE IN ('하하', 'ㅁㄴㅇ', 'ㅁㄴㅇㅁ', '하하하하하')) + (SELECT COUNT(*) FROM ITEMS WHERE TITLE IN ('로딩중', '컴퓨터파라요', '허위매물', 'ddd') AND IS_DELETED <> 1) + (SELECT COUNT(*) FROM NOTICE WHERE TITLE = 'ㅇㅇㅇ') + (SELECT COUNT(*) FROM BOARD_REPLIES WHERE IS_DELETED = 0 AND REPLY_NUM IN (2, 3, 4, 15, 16, 17, 22, 23) AND CONTENT IN ('ㅁㅁ', '노잼', 'ㅁㄴㅇ', 'asdasd')) + (SELECT COUNT(*) FROM REVIEWS WHERE CONTENT = 'ㅇㅇ')) || '곳' FROM DUAL;
 SELECT '예시 사진: 상품 ' || (SELECT COUNT(*) FROM ITEMS WHERE DBMS_LOB.SUBSTR(THUMBNAIL, 19, 1) = '/assets/img/sample/') || ', 게시글 ' || (SELECT COUNT(*) FROM BOARDS WHERE PHOTO LIKE 'sample-board-%') FROM DUAL;

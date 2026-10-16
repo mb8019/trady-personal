@@ -3349,6 +3349,19 @@ function tradyReport(
    간단 토스트
    ========================================================= */
 
+/* AI 추천 카드 HTML (상품 상세 · 마이페이지 공통)
+   lines: [{ type: 'warn' | 'good' | 'info' | 'price' | 'tip' | 'count', text }] — 문장은 서버(RecommendService)가 만들어 줌 */
+function tradyAiCard(lines, sub) {
+	var ICON = { warn: '⚠️', good: '✅', info: 'ℹ️', price: '💰', tip: '💡', count: '📦' };
+	return '<div class="ai-card"><div class="ai-head"><span class="ai-tag">✨ AI 추천</span>' +
+		(sub ? '<span class="ai-sub">' + tradyEscape(sub) + '</span>' : '') + '</div>' +
+		(lines || []).map(function(l) {
+			var type = ICON[l.type] ? l.type : 'info';
+			return '<div class="ai-line ' + type + '"><span class="ic">' + ICON[type] + '</span><span>' + tradyEscape(l.text) + '</span></div>';
+		}).join('') + '</div>';
+}
+
+
 function tradyToast(msg) {
 
 	var t =

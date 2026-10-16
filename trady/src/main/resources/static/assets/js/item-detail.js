@@ -24,6 +24,17 @@ tradyInitHeader('market');
     return (dt.getMonth()+1)+'월 '+dt.getDate()+'일'; }
   function notFound(){ box.innerHTML = '<div class="empty" style="margin:40px auto;grid-column:1/-1"><div class="ico">📦</div><div class="t">상품을 찾을 수 없어요</div><div class="s">삭제되었거나 존재하지 않는 상품입니다</div></div>'; }
 
+  // AI 추천: 구매자에게는 판매자 신뢰도 + 평균가 비교, 판매자 본인에게는 평균가 비교 + 가격 조언
+  function loadAi(itemNum){
+    fetch('/api/items/'+itemNum+'/ai')
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(a){
+        var el = document.getElementById('dAi');
+        if(el && a && a.found && a.lines && a.lines.length) el.innerHTML = tradyAiCard(a.lines, a.mine ? '내 상품 가격 분석' : '판매자 · 가격 분석');
+      })
+      .catch(function(){});   // 추천은 부가 정보라 실패해도 화면은 그대로
+  }
+
   function render(v){
     var ic = iconFor(v.cateName);
     var mine = login.userNum != null && v.sellerNum != null && String(login.userNum)===String(v.sellerNum);
@@ -61,10 +72,13 @@ tradyInitHeader('market');
           '</div>'+
           '<div style="flex:1"><div class="nm">'+esc(v.sellerName||'판매자')+'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c3b4b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></div><div class="rg">'+esc(v.region||'')+'</div></div>'+
         '</a>'+
+        '<div id="dAi"></div>'+   // AI 추천 (판매자 신뢰도 · 평균가 대비 가격) — 아래 loadAi()가 채움
         actions +
         '<div class="d-desc-h">상품 설명</div><p class="d-desc">'+nl2br(v.content)+'</p>'+
         reportOrOwner +
       '</div>';
+
+    loadAi(v.itemNum);
 
     if(mine){
       var delBtn = document.getElementById('dDelete');

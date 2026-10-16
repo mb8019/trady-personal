@@ -84,7 +84,8 @@ tradyInitHeader('mypage');
       '<div style="flex:1"><div class="pname"><b>'+esc(d.user.name)+'</b><span>@'+esc(d.user.nickname)+'</span></div>'+
       '<div class="pfollow"><span><b style="color:#2a2122">0</b> 팔로워</span><span><b style="color:#2a2122">0</b> 팔로잉</span></div>'+
       '<div class="pbar-wrap"><div class="pbar-top"><span style="color:#8a8082">평점</span>'+rateHtml+'</div><div class="pbar"><i style="width:'+pct+'%"></i></div></div></div></div>'+
-      '<div class="stats">'+stat.map(function(s){return '<div class="stat"><div class="l">'+s[0]+'</div><div class="v" style="color:'+s[2]+'">'+s[1]+'</div></div>';}).join('')+'</div>';
+      '<div class="stats">'+stat.map(function(s){return '<div class="stat"><div class="l">'+s[0]+'</div><div class="v" style="color:'+s[2]+'">'+s[1]+'</div></div>';}).join('')+'</div>'+
+      (aiInfo && aiInfo.lines ? tradyAiCard(aiInfo.lines, '내 거래 분석') : '');
   }
   function viewListings(){
     return '<div class="mp-grid3">'+myListings.map(function(p){
@@ -262,6 +263,10 @@ tradyInitHeader('mypage');
     }).catch(function(){});
   }
 
-  loadMine(); loadWish(); loadReviews(); loadTrades(); loadAccount();
+  // AI 추천: 판매 · 구매 수와 판매 중인 물건의 평균 대비 가격 (프로필 탭 통계 아래)
+  var aiInfo = null;
+  function loadAi(){ fetch('/api/mypage/ai').then(function(r){return r.ok?r.json():null;}).then(function(a){ aiInfo=a; if(tab==='profile') render(); }).catch(function(){}); }
+
+  loadMine(); loadWish(); loadReviews(); loadTrades(); loadAccount(); loadAi();
   render();
 })();

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- AI 추천: 판매자 신뢰도 · 평균 시세 비교용 조회 (읽기 전용) -->
+<mapper namespace="kr.spring.recommend.dao.RecommendMapper">
+
+    <resultMap id="recItemMap" type="kr.spring.recommend.vo.RecommendItemVO">
+        <id property="itemNum" column="ITEM_NUM"/>
+        <result property="sellerNum" column="SELLER_NUM"/>
+        <result property="cateNum" column="CATE_NUM"/>
+        <result property="topCateNum" column="TOP_CATE_NUM"/>
+        <result property="subCategory" column="IS_SUB"/>
+        <result property="cateName" column="CATE_NAME"/>
+        <result property="title" column="TITLE"/>
+        <result property="price" column="PRICE"/>
+        <result property="status" column="STATUS"/>
+    </resultMap>
+
+    <sql id="itemColumns">
+        i.ITEM_NUM, i.SELLER_NUM, i.CATE_NUM, i.TITLE, i.PRICE, i.STATUS,
+        NVL(c.PARENT_NUM, c.CATE_NUM) AS TOP_CATE_NUM,
+        CASE WHEN c.PARENT_NUM IS NULL THEN 0 ELSE 1 END AS IS_SUB,
+        c.NAME AS CATE_NAME
+    </sql>
+
+    <select id="selectItem" parameterType="long" resultMap="recItemMap">
+        SELECT <include refid="itemColumns"/>
+          FROM ITEMS i
+          JOIN CATEGORIES c ON c.CATE_NUM = i.CATE_NUM
+         WHERE i.ITEM_NUM = #{itemNum}
+           AND i.IS_DELETED = 0
+    </select>
+
+    <!-- 최근 300개까지만 비교 (상품이 많아져도 빠르게) -->
+    <select id="selectSameGroup" parameterType="long" resultMap="recItemMap">
+        SELECT * FROM (
+            SELECT <include refid="itemColumns"/>
+              FROM ITEMS i
+              JOIN CATEGORIES c ON c.CATE_NUM = i.CATE_NUM
+             WHERE NVL(c.PARENT_NUM, c.CATE_NUM) = #{topCateNum}
+               AND i.IS_DELETED = 0
+               AND i.PRICE > 0
+             ORDER BY i.CREATED_AT DESC
+        ) WHERE ROWNUM &lt;= 300
+    </select>
+
+    <!-- 거래 완료 수: 마이페이지 '거래완료'와 같은 기준 (삭제하지 않은 거래완료 상품) -->
+    <select id="selectMemberStats" parameterType="long" resultType="kr.spring.recommend.vo.RecommendSellerVO">
+        SELECT u.USER_NUM AS userNum,
+               TRUNC(SYSDATE - u.CREATED_AT) AS joinedDays,
+               (SELECT COUNT(*) FROM ITEMS s
+                 WHERE s.SELLER_NUM = u.USER_NUM AND s.STATUS = 3 AND s.IS_DELETED = 0) AS soldCount,
+               (SELECT COUNT(*) FROM ITEMS b
+                 WHERE b.BUYER_NUM = u.USER_NUM AND b.STATUS = 3 AND b.IS_DELETED = 0) AS boughtCount
+          FROM USERS u
+         WHERE u.USER_NUM = #{userNum}
+    </select>
+
+    <select id="selectOnSale" resultMap="recItemMap">
+        SELECT <include refid="itemColumns"/>
+          FROM ITEMS i
+          JOIN CATEGORIES c ON c.CATE_NUM = i.CATE_NUM
+         WHERE i.SELLER_NUM = #{userNum}
+           AND i.STATUS IN (1, 2)
+           AND i.IS_DELETED = 0
+    </select>
+
+</mapper>

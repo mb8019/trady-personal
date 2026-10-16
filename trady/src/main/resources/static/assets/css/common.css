@@ -147,3 +147,15 @@ textarea.input{resize:vertical;line-height:1.6;}
 /* 토스트 */
 .rpt-toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:#2a2122;color:#fff;font-size:14px;font-weight:600;padding:14px 22px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:300;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;}
 .rpt-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ===== AI 추천 카드 (상품 상세 · 마이페이지) =====
+   눈에 띄되 거슬리지 않게: 옅은 배경 + 작은 라벨 + 13.5px 문장 */
+.ai-card{margin-top:18px;padding:13px 16px;border-radius:14px;background:#fbf7f8;border:1px solid #f1e5e9;word-break:keep-all;}
+.ai-card .ai-head{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.ai-card .ai-tag{white-space:nowrap;font-size:12px;font-weight:800;color:#8E2042;background:#FBE8ED;padding:3px 10px;border-radius:999px;}
+.ai-card .ai-sub{white-space:nowrap;font-size:12px;color:#b0a6a8;}
+.ai-card .ai-line{display:flex;gap:7px;font-size:13.5px;line-height:1.55;color:#3a3133;margin-top:4px;}
+.ai-card .ai-line .ic{flex-shrink:0;width:18px;text-align:center;}
+.ai-card .ai-line.warn{color:#b4421f;font-weight:600;}
+.ai-card .ai-line.good{color:#1a7f57;font-weight:600;}
+.ai-card .ai-line.tip{color:#8a8082;}

@@ -55,7 +55,7 @@ jobs:
           JAR=~/trady-0.0.1-SNAPSHOT.jar; LOG=~/log.txt; B=http://localhost:8081; fail=0
 
           echo "== 1. 주요 화면 · API 응답"
-          for p in / /item-list.html /item-detail.html?id=1 /member/login /member/register /board-main-list.html /customer/notice/list /customer/faq /policy.html /favicon.ico /api/categories /api/items; do
+          for p in / /item-list.html /item-detail.html?id=1 /member/login /member/register /board-main-list.html /customer/notice/list /customer/faq /policy.html /favicon.ico /api/categories /api/items /api/items/1/ai; do
             code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$B$p")
             echo "  $code $p"; [ "$code" = 200 ] || fail=1
           done

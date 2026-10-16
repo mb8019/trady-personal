@@ -22,7 +22,8 @@ import lombok.RequiredArgsConstructor;
 /**
  * AI 추천 (거래 데이터 기반 규칙형 분석, 외부 AI API를 쓰지 않아 비용 없음)
  *
- * 1. 판매자 신뢰도: 가입 30일 이내이거나 거래 완료 기록이 없으면 '새로운 유저', 거래 완료 3건 이상이면 '판매 경험이 많은 유저'
+ * 1. 판매자 신뢰도: 가입 30일 이내면 '새로운 유저, 사기 주의', 거래 완료 3건 이상이면 '판매 경험이 많은 유저'
+ *    거래 기록이 없는 판매자는 시세보다 싸게 올렸을 때만 사기 주의 (그 외에는 직거래 확인 안내만 — 경고가 너무 자주 뜨지 않도록)
  * 2. 가격: 같은 대분류에서 제목 키워드가 겹치는 비슷한 상품의 평균가와 비교 (없으면 같은 소분류 평균)
  *    평균보다 15% 넘게 비싸면 '비싼', 15% 넘게 싸면 '싼', 그 사이면 '비슷한' 가격
  */
@@ -67,6 +68,10 @@ public class RecommendService {
         }
         boolean mine = viewerNum != null && viewerNum.equals(item.getSellerNum());
         List<Map<String, String>> lines = new ArrayList<>();
+        // 가격 비교를 먼저 계산 (거래 기록이 없는 판매자의 사기 주의 여부에도 사용)
+        PriceCompare pc = item.getPrice() > 0 ? comparePrice(item, new HashMap<>()) : null;
+        boolean cheap = pc != null && "low".equals(pc.level());
+        boolean warned = false;
 
         // 1 · 3. 판매자 신뢰도: 구매하려는 사람에게만 (판매자 본인 · 이미 거래 완료된 상품은 제외)
         if (!mine && item.getStatus() != 3) {
@@ -74,8 +79,12 @@ public class RecommendService {
             if (seller != null) {
                 if (seller.getJoinedDays() <= NEW_USER_DAYS) {
                     lines.add(line("warn", "새로운 유저가 올린 글입니다 (가입 " + (seller.getJoinedDays() + 1) + "일째). 사기에 조심하세요."));
+                    warned = true;
+                } else if (seller.getSoldCount() == 0 && cheap) {
+                    lines.add(line("warn", "거래 기록이 없는 판매자가 평균보다 싸게 올린 글입니다. 사기에 조심하세요."));
+                    warned = true;
                 } else if (seller.getSoldCount() == 0) {
-                    lines.add(line("warn", "새로운 유저가 올린 글입니다 (거래 완료 기록 없음). 사기에 조심하세요."));
+                    lines.add(line("info", "아직 거래 완료 기록이 없는 판매자예요. 만나서 물건을 확인하고 거래하세요."));
                 } else if (seller.getSoldCount() >= EXPERIENCED_SALES) {
                     lines.add(line("good", "판매 경험이 많은 유저입니다 (거래 완료 " + seller.getSoldCount() + "건)."));
                 } else {
@@ -88,7 +97,6 @@ public class RecommendService {
         if (item.getPrice() <= 0) {
             lines.add(line("info", "무료 나눔 상품이에요."));
         } else {
-            PriceCompare pc = comparePrice(item, new HashMap<>());
             if (pc == null) {
                 // 이미 거래 완료된 상품은 '부족' 안내만 남으면 의미가 없어 생략
                 if (item.getStatus() != 3) {
@@ -107,7 +115,7 @@ public class RecommendService {
                     } else if ("low".equals(pc.level())) {
                         lines.add(line("tip", "평균보다 싸게 올려서 빨리 거래될 가능성이 높아요."));
                     }
-                } else if (!mine && item.getStatus() != 3 && pc.diff() <= TOO_CHEAP) {
+                } else if (!mine && item.getStatus() != 3 && pc.diff() <= TOO_CHEAP && !warned) {
                     lines.add(line("warn", "시세보다 지나치게 싸요. 선입금 요구 등 사기에 주의하세요."));
                 }
             }

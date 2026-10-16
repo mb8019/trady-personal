@@ -36,6 +36,14 @@
 	background: var(--surface);
 	border-right: 1px solid var(--line);
 	box-sizing: border-box;
+	/* 페이지를 내려도 헤더 바로 아래에 고정, 메뉴가 길면 사이드바 안에서만 스크롤 */
+	position: sticky;
+	top: var(--hd-h, 114px);
+	align-self: flex-start;
+	height: calc(100vh - var(--hd-h, 114px));
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
 }
 
 .side-title {
@@ -1710,6 +1718,10 @@
 		padding: 16px;
 		border-right: none;
 		border-bottom: 1px solid var(--line);
+		/* 좁은 화면에서는 위에 쌓이므로 고정 해제 */
+		position: static;
+		height: auto;
+		overflow: visible;
 	}
 	.board-side-nav {
 		flex-direction: row;

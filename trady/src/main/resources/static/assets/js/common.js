@@ -1885,6 +1885,17 @@ function tradyLoadChatUnread() {
    헤더 초기화
    ========================================================= */
 
+/* 헤더 높이를 CSS 변수(--hd-h)로 알려 줌: 사이드바가 sticky 헤더 바로 아래에 고정되도록 (common.css .sidebar) */
+(function () {
+	function setHeaderHeight() {
+		var hd = document.querySelector('.hd');
+		if (hd) document.documentElement.style.setProperty('--hd-h', hd.offsetHeight + 'px');
+	}
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setHeaderHeight);
+	else setHeaderHeight();
+	window.addEventListener('resize', setHeaderHeight);
+})();
+
 function tradyInitHeader(active) {
 
 	/* 헤더 */

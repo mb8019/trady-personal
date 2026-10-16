@@ -44,7 +44,9 @@ h1,h2,h3{word-break:keep-all;}
 /* ===== 메인 레이아웃 ===== */
 main{flex:1;}
 .with-sidebar{display:flex;}
-.sidebar{width:240px;flex-shrink:0;border-right:1px solid var(--line);padding:24px 18px;background:#fff;min-height:calc(100vh - 96px);}
+/* 사이드바: 페이지를 내려도 헤더 바로 아래에 고정, 메뉴가 길면 사이드바 안에서만 스크롤 (--hd-h = 헤더 높이, common.js가 실제 값으로 맞춤) */
+.sidebar{width:240px;flex-shrink:0;border-right:1px solid var(--line);padding:24px 18px;background:#fff;position:sticky;top:var(--hd-h,114px);align-self:flex-start;height:calc(100vh - var(--hd-h,114px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
+@media (max-width:720px){.sidebar{position:static;height:auto;overflow:visible;}}
 .side-title{font-size:13px;font-weight:700;color:var(--muted-2);padding:0 12px 10px;}
 .side-item{display:block;width:100%;text-align:left;padding:11px 14px;border-radius:11px;border:none;font-size:14.5px;cursor:pointer;margin-bottom:2px;background:transparent;color:#5a4d50;font-weight:500;}
 .side-item:hover{background:#f9f2f4;color:var(--ink);}

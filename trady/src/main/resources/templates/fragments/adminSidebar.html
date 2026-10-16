@@ -23,8 +23,8 @@
 			</a></li>
 
 			<li><a th:href="@{/admin/board}" class="admin-nav-item"
-				th:classappend="${activeMenu == 'board'} ? 'active' : ''"> 📄 <span>게시글
-						관리</span>
+				th:classappend="${activeMenu == 'board'} ? 'active' : ''"> <i
+					class="fa-solid fa-file-lines"></i> <span>게시글 관리</span>
 			</a></li>
 
 			<li><a th:href="@{/admin/report/unprocessed}"

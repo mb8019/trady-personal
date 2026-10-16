@@ -58,7 +58,7 @@
 
 | 메뉴 | 내용 | 사용 API |
 |---|---|---|
-| 프로필 | 회원 정보 요약 | `GET /api/member/account` |
+| 프로필 | 회원 정보 요약, AI 추천(판매 · 구매 건수, 판매 중인 물건의 평균 대비 가격) | `GET /api/member/account`, `GET /api/mypage/ai` |
 | 판매 상품 | 내가 등록한 상품 목록, 삭제 | `GET /api/items/mine`, `DELETE /api/items/{itemNum}` |
 | 거래 내역 | 완료된 거래를 전체/구매/판매 탭으로 구분 | `GET /api/trades/mine` |
 | 찜한 상품 | 찜한 상품 목록 | `GET /api/items/wish` |
@@ -68,6 +68,9 @@
 ### 3. 거래(상품) 페이지
 - **상품 목록** (`/item-list.html`): 대분류/소분류 카테고리, 지역, 가격 범위, 검색어, 정렬 조건을 조합해 조회 (`GET /api/items`)
 - **상품 상세** (`/item-detail.html`): 상품 정보와 판매자 정보, 찜 토글 (`POST /api/items/{itemNum}/wish`)
+- **AI 추천** (`GET /api/items/{itemNum}/ai`): 외부 AI API 없이 거래 데이터로 계산하는 규칙형 추천
+  - 구매자에게 판매자 신뢰도 안내: 가입 30일 이내이거나 거래 완료가 없으면 '새로운 유저, 사기 주의', 거래 완료 3건 이상이면 '판매 경험이 많은 유저'
+  - 판매자 · 구매자 모두에게 평균가 대비 가격: 같은 대분류에서 제목 키워드가 겹치는 상품(없으면 같은 소분류)의 평균가와 비교해 ±15% 기준으로 비싼 · 싼 · 비슷한 가격
 - **판매완료 처리** (`POST /api/items/{itemNum}/complete-sale`): 본인 상품인지 검증한 뒤, 해당 상품으로 채팅한 구매자가 있으면 구매자로 자동 확정하고 거래 내역(`TRADE`)에 기록
 - **상품 등록·수정·삭제·상태 변경** (`POST`, `PUT`, `DELETE /api/items/{itemNum}`, `PATCH /api/items/{itemNum}/status`)
 - **판매자 페이지, 찜 목록** (`/seller.html`, `/wish-list.html`)

@@ -21,7 +21,11 @@ def main(docx, regular, bold):
     tmp = docx + '.tmp'
     out = zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED)
     for item in src.infolist():
-        n, x = item.filename, src.read(item.filename).decode()
+        n, x = item.filename, src.read(item.filename)
+        if not n.endswith(('.xml', '.rels')):
+            out.writestr(item, x)  # 이미지 등 바이너리는 그대로 둔다
+            continue
+        x = x.decode()
         if n == 'word/styles.xml':
             x = re.sub(r'<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/>',
                        f'<w:rFonts w:ascii="{FACE}" w:hAnsi="{FACE}" w:eastAsia="{FACE}" w:cs="{FACE}"/>', x)

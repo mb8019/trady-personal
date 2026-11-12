@@ -26,3 +26,19 @@
 .ev-day .d{font-size:12px;font-weight:600;}
 .ev-day .i{font-size:20px;margin-top:6px;}
 .ev-day .p{font-size:12px;font-weight:700;margin-top:4px;}
+
+/* ===== 모바일 ===== */
+@media (max-width:720px){
+  .ev-hero-inner{padding:40px 16px;}
+  .ev-hero h1{font-size:28px;}
+  .ev-hero p{font-size:15px;}
+  .ev-grid{grid-template-columns:minmax(0,1fr);gap:14px;}
+  .ev-card .top{height:auto;padding:22px 20px;}
+  .ev-card .etitle{font-size:21px;}
+  .ev-card .bottom{padding:14px 18px;gap:12px;}
+  .ev-attend{padding:20px 16px;}
+  .ev-attend-top{flex-wrap:wrap;gap:8px;}
+  .ev-days{gap:5px;}
+  .ev-day{padding:10px 0;border-radius:10px;}
+  .ev-day .i{font-size:17px;}
+}

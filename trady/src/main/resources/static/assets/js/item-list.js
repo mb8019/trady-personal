@@ -75,6 +75,9 @@ tradyInitHeader('market');
     nav.querySelectorAll('[data-cat]').forEach(function(b){
       b.onclick = function(){ state.cat=b.getAttribute('data-cat'); state.sub=b.getAttribute('data-sub')||''; load(); };
     });
+    // 휴대폰에서는 카테고리가 옆으로 넘기는 한 줄이므로, 고른 카테고리가 보이도록 스크롤
+    var picked = nav.querySelector('.sub-acc.on') || nav.querySelector('.cat-acc.on');
+    if(picked && nav.scrollWidth > nav.clientWidth + 1) nav.scrollLeft = Math.max(0, picked.offsetLeft - 16);
   }
   function renderPriceNav(){
     var nav = document.getElementById('priceNav');

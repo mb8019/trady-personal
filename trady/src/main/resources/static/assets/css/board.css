@@ -922,6 +922,7 @@
 	display: flex;
 	align-items: center;
 	flex: 1;
+	min-width: 0; /* 좁은 화면에서 등록 버튼이 밖으로 밀려나지 않도록 */
 	padding: 0 15px;
 	background: #ffffff;
 	border: 1px solid #e7d6db;

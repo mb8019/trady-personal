@@ -53,3 +53,23 @@
 .cr-input .box{flex:1;display:flex;align-items:center;background:#fff;border:1.5px solid #ecdee2;border-radius:14px;padding:0 18px;}
 .cr-input input{flex:1;border:none;outline:none;font-size:15px;padding:13px 0;background:transparent;}
 .cr-input .send{height:46px;padding:0 24px;border:none;border-radius:12px;background:#D62F54;color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;}
+
+/* ===== 모바일: 목록과 대화방을 한 화면씩 (대화방을 열면 목록을 숨기고 ← 버튼으로 돌아감) ===== */
+.cr-back{display:none;}
+@media (max-width:720px){
+  .chat-page{height:100dvh !important;}
+  .chat-list{width:100%;border-right:none;}
+  .chat-room{display:none;}
+  .chat-open .chat-list{display:none;}
+  .chat-open .chat-room{display:flex;}
+  .cr-back{display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin-left:-8px;border:none;border-radius:10px;background:none;color:#5a4d50;cursor:pointer;flex-shrink:0;}
+  .cr-head{padding:10px 16px;gap:10px;}
+  .cr-prod{flex-wrap:wrap;padding:10px 16px;gap:10px;}
+  .cr-prod .pinfo{flex-basis:calc(100% - 60px);}
+  .cr-prod .btn{flex:1;justify-content:center;margin-right:0 !important;}
+  .cr-msgs{padding:16px;}
+  .bubble{max-width:78vw;}
+  .cr-input{padding:10px 12px calc(12px + env(safe-area-inset-bottom));gap:8px;}
+  .cr-input .box{padding:0 14px;}
+  .cr-input .send{height:44px;padding:0 16px;}
+}

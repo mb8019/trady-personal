@@ -31,3 +31,20 @@
 .post-row .pboard{font-size:12px;font-weight:700;color:#8E2042;background:#FBE8ED;padding:3px 10px;border-radius:999px;flex-shrink:0;}
 .post-row .ptitle{font-size:15px;font-weight:700;color:#2a2122;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
 .post-row .pmeta{font-size:12.5px;color:#a3939a;flex-shrink:0;}
+
+/* ===== 모바일 ===== */
+@media (max-width:720px){
+  .hero-inner{padding:40px 16px 36px;}
+  .hero h1{font-size:30px;}
+  .hero p{font-size:15px;margin-top:14px;}
+  .hero-btns{margin-top:24px;gap:10px;flex-wrap:wrap;}
+  .hero-shape{width:220px;height:220px;bottom:-70px;right:-50px;}
+  .sec-head h2{font-size:20px;}
+  /* 실시간 인기 상품: 옆으로 넘겨 보는 한 줄 */
+  #hotItems{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(150px,44%);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px;}
+  #hotItems::-webkit-scrollbar{display:none;}
+  #hotItems > *{scroll-snap-align:start;}
+  #hotItems .card-thumb{height:140px;}
+  .post-row{padding:14px 16px;gap:10px;}
+  .post-row .pmeta{display:none;}
+}

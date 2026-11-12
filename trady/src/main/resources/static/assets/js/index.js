@@ -45,7 +45,7 @@ tradyInitHeader('home');
       list = (list||[]).slice().sort(function(a,b){ return (b.viewCount||0)-(a.viewCount||0); }).slice(0,4);
       var box = document.getElementById('hotPosts');
       box.innerHTML = list.length ? list.map(function(p){
-        return '<a class="post-row" href="/board-detail.html?id='+p.boardNum+'"><span class="pboard">'+esc(p.category||'자유게시판')+'</span><span class="ptitle">'+esc(p.title)+'</span><span class="pmeta">💬 '+(p.replyCount||0)+' · 조회 '+(p.viewCount||0)+'</span></a>';
+        return '<a class="post-row" href="/board-detail.html?id='+p.boardNum+'"><span class="pboard">'+esc(p.categoryName||p.category||'자유게시판')+'</span><span class="ptitle">'+esc(p.title)+'</span><span class="pmeta">💬 '+(p.replyCount||0)+' · 조회 '+(p.viewCount||0)+'</span></a>';
       }).join('') : '<div style="padding:20px;color:#a3939a;font-size:14px">아직 게시글이 없어요</div>';
     })
     .catch(function(){ document.getElementById('hotPosts').innerHTML=''; });

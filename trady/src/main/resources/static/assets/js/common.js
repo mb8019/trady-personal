@@ -2327,6 +2327,11 @@ function tradyInitHeader(active) {
 		document.getElementById(
 			'catBtn'
 		);
+	/* 마우스를 올릴 수 있는 화면(PC)인지: 휴대폰 · 태블릿은 마우스 올리기 대신 눌러서 연다 */
+	var canHover =
+		function() {
+			return window.matchMedia('(hover: hover)').matches;
+		};
 
 
 	var catWrap =
@@ -2340,6 +2345,9 @@ function tradyInitHeader(active) {
 		catWrap.addEventListener(
 			'mouseenter',
 			function() {
+				if (!canHover()) {
+					return;
+				}
 
 				var el =
 					document.getElementById(
@@ -2375,6 +2383,9 @@ function tradyInitHeader(active) {
 		catWrap.addEventListener(
 			'mouseleave',
 			function() {
+				if (!canHover()) {
+					return;
+				}
 
 				var el =
 					document.getElementById(
@@ -2397,6 +2408,45 @@ function tradyInitHeader(active) {
 			}
 		);
 
+	}
+	/* 휴대폰 · 태블릿: 카테고리 버튼을 누르면 열고, 다시 누르거나 바깥을 누르면 닫는다 */
+	if (cb) {
+		cb.addEventListener('click', function(e) {
+			if (canHover()) {
+				return;
+			}
+			e.stopPropagation();
+			var el = document.getElementById('catMenu');
+			if (!el) {
+				return;
+			}
+			if (!el.innerHTML) {
+				buildCatMenu();
+			}
+			['notifMenu', 'userMenu', 'regionMenu'].forEach(function(m) {
+				var other = document.getElementById(m);
+				if (other) {
+					other.classList.add('hidden');
+					if (m === 'regionMenu') {
+						other.style.display = 'none';
+					}
+				}
+			});
+			var willOpen = el.classList.contains('hidden') || el.style.display === 'none';
+			el.classList.toggle('hidden', !willOpen);
+			el.style.display = willOpen ? 'flex' : 'none';
+		});
+		document.addEventListener('click', function(e) {
+			if (canHover()) {
+				return;
+			}
+			var el = document.getElementById('catMenu');
+			if (!el || el.contains(e.target) || cb.contains(e.target)) {
+				return;
+			}
+			el.classList.add('hidden');
+			el.style.display = 'none';
+		});
 	}
 
 

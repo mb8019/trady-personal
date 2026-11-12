@@ -122,8 +122,9 @@ textarea.input{resize:vertical;line-height:1.6;}
 /* 헤더/푸터 스타일은 header.css / footer.css 참고 (상단 @import) */
 
 /* ===== 신고 모달 ===== */
-.rpt-overlay{position:fixed;inset:0;background:rgba(30,10,16,.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;}
-.rpt-modal{width:100%;max-width:460px;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(80,20,40,.3);}
+.rpt-overlay{position:fixed;inset:0;background:rgba(30,10,16,.5);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;}
+/* margin:auto = 화면보다 작으면 가운데, 크면 위에서부터 보이고 창 안에서 스크롤 (휴대폰에서 아래 버튼이 잘리지 않도록) */
+.rpt-modal{margin:auto 0;width:100%;max-width:460px;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(80,20,40,.3);}
 .rpt-head{display:flex;align-items:flex-start;justify-content:space-between;padding:22px 24px 16px;border-bottom:1px solid #f4eef0;}
 .rpt-kicker{font-size:12.5px;font-weight:700;color:#D62F54;}
 .rpt-title{font-size:17px;font-weight:800;color:#2a2122;margin-top:5px;}
@@ -161,3 +162,28 @@ textarea.input{resize:vertical;line-height:1.6;}
 .ai-card .ai-line.warn{color:#b4421f;font-weight:600;}
 .ai-card .ai-line.good{color:#1a7f57;font-weight:600;}
 .ai-card .ai-line.tip{color:#8a8082;}
+
+/* ===== 반응형 (태블릿 · 모바일) =====
+   1100px 이하: 상품 카드 열 수를 줄임 / 900px 이하: 2열 / 720px 이하: 사이드바를 본문 위로 올리고 좌우 여백 16px */
+@media (max-width:1100px){
+  .grid-5{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .grid-4{grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media (max-width:900px){
+  .grid-5,.grid-4,.grid-3{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .grid{gap:14px;}
+}
+@media (max-width:720px){
+  .container{padding-left:16px !important;padding-right:16px !important;}
+  .with-sidebar{display:block;}
+  .sidebar{width:100%;padding:12px 16px;border-right:none;border-bottom:1px solid var(--line);}
+  .card-thumb{height:150px;}
+  .card-body{padding:10px 12px 12px;}
+  .card-price{font-size:16px;}
+  .page-head{padding:20px 0 16px;}
+  .page-head h1{font-size:22px;}
+  .card-box{padding:18px 16px;}
+  .empty{padding:48px 16px;}
+  /* iOS는 글자가 16px보다 작은 입력칸을 누르면 화면을 확대하므로 입력 글자를 16px로 */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px !important;}
+}

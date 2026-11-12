@@ -53,8 +53,9 @@ public class ItemController {
     @GetMapping("/item-update.html")
     public String update() { return "thviews/item/item-update"; }
 
+    // 예전 데모 찜 목록 화면(브라우저에 저장한 예시 데이터) 대신 실제 찜 목록이 있는 마이페이지 탭으로 보냄
     @GetMapping("/wish-list.html")
-    public String wish() { return "thviews/item/wish-list"; }
+    public String wish() { return "redirect:/mypage.html?tab=wishlist"; }
 
     @GetMapping("/seller.html")
     public String seller() { return "thviews/item/seller"; }

@@ -22,3 +22,20 @@
 .price-input input{width:100%;min-width:0;border:1.5px solid #ecdee2;border-radius:9px;padding:8px 10px;font-size:13px;outline:none;text-align:right;}
 .price-input input:focus{border-color:#D62F54;}
 .price-input span{font-size:13px;color:#b0a6a8;}
+
+/* ===== 모바일: 카테고리 · 가격을 옆으로 넘기는 칩 줄로, 상품 등록은 오른쪽 아래 버튼으로 ===== */
+@media (max-width:720px){
+  .list-head{flex-direction:column;align-items:stretch;gap:12px;margin-bottom:16px;}
+  .list-head h1{font-size:22px;}
+  .sort-tabs{overflow-x:auto;scrollbar-width:none;}
+  .sidebar .side-title{display:none;}
+  #catNav,#priceNav{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+  #catNav::-webkit-scrollbar,#priceNav::-webkit-scrollbar,.sort-tabs::-webkit-scrollbar{display:none;}
+  #priceNav{margin-top:8px;}
+  .cat-acc,.sub-acc,.price-item{flex:0 0 auto;width:auto;margin:0;padding:8px 13px;white-space:nowrap;border:1.5px solid #ecdee2;border-radius:999px;background:#fff;font-size:13.5px;}
+  .cat-acc.on,.price-item.on{border-color:#F5C9D5;}
+  .sub-acc.on{border-color:#F5C9D5;}
+  .price-input{padding:8px 0 0;}
+  .sidebar > div[style*="padding:8px 12px"]{padding:8px 0 0 !important;}
+  .sidebar > .btn-primary{position:fixed;right:16px;bottom:20px;z-index:40;width:auto !important;margin:0 !important;padding:14px 20px !important;border-radius:999px;box-shadow:0 8px 22px rgba(214,47,84,.35);}
+}

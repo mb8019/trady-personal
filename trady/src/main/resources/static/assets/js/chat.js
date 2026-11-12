@@ -87,15 +87,27 @@ tradyInitHeader('chat');
         rooms = list||[];
         syncBadge();
         renderRooms();
-        if(!preserveSelection && cur==null && rooms.length){ selectRoom(rooms[0].roomNum); }
-        else if(cur!=null && !roomOf(cur)){ cur=null; renderRoom(); }
+        // 넓은 화면은 첫 대화방을 바로 열고, 휴대폰에서는 목록부터 보여 준다
+        if(!preserveSelection && cur==null && rooms.length && !narrow()){ selectRoom(rooms[0].roomNum); }
+        else if(cur!=null && !roomOf(cur)){ cur=null; setOpen(false); renderRoom(); }
       })
       .catch(function(){ /* 네트워크 오류 시 조용히 무시 (폴링) */ });
   }
 
   /* ===== 대화방 ===== */
+  /* 휴대폰(720px 이하)에서는 목록과 대화방을 한 화면씩 보여 준다: body.chat-open = 대화방 화면 */
+  function narrow(){ return window.matchMedia('(max-width:720px)').matches; }
+  function setOpen(on){ document.body.classList.toggle('chat-open', !!on); }
+  function closeRoom(){
+    cur = null; shellKey = null;
+    if(roomTimer){ clearInterval(roomTimer); roomTimer = null; }
+    setOpen(false);
+    renderRooms();
+    renderRoom();
+  }
   function selectRoom(roomNum){
     cur = String(roomNum);
+    setOpen(true);
     shellKey = null;   // 방을 바꾸면 껍데기 강제 재생성
     renderRooms();
     loadMessages(true);
@@ -116,7 +128,8 @@ tradyInitHeader('chat');
     var reviewBtn = (r.itemStatus===3)
       ? '<button class="btn btn-ghost" id="crReview" style="padding:9px 16px;font-size:13px;border-radius:10px;margin-right:8px">⭐ 거래후기 작성</button>' : '';
     document.getElementById('chatRoom').innerHTML =
-      '<div class="cr-head"><div class="avatar" style="width:40px;height:40px;font-size:20px">'+userSvg()+'</div>'+
+      '<div class="cr-head"><button class="cr-back" id="crBack" aria-label="채팅 목록으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>'+
+        '<div class="avatar" style="width:40px;height:40px;font-size:20px">'+userSvg()+'</div>'+
         '<div><div style="display:flex;align-items:center;gap:7px"><span class="nm">'+esc(r.opponentName||'상대')+'</span><button class="report-btn" id="crReport" style="margin-left:4px">🚨 신고</button></div></div></div>'+
       '<div class="cr-prod"><div class="pimg th-elec">📦</div><div class="pinfo"><div style="display:flex;align-items:center;gap:8px"><span class="ptitle">'+esc(r.itemTitle||'삭제된 상품')+'</span>'+doneBadge+'</div><div class="pprice">'+(r.itemPrice!=null?won(r.itemPrice):'')+'</div></div>'+
         completeBtn+reviewBtn+
@@ -124,6 +137,7 @@ tradyInitHeader('chat');
       '<div class="cr-msgs" id="crMsgs"></div>'+
       '<div class="cr-input"><div class="box"><input id="crInput" placeholder="메시지를 입력하세요" autocomplete="off" maxlength="600"></div><button class="send" id="crSend">전송</button></div>';
     document.getElementById('crSend').onclick = send;
+    document.getElementById('crBack').onclick = closeRoom;
     document.getElementById('crInput').onkeydown = function(e){ if(e.key==='Enter'){ e.preventDefault(); send(); } };
     var completeEl = document.getElementById('crComplete');
     var reportEl = document.getElementById('crReport');

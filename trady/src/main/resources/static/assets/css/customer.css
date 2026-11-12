@@ -380,3 +380,13 @@
         font-size:15px;
     }
 }
+
+/* ===== 모바일: 탭 글자가 한 글자씩 줄바꿈되지 않도록 ===== */
+@media (max-width:720px){
+  .cs-hero .inner{padding:32px 16px;}
+  .cs-hero h1{font-size:25px;}
+  .cs-wrap{padding:18px 16px 50px;}
+  .cs-tabs{overflow-x:auto;scrollbar-width:none;margin-bottom:18px;}
+  .cs-tabs::-webkit-scrollbar{display:none;}
+  .cs-tab{flex:0 0 auto;white-space:nowrap;padding:12px 14px;}
+}

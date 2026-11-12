@@ -210,3 +210,109 @@ a {
 .submenu-arrow.rotate{
     transform:rotate(180deg);
 }
+
+/* [9] 태블릿 · 모바일 (900px 이하): 사이드바를 위쪽 메뉴 줄로 바꾸고(옆으로 넘김), 본문은 화면 폭 전체 사용 */
+@media (max-width: 900px) {
+	body .wrapper, body .admin-wrapper {
+		flex-direction: column;
+	}
+	.admin-sidebar {
+		width: 100%;
+		height: auto;
+		position: static;
+		align-self: stretch;
+		overflow: visible;
+	}
+	.sidebar-nav {
+		flex-direction: row;
+		align-items: center;
+	}
+	.sidebar-nav .menu-list {
+		flex-direction: row;
+		min-width: 0;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.sidebar-nav .menu-list::-webkit-scrollbar {
+		display: none;
+	}
+	.sidebar-nav .menu-list > li, .submenu li {
+		flex: 0 0 auto;
+		margin: 0;
+	}
+	/* 고객센터 하위 메뉴(공지 · FAQ · 1:1 문의)도 같은 줄에 바로 보이게 */
+	.has-submenu, .has-submenu > .submenu {
+		display: contents;
+	}
+	.has-submenu > .submenu-toggle {
+		display: none;
+	}
+	.sidebar-nav a, .submenu li a {
+		padding: 12px 14px;
+		font-size: 14px;
+		white-space: nowrap;
+	}
+	.sidebar-nav a i {
+		width: auto;
+		margin-right: 6px;
+		font-size: 0.95rem;
+	}
+	.sidebar-nav .menu-list > li > a.active, .submenu li a.active {
+		margin: 4px 2px;
+		width: auto;
+		background-color: #7c2d3c;
+		border-radius: 4px;
+	}
+	.logout-btn {
+		width: auto;
+		margin: 0 !important;
+		padding: 12px 16px;
+		border-top: none;
+	}
+	.logout-btn span {
+		display: none;
+	}
+	body .content, body .admin-content {
+		width: 100%;
+		margin-left: 0;
+		padding: 20px 16px;
+	}
+	/* 표는 화면에 맞춰 찌그러뜨리지 않고 표 안에서 옆으로 넘겨 보기 */
+	body .content table, body .admin-content table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+	}
+	.dashboard-card {
+		min-width: 0;
+		flex-basis: 100%;
+	}
+	.brand-link {
+		padding: 14px 16px;
+		font-size: 1.25rem;
+	}
+	/* 각 관리 화면의 여러 칸 배치를 한 칸으로, 검색 · 필터 줄은 넘치면 다음 줄로 */
+	body .dashboard-grid, body .category-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	body .member-top-panel {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 12px;
+	}
+	body .control-actions {
+		align-items: stretch;
+	}
+	body .search-form, body .filter-box, body .action-btns, body .status-filter-group {
+		flex-wrap: wrap;
+	}
+	/* 대시보드 카드는 칸 높이를 따라가지 않고 내용만큼 (한 칸 배치에서 제목과 겹치지 않도록) */
+	body .dashboard-grid .card-box {
+		height: auto;
+		padding: 20px;
+	}
+	body .content table th, body .content table td {
+		padding-left: 10px;
+		padding-right: 10px;
+	}
+}

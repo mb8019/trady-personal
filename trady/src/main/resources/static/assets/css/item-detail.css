@@ -23,3 +23,13 @@
 .d-done-banner{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;padding:14px 16px;background:#f0ecee;border-radius:12px;color:#6b5f62;font-weight:700;font-size:14px;}
 .d-desc-h{font-size:16px;font-weight:800;margin:26px 0 12px;}
 .d-desc{font-size:14.5px;line-height:1.75;color:#3a3133;margin:0;white-space:pre-wrap;}
+
+/* ===== 모바일: 사진을 위에 크게, 정보는 아래로 ===== */
+@media (max-width:720px){
+  .detail{grid-template-columns:minmax(0,1fr);gap:20px;}
+  .detail-img{border-radius:14px;}
+  .d-title{font-size:21px;}
+  .d-price{font-size:26px;margin-top:12px;}
+  .d-divider{margin:18px 0;}
+  .d-actions{margin-top:18px;}
+}

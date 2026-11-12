@@ -18,3 +18,11 @@
 .form-err{background:#FDECEF;border:1px solid #F5C2CE;color:#C2274A;border-radius:12px;padding:13px 16px;font-size:14px;font-weight:600;}
 .status-chips{display:flex;gap:8px;}
 .form-foot{display:flex;justify-content:space-between;align-items:center;}
+
+/* 가격 입력칸이 좁은 화면에서 밖으로 밀려나지 않도록 */
+.price-field input{min-width:0;width:100%;}
+@media (max-width:720px){
+  .form-title{font-size:22px;margin:4px 0 16px;}
+  .form-foot{flex-wrap:wrap;gap:10px;}
+  .status-chips{flex-wrap:wrap;}
+}

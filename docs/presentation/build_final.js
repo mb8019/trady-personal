@@ -26,6 +26,7 @@ const THEME = {
   },
 };
 const MONO = 'Consolas';
+const SITE = 'http://13.124.101.139:8081';
 
 async function icon(Comp, hex) {
   const svg = ReactDOMServer.renderToStaticMarkup(React.createElement(Comp, { color: '#' + hex, size: 256 }));
@@ -121,7 +122,7 @@ async function icon(Comp, hex) {
   }
   const I = (s, k, x, y, size) => s.addImage({ data: ic[k], x: P(x), y: P(y), w: P(size), h: P(size) });
 
-  const S1 = '사이트 소개', S2 = '주요 기능', S3 = '마무리';
+  const S1 = '사이트 소개', S2 = '주요 기능', SD = '시연', S3 = '마무리';
   let s;
 
   // ===== 1. 표지 =====
@@ -130,21 +131,21 @@ async function icon(Comp, hex) {
   pill(s, '기말 발표', { x: 128, y: 290, w: 220, h: 54 }, THEME.colors.accent5, C.accent3, { fontSize: 14, objectName: 'cover-pill' });
   s.addText([{ text: 'Tra' }, { text: 'dy', options: { color: C.accent2 } }], { placeholder: 'title' });
   s.addText('믿을 수 있는 지역 기반 중고거래 플랫폼', { placeholder: 'subtitle' });
-  s.addText('발표자 공민배', { placeholder: 'byline' });
+  s.addText('발표자 공민배\n시연 사이트 ' + SITE, { placeholder: 'byline' });
   notes(s, '안녕하세요, 공민배입니다. 지역 기반 중고거래 사이트 Trady를 소개하겠습니다. 오늘은 사이트가 어떤 곳인지와 주요 기능을 중심으로 말씀드리겠습니다.');
 
   // ===== 2. 목차 =====
   s = content('CONTENT', S1, 'AGENDA', '목차');
   [['01', '사이트 소개', 'Trady는 어떤 사이트인가\n왜 Trady를 써야 할까\n당근과 비교'],
    ['02', '주요 기능', '상품 찾기 · 등록 · AI 추천\n채팅 · 판매완료 · 거래 후기\n마이페이지 · 커뮤니티\n고객센터 · 관리자 · 휴대폰 화면'],
-   ['03', '마무리', '정리\n질의응답']].forEach(([n, t, d], i) => {
+   ['03', '시연 · 마무리', '실제 사이트 시연\n정리\n질의응답']].forEach(([n, t, d], i) => {
     const x = 128 + i * 565;
     R(s, { x, y: 310, w: 533, h: 470 }, { objectName: 'agenda-' + n });
     T(s, n, { x: x + 44, y: 350, w: 200, h: 50 }, { fontFace: MONO, fontSize: 28, bold: true, color: C.accent1 });
     T(s, t, { x: x + 44, y: 420, w: 445, h: 50 }, { fontSize: 24, bold: true });
     T(s, d, { x: x + 44, y: 494, w: 445, h: 250 }, { fontSize: 16, color: C.accent4, lineSpacingMultiple: 1.45 });
   });
-  notes(s, '먼저 Trady가 어떤 사이트이고 왜 써야 하는지 말씀드리고, 이어서 주요 기능을 화면과 함께 보여 드린 뒤 마무리하겠습니다.');
+  notes(s, '먼저 Trady가 어떤 사이트이고 당근과 무엇이 다른지 말씀드리고, 주요 기능을 화면으로 설명한 뒤, 실제 사이트로 시연하고 마무리하겠습니다.');
 
   // ===== 3. Trady는 =====
   s = content('CONTENT', S1, '01 · 사이트 소개', '동네 이웃과 믿고 거래하는 중고거래 사이트');
@@ -179,26 +180,33 @@ async function icon(Comp, hex) {
   notes(s, '중고거래를 할 때 보통 이런 고민을 합니다. 이 판매자를 믿어도 될지, 이 가격이 적당한지, 얼마에 올려야 팔릴지, 그리고 거래 기록을 챙기는 것도 번거롭습니다. Trady는 이 네 가지를 판매자 신뢰도 안내, 평균가 대비 가격, 판매자 가격 조언, 자동 거래 기록으로 해결합니다. 그래서 중고거래가 처음이거나 시세를 잘 모르는 분께 특히 도움이 됩니다.');
 
   // ===== 5. 당근과 비교 =====
-  s = content('CONTENT', S1, '01 · 사이트 소개', '당근과 비교: Trady가 더 편한 점');
+  s = content('CONTENT', S1, '01 · 사이트 소개', '당근과 뭐가 다를까?');
+  pill(s, '같은 점', { x: 128, y: 290, w: 150, h: 46 }, THEME.colors.accent4, C.background2, { fontSize: 14 });
+  T(s, '동네 기반 거래 · 1:1 채팅 · 거래 후기 · 동네 커뮤니티 · 신고', { x: 300, y: 290, w: 1492, h: 46 }, { fontSize: 16, valign: 'middle' });
   const head = (t) => ({ text: t, options: { bold: true, color: C.accent1, fill: { color: C.accent3 } } });
+  const k = (t) => ({ text: t, options: { bold: true } });
   const tr = (t) => ({ text: t, options: { bold: true, color: C.accent1 } });
   s.addTable([
-    [head('비교 항목'), head('당근'), head('Trady')],
-    [{ text: '가격 정보', options: { bold: true } }, '판매자가 물건 사진을 찍으면 AI가 예상 가격을 알려 줌 (글 쓸 때)',
-      tr('상품을 여는 순간 구매자 · 판매자 모두에게 비슷한 상품 평균보다 몇 % 싼지 · 비싼지 표시')],
-    [{ text: '판매자 확인', options: { bold: true } }, '매너온도와 거래 후기를 보고 이용자가 직접 판단',
-      tr("'가입 11일째 새 유저', '거래 기록 없이 평균보다 쌈'처럼 이유와 함께 바로 경고")],
-    [{ text: 'PC에서 이용', options: { bold: true } }, '앱 중심 서비스, PC 웹은 앱보다 쓸 수 있는 기능이 적음',
-      tr('브라우저 하나로 가입 · 등록 · 채팅 · 후기까지 모두 가능, 휴대폰 화면도 지원')],
-  ], { x: P(128), y: P(300), w: P(1664), colW: [P(260), P(702), P(702)], rowH: [P(64), P(128), P(128), P(128)],
-    fontSize: 15, color: C.text1, fill: { color: C.background1 }, border: { type: 'solid', pt: 0.75, color: THEME.colors.accent6 },
-    valign: 'middle', margin: [0, 0.16, 0, 0.16] });
-  R(s, { x: 128, y: 772, w: 1664, h: 96 }, { fill: { color: C.accent3 }, line: { color: C.accent3, width: 0.75 }, rectRadius: 0.08, objectName: 'daangn-strength' });
+    [head('다른 점'), head('당근'), head('Trady')],
+    [k('가격 정보'), '글 쓸 때 사진을 찍으면 AI가 예상 가격 추천 (판매자용)',
+      tr('상품을 열면 구매자 · 판매자 모두에게 평균보다 몇 % 싼지 · 비싼지 표시')],
+    [k('판매자 확인'), '매너온도 · 거래 후기를 보고 이용자가 직접 판단',
+      tr("'가입 11일째', '거래 기록 없이 평균보다 쌈'처럼 이유를 문장으로 경고")],
+    [k('판단 기준'), '매너온도는 여러 활동을 종합한 하나의 점수',
+      tr('가입 30일 · 거래 3건 · 평균 ±15%처럼 기준이 정해져 있고 근거가 보임')],
+    [k('서비스 범위'), '중고거래 · 동네생활 · 알바 · 부동산 · 중고차 · 동네 가게',
+      tr('중고거래와 동네 커뮤니티에 집중해 메뉴가 단순')],
+    [k('이용 환경'), '앱 중심, PC 웹은 앱보다 쓸 수 있는 기능이 적음',
+      tr('브라우저 하나로 가입부터 후기까지, PC · 휴대폰 모두')],
+  ], { x: P(128), y: P(356), w: P(1664), colW: [P(240), P(712), P(712)], rowH: [P(52), P(86), P(86), P(86), P(86), P(86)],
+    fontSize: 14, color: C.text1, fill: { color: C.background1 }, border: { type: 'solid', pt: 0.75, color: THEME.colors.accent6 },
+    valign: 'middle', margin: [0, 0.14, 0, 0.14] });
+  R(s, { x: 128, y: 856, w: 1664, h: 62 }, { fill: { color: C.accent3 }, line: { color: C.accent3, width: 0.75 }, rectRadius: 0.08, objectName: 'daangn-strength' });
   T(s, [{ text: '당근이 앞서는 점   ', options: { bold: true, color: C.accent1 } },
-        { text: '이용자 · 거래 데이터 규모, 당근페이 안심결제, 채팅 속 사기 패턴 자동 감지 → Trady가 앞으로 키워 갈 부분' }],
-    { x: 160, y: 772, w: 1600, h: 96 }, { fontSize: 15, valign: 'middle' });
-  T(s, '당근 기능은 당근 보도자료 · 공식 안내 기준 (2026년 11월 확인)', { x: 128, y: 888, w: 1664, h: 30 }, { fontSize: 12, color: C.accent4 });
-  notes(s, '가장 많이 쓰는 당근과 비교해 보겠습니다. 당근의 AI 가격 찾기는 판매자가 글을 쓸 때 쓰는 기능인데, Trady는 상품을 여는 순간 구매자에게도 평균보다 몇 퍼센트 싼지 보여 줍니다. 판매자 확인도 당근은 매너온도를 보고 이용자가 판단해야 하지만, Trady는 가입 11일째 새 유저처럼 이유와 함께 바로 경고합니다. 또 앱 없이 브라우저 하나로 모든 기능을 쓸 수 있습니다. 반대로 이용자 규모, 안심결제, 채팅 사기 감지는 당근이 앞서 있어서, Trady가 앞으로 키워 갈 부분입니다.');
+        { text: '이용자 · 데이터 규모, 당근페이, 채팅 사기 패턴 감지, GPS 동네 인증 → Trady가 앞으로 채울 부분' }],
+    { x: 156, y: 856, w: 1608, h: 62 }, { fontSize: 14, valign: 'middle' });
+  T(s, '당근 기능은 당근 보도자료 · 앱스토어 소개 · 공식 안내 기준 (2026년 11월 확인)', { x: 128, y: 928, w: 1664, h: 28 }, { fontSize: 12, color: C.accent4 });
+  notes(s, '가장 많이 쓰는 당근과 비교해 보겠습니다. 동네 기반 거래, 채팅, 후기, 커뮤니티, 신고는 같습니다. 다른 점은 다섯 가지입니다. 첫째, 당근의 AI 가격 추천은 판매자가 글을 쓸 때 쓰는 기능이지만, Trady는 상품을 여는 순간 구매자에게도 평균보다 몇 퍼센트 싼지 보여 줍니다. 둘째, 당근은 매너온도를 보고 이용자가 판단해야 하지만, Trady는 가입 11일째처럼 이유를 문장으로 바로 경고합니다. 셋째, 그 기준이 정해져 있어 왜 경고했는지 설명할 수 있습니다. 넷째, 당근은 알바, 부동산, 중고차까지 넓어졌지만 Trady는 중고거래와 동네 커뮤니티에 집중해 단순합니다. 다섯째, 앱 없이 브라우저 하나로 모든 기능을 쓸 수 있습니다. 반대로 이용자 규모, 당근페이, 채팅 사기 감지, 위치 인증은 당근이 앞서 있어서 Trady가 앞으로 채울 부분입니다.');
 
   // ===== 6. 주요 기능 한눈에 =====
   pres.addSection({ title: S2 });
@@ -365,7 +373,27 @@ async function icon(Comp, hex) {
   T(s, '5개 화면 폭 · 212개 화면 점검, 가로 넘침 0건', { x: 1120, y: 866, w: 672, h: 34 }, { fontSize: 14, color: C.accent4 });
   notes(s, '같은 주소로 휴대폰에서도 편하게 쓸 수 있습니다. 홈에서는 인기 상품을 옆으로 넘겨 보고, 상품 목록은 카테고리와 가격을 버튼 줄로 고릅니다. 채팅은 목록과 대화방을 한 화면씩 보여 주고 화살표로 돌아갑니다.');
 
-  // ===== 20. 정리 =====
+  // ===== 20. 시연 =====
+  pres.addSection({ title: SD });
+  s = content('STATEMENT', SD, '03 · 시연', '실제 사이트로 시연합니다');
+  R(s, { x: 128, y: 300, w: 880, h: 600 }, { line: { color: C.background1, width: 0.75 }, objectName: 'site-card' });
+  T(s, '시연 사이트', { x: 176, y: 340, w: 784, h: 36 }, { fontSize: 16, bold: true, color: C.accent1 });
+  T(s, SITE, { x: 176, y: 384, w: 784, h: 60 }, { fontSize: 24, bold: true, color: C.text1, valign: 'middle' });
+  s.addImage({ path: path.join(IMG, 'qr-site.png'), x: P(176), y: P(484), w: P(360), h: P(360), altText: '시연 사이트 주소 QR 코드' });
+  T(s, '휴대폰 카메라로 찍으면\n바로 접속할 수 있어요', { x: 576, y: 600, w: 384, h: 100 }, { fontSize: 16, color: C.accent4, lineSpacingMultiple: 1.3 });
+  T(s, '시연 순서', { x: 1072, y: 300, w: 720, h: 40 }, { fontSize: 19, bold: true, color: C.background2 });
+  [['메인 · 상품 찾기', '카테고리 · 가격 필터, 검색'], ['상품 상세 · AI 추천', '판매자 신뢰도, 평균가 대비 가격'], ['채팅하기', '구매자 계정으로 판매자에게 메시지'],
+   ['판매완료 → 거래 후기', '판매자 계정으로 판매완료, 후기 작성'], ['마이페이지', '거래 내역 · AI 거래 분석'], ['관리자', '대시보드 · 신고 · 금지어']].forEach(([t, d], i) => {
+    const y = 360 + i * 90;
+    s.addText(String(i + 1), { shape: pres.shapes.OVAL, x: P(1072), y: P(y + 6), w: P(48), h: P(48),
+      fill: { color: C.background2 }, line: { color: C.background2, width: 0.75 }, color: C.accent1,
+      fontSize: 14, bold: true, align: 'center', valign: 'middle', margin: 0, isTextBox: true });
+    T(s, t, { x: 1144, y, w: 648, h: 34 }, { fontSize: 17, bold: true, color: C.background2 });
+    T(s, d, { x: 1144, y: y + 38, w: 648, h: 32 }, { fontSize: 14, color: C.accent3 });
+  });
+  notes(s, '이제 실제 사이트로 시연하겠습니다. 화면의 주소나 QR 코드로 직접 들어와 보셔도 됩니다. 상품 찾기, 상품 상세의 AI 추천, 채팅, 판매완료와 후기, 마이페이지, 관리자 순서로 보여 드리겠습니다. (준비: 판매자 · 구매자 · 관리자 계정을 브라우저나 창을 나눠 미리 로그인해 두기)');
+
+  // ===== 21. 정리 =====
   pres.addSection({ title: S3 });
   s = content('STATEMENT', S3, '03 · 마무리', 'Trady가 만드는 거래');
   [['shield', '믿을 수 있는 거래', '판매자 신뢰도를\n이유와 함께 바로 안내'], ['tag', '적당한 가격', '평균가 대비 가격 표시\n판매자에게는 가격 조언'],
@@ -379,12 +407,12 @@ async function icon(Comp, hex) {
   T(s, '+ 커뮤니티 · 고객센터 · 관리자 · 휴대폰 화면까지 갖춘 동네 중고거래 사이트', { x: 128, y: 730, w: 1664, h: 50 }, { fontSize: 20, color: C.background2 });
   notes(s, '정리하면 Trady는 판매자 신뢰도를 이유와 함께 알려 주는 믿을 수 있는 거래, 평균가를 보여 주는 적당한 가격, 채팅부터 후기까지 끝까지 이어지는 거래를 만듭니다. 여기에 커뮤니티, 고객센터, 관리자, 휴대폰 화면까지 갖췄습니다.');
 
-  // ===== 21. 감사합니다 =====
+  // ===== 22. 감사합니다 =====
   s = pres.addSlide({ masterName: 'TITLE', sectionTitle: S3 });
   pill(s, 'Q & A', { x: 128, y: 290, w: 180, h: 54 }, THEME.colors.accent5, C.accent3, { fontSize: 14, objectName: 'qa-pill' });
   s.addText('감사합니다', { placeholder: 'title' });
   s.addText('질문 받겠습니다', { placeholder: 'subtitle' });
-  s.addText('Trady · http://13.124.101.139:8081\n발표자 공민배', { placeholder: 'byline' });
+  s.addText('Trady · ' + SITE + '\n발표자 공민배', { placeholder: 'byline' });
   notes(s, '들어 주셔서 감사합니다. 질문 받겠습니다.');
 
   await pres.writeFile({ fileName: OUT });

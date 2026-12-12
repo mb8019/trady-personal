@@ -248,8 +248,15 @@ spec = {
     "summary": {"title": "캡스톤디자인 II 완료보고서 - Trady", "subject": "Trady: 믿을 수 있는 동네 중고거래 사이트",
                 "author": "공민배", "keywords": "Trady, 중고거래, 캡스톤디자인"},
 }
-if PHOTO:  # 견본처럼 1쪽 오른쪽 위 사진 칸에 띄워 놓는다 (견본 사진 위치 · 높이)
+# 사진 자리: TRADY_PHOTO_AT=info → 견본처럼 1쪽 오른쪽 위 사진 칸 / cover → 한글에서 표지에 넣은 그대로
+PHOTO_AT = os.environ.get('TRADY_PHOTO_AT', 'info')
+COVER_FROM = os.environ.get('TRADY_COVER_FROM', '')  # 표지에 사진을 넣어 저장한 .hwp (사진 문단을 그대로 복사)
+if PHOTO:
     spec["images"].append({"id": 12, "path": PHOTO})
-    spec["info"]["photo"] = {"id": 12, "height": 16106, "x": 31227, "boxWidth": 21466}
+    if PHOTO_AT == 'info':
+        spec["info"]["photo"] = {"id": 12, "height": 16106, "x": 31227, "boxWidth": 21466}
+    elif COVER_FROM:
+        spec["cover"]["photo"] = {"id": 12, "width": 10192, "from": COVER_FROM, "srcPara": 9, "para": 9}
+        spec["cover"]["drop"] = [int(x) for x in os.environ.get('TRADY_COVER_DROP', '10,11,12,13').split(',') if x]
 json.dump(spec, open(OUT, "w"), ensure_ascii=False, indent=1)
 print("blocks", len(body))

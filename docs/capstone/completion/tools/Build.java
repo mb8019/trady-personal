@@ -50,6 +50,14 @@ public class Build {
     for (JsonElement e : spec.getAsJsonArray("body")) block(e.getAsJsonObject());
     toc(spec.getAsJsonArray("toc"));                    // paragraphs 26..52
     summary(spec.getAsJsonObject("summary"));
+    // drop cover blank lines (highest index first) so a cover photo still fits on one page
+    JsonObject cv = spec.getAsJsonObject("cover");
+    if (cv.has("drop")) {
+      List<Integer> d = new ArrayList<>();
+      for (JsonElement e : cv.getAsJsonArray("drop")) d.add(e.getAsInt());
+      d.sort(Collections.reverseOrder());
+      for (int i : d) sec.deleteParagraph(i);
+    }
     // the last paragraph of a section must carry the "last in list" flag; autosetter handles it
     HWPWriter.toFile(f, a[2]);
     for (String w : warnings) System.err.println("WARN " + w);
@@ -121,6 +129,23 @@ public class Build {
     setRuns(sec.getParagraph(17), one(c.get("participants").getAsString(), 32));
     setRuns(sec.getParagraph(21), one(c.get("date").getAsString(), 31));
     sec.getParagraph(5).deleteLineSeg();
+    // optional cover photo: the picture paragraph is copied from a document the user edited in Hangul
+    if (c.has("photo")) {
+      JsonObject ph = c.getAsJsonObject("photo");
+      HWPFile src = HWPReader.fromFile(ph.get("from").getAsString());
+      Paragraph sp = src.getBodyText().getSectionList().get(0).getParagraph(ph.get("srcPara").getAsInt()).clone();
+      int at = ph.get("para").getAsInt();
+      Paragraph tp = sec.getParagraph(at);
+      sp.getHeader().setParaShapeId(tp.getHeader().getParaShapeId());
+      sp.getHeader().setStyleId(tp.getHeader().getStyleId());
+      int cs = firstCs(tp);
+      sp.deleteCharShape(); sp.createCharShape(); sp.getCharShape().addParaCharShape(0, cs);
+      for (Control k : sp.getControlList()) if (k instanceof ControlPicture)
+        setPicture((ControlPicture) k, ph.get("id").getAsInt(), ph.get("width").getAsInt(), "");
+      sp.deleteLineSeg(); sp.deleteRangeTag();
+      sec.deleteParagraph(at);
+      sec.insertParagraph(at, sp);
+    }
   }
 
   // ---------------------------------------------------------------- info table (page 1)

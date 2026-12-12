@@ -83,23 +83,26 @@ def tools_table(groups):
     return {"t": "table", "proto": 76, "cols": cols, "rows": [2797] + [2400] * (r - 1), "cells": cells}
 
 def info_table(team, project, members):
-    """page-1 table without the photo column: 팀명 / 프로젝트 명 / 팀원(이름·학번·반)"""
-    cols = [7700, 13000, 15000, 10493]
+    """page-1 table, same grid as the sample: 팀명 / 프로젝트 명 / 팀원(이름·학번·반) + photo column (rows 2..end).
+    Member rows share the sample's 13785 height so the table keeps the sample's size."""
+    cols = [7700, 5554, 7390, 3863, 21686]
+    n = len(members)
     cells = [
         {"r": 0, "c": 0, "from": [0, 0], "paras": ["팀명"]},
-        {"r": 0, "c": 1, "cs": 3, "from": [0, 1], "paras": [team]},
+        {"r": 0, "c": 1, "cs": 4, "from": [0, 1], "paras": [team]},
         {"r": 1, "c": 0, "from": [1, 0], "paras": ["프로젝트 명"]},
-        {"r": 1, "c": 1, "cs": 3, "from": [1, 1], "paras": [project]},
-        {"r": 2, "c": 0, "rs": 1 + len(members), "from": [2, 0], "paras": ["팀원"]},
+        {"r": 1, "c": 1, "cs": 4, "from": [1, 1], "paras": [project]},
+        {"r": 2, "c": 0, "rs": 1 + n, "from": [2, 0], "paras": ["팀원"]},
         {"r": 2, "c": 1, "from": [2, 1], "paras": ["이름"]},
         {"r": 2, "c": 2, "from": [2, 2], "paras": ["학번"]},
         {"r": 2, "c": 3, "from": [2, 3], "paras": ["반"]},
+        {"r": 2, "c": 4, "rs": 1 + n, "from": [2, 4], "paras": [""]},
     ]
     for i, (name, sid, cls) in enumerate(members):
-        src = 5 if i == len(members) - 1 else 3
+        src = 5 if i == n - 1 else 3
         cells += [
             {"r": 3 + i, "c": 1, "from": [src, 1], "paras": [name]},
             {"r": 3 + i, "c": 2, "from": [src, 2], "paras": [sid]},
             {"r": 3 + i, "c": 3, "from": [src, 3], "paras": [cls]},
         ]
-    return {"cols": cols, "rows": [2339, 2339, 2339] + [2900] * len(members), "cells": cells}
+    return {"cols": cols, "rows": [2339, 2339, 2339] + [13785 // n] * n, "cells": cells}

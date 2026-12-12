@@ -117,6 +117,7 @@ public class Build {
     setRuns(cell.getParagraphList().getParagraph(0), List.of(new Object[]{"프로젝트명 : ", 27}, new Object[]{c.get("name").getAsString(), 31}));
     setRuns(cell.getParagraphList().getParagraph(1), one(c.get("subtitle").getAsString(), 31));
     setRuns(sec.getParagraph(14), one(c.get("school").getAsString(), 31));
+    if (c.has("extra")) setRuns(sec.getParagraph(15), one(c.get("extra").getAsString(), 31));
     setRuns(sec.getParagraph(17), one(c.get("participants").getAsString(), 32));
     setRuns(sec.getParagraph(21), one(c.get("date").getAsString(), 31));
     sec.getParagraph(5).deleteLineSeg();
@@ -125,10 +126,18 @@ public class Build {
   // ---------------------------------------------------------------- info table (page 1)
   static void infoTable(JsonObject spec) throws Exception {
     Paragraph p = sec.getParagraph(53);
-    // drop the floating team photo: second control, and the second extended char in the text
+    // floating team photo (top-right, over the photo cell): replace it, or drop it when none is given
     int picIdx = -1;
     for (int i = 0; i < p.getControlList().size(); i++) if (p.getControlList().get(i) instanceof ControlPicture) picIdx = i;
-    if (picIdx >= 0) {
+    if (picIdx >= 0 && spec.has("photo")) {
+      JsonObject ph = spec.getAsJsonObject("photo");
+      ControlPicture pic = (ControlPicture) p.getControlList().get(picIdx);
+      int id = ph.get("id").getAsInt();
+      int[] px = imgPx.get(id);
+      int h = ph.get("height").getAsInt(), w = (int) Math.round((double) h * px[0] / px[1]);
+      setPicture(pic, id, w, "");
+      pic.getHeader().setxOffset(ph.get("x").getAsLong() + (ph.get("boxWidth").getAsLong() - w) / 2);
+    } else if (picIdx >= 0) {
       p.getControlList().remove(picIdx);
       ArrayList<HWPChar> cl = p.getText().getCharList();
       int ext = -1;

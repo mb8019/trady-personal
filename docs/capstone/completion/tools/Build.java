@@ -154,7 +154,8 @@ public class Build {
     // floating team photo (top-right, over the photo cell): replace it, or drop it when none is given
     int picIdx = -1;
     for (int i = 0; i < p.getControlList().size(); i++) if (p.getControlList().get(i) instanceof ControlPicture) picIdx = i;
-    if (picIdx >= 0 && spec.has("photo")) {
+    boolean inCell = spec.has("photo") && spec.getAsJsonObject("photo").has("cell");
+    if (picIdx >= 0 && spec.has("photo") && !inCell) {
       JsonObject ph = spec.getAsJsonObject("photo");
       ControlPicture pic = (ControlPicture) p.getControlList().get(picIdx);
       int id = ph.get("id").getAsInt();
@@ -172,6 +173,31 @@ public class Build {
     for (int i = 0; i < p.getControlList().size(); i++) if (p.getControlList().get(i) instanceof ControlTable) { proto = (ControlTable) p.getControlList().get(i); ti = i; }
     ControlTable nt = buildTable(proto, spec);
     p.getControlList().set(ti, nt);
+    if (inCell) {
+      // photo inside the photo cell: an inline (treat-as-char) picture paragraph copied from a Hangul-saved file
+      JsonObject ph = spec.getAsJsonObject("photo");
+      JsonArray rc = ph.getAsJsonArray("cell");
+      Cell target = null;
+      for (Row r : nt.getRowList()) for (Cell c : r.getCellList())
+        if (c.getListHeader().getRowIndex() == rc.get(0).getAsInt() && c.getListHeader().getColIndex() == rc.get(1).getAsInt()) target = c;
+      Paragraph tp = target.getParagraphList().getParagraph(0);
+      HWPFile src = HWPReader.fromFile(ph.get("from").getAsString());
+      Paragraph sp = src.getBodyText().getSectionList().get(0).getParagraph(ph.get("srcPara").getAsInt()).clone();
+      ArrayList<HWPChar> cl = sp.getText().getCharList();
+      while (!cl.isEmpty() && cl.get(0).getType() == HWPCharType.Normal) cl.remove(0);
+      while (!cl.isEmpty() && cl.get(cl.size() - 1).getType() == HWPCharType.Normal) cl.remove(cl.size() - 1);
+      sp.getHeader().setParaShapeId(tp.getHeader().getParaShapeId());
+      sp.getHeader().setStyleId(tp.getHeader().getStyleId());
+      int cs = firstCs(tp);
+      sp.deleteCharShape(); sp.createCharShape(); sp.getCharShape().addParaCharShape(0, cs);
+      int id = ph.get("id").getAsInt();
+      int[] px = imgPx.get(id);
+      int w = (int) Math.round((double) ph.get("height").getAsInt() * px[0] / px[1]);
+      for (Control k : sp.getControlList()) if (k instanceof ControlPicture) setPicture((ControlPicture) k, id, w, "");
+      sp.deleteLineSeg(); sp.deleteRangeTag();
+      target.getParagraphList().deleteParagraph(0);
+      target.getParagraphList().insertParagraph(0, sp);
+    }
     p.deleteLineSeg();
   }
 

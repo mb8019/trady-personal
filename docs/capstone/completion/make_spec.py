@@ -253,7 +253,9 @@ PHOTO_AT = os.environ.get('TRADY_PHOTO_AT', 'info')
 COVER_FROM = os.environ.get('TRADY_COVER_FROM', '')  # 표지에 사진을 넣어 저장한 .hwp (사진 문단을 그대로 복사)
 if PHOTO:
     spec["images"].append({"id": 12, "path": PHOTO})
-    if PHOTO_AT == 'info':
+    if PHOTO_AT == 'cell' and COVER_FROM:  # 1쪽 정보표의 사진 칸 안에 (칸 높이 16124 안쪽)
+        spec["info"]["photo"] = {"id": 12, "height": 15000, "cell": [2, 4], "from": COVER_FROM, "srcPara": 9}
+    elif PHOTO_AT == 'info':
         spec["info"]["photo"] = {"id": 12, "height": 16106, "x": 31227, "boxWidth": 21466}
     elif COVER_FROM:
         spec["cover"]["photo"] = {"id": 12, "width": 10192, "from": COVER_FROM, "srcPara": 9, "para": 9}

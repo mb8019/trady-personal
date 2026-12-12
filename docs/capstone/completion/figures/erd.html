@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+.t{position:absolute;width:280px;border:2.5px solid #2f5fd0;border-radius:6px;background:#fff;z-index:2}
+.t .hd{background:#2f5fd0;color:#fff;font-weight:700;font-size:20px;text-align:center;padding:6px 0}
+.t .r{display:flex;font-size:16px;padding:3px 10px;line-height:1.45}
+.t .k{width:62px;color:#d08a00;font-weight:700;font-size:14px;padding-top:2px}
+.card{position:absolute;font-size:18px;font-weight:700;color:#1d3a8a;z-index:3;background:#fff;padding:0 3px}
+</style></head>
+<body><div id="canvas" style="width:1760px;height:960px"></div>
+<script>
+const T={
+ CATEGORIES:[270,40,[['PK','CATE_NUM'],['FK','PARENT_NUM'],['','NAME'],['','SORT_ORDER']]],
+ ITEMS:[740,20,[['PK','ITEM_NUM'],['FK','SELLER_NUM'],['FK','BUYER_NUM'],['FK','CATE_NUM'],['','TITLE · PRICE'],['','STATUS · REGION'],['','VIEW_COUNT']]],
+ CHAT_ROOMS:[1140,20,[['PK','ROOM_NUM'],['FK','ITEM_NUM'],['FK','SELLER_NUM'],['FK','BUYER_NUM'],['','LAST_MESSAGE']]],
+ CHAT_MESSAGES:[1460,240,[['PK','MSG_NUM'],['FK','ROOM_NUM'],['FK','SENDER_NUM'],['','CONTENT'],['','IS_READ']]],
+ REVIEWS:[20,330,[['PK','REVIEW_NUM'],['FK','ITEM_NUM'],['FK','BUYER_NUM'],['FK','TARGET_NUM'],['','SCORE · CONTENT']]],
+ WISHLISTS:[420,380,[['PK','WISH_NUM'],['FK','USER_NUM'],['FK','ITEM_NUM']]],
+ TRADE:[1080,380,[['PK,FK','ITEM_NUM'],['FK','SELLER_NUM'],['FK','BUYER_NUM'],['','STATUS']]],
+ USERS:[740,620,[['PK','USER_NUM'],['','USER_ID'],['','NICKNAME · EMAIL'],['','ROLE · STATUS'],['','REGION']]],
+ NOTIFICATIONS:[300,800,[['PK','NOTI_NUM'],['FK','USER_NUM'],['','TITLE · CONTENT']]],
+ BOARDS:[1140,760,[['PK','BOARD_NUM'],['FK','USER_NUM'],['','CATEGORY · TITLE']]],
+ BOARD_REPLIES:[1460,640,[['PK','REPLY_NUM'],['FK','BOARD_NUM'],['FK','USER_NUM'],['','PARENT_REPLY_NUM']]],
+};
+const c=document.getElementById('canvas');
+for(const [n,[x,y,rows]] of Object.entries(T)){
+ const d=document.createElement('div');d.className='t';d.id=n;d.style.left=x+'px';d.style.top=y+'px';
+ d.innerHTML='<div class="hd">'+n+'</div>'+rows.map(r=>'<div class="r"><span class="k">'+r[0]+'</span><span>'+r[1]+'</span></div>').join('');
+ c.appendChild(d);
+}
+// relations [one, many, label?]
+const R=[['CATEGORIES','ITEMS'],['USERS','ITEMS','판매 · 구매'],['ITEMS','CHAT_ROOMS'],['CHAT_ROOMS','CHAT_MESSAGES'],
+ ['ITEMS','REVIEWS'],['USERS','REVIEWS'],['ITEMS','WISHLISTS'],['USERS','WISHLISTS'],['ITEMS','TRADE','1 : 1'],['USERS','TRADE'],
+ ['USERS','NOTIFICATIONS'],['USERS','BOARDS'],['BOARDS','BOARD_REPLIES']];
+function rect(id){const e=document.getElementById(id);return {x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}}
+function edge(r,tx,ty){const cx=r.x+r.w/2,cy=r.y+r.h/2,dx=tx-cx,dy=ty-cy;const s=Math.min(Math.abs((r.w/2)/(dx||1e-9)),Math.abs((r.h/2)/(dy||1e-9)));return [cx+dx*s,cy+dy*s]}
+const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','wires');
+svg.setAttribute('width',1760);svg.setAttribute('height',960);svg.style.zIndex=1;c.appendChild(svg);
+function lab(x,y,t){const d=document.createElement('div');d.className='card';d.textContent=t;c.appendChild(d);d.style.left=(x-d.offsetWidth/2)+'px';d.style.top=(y-d.offsetHeight/2)+'px'}
+for(const [a,b,l] of R){
+ const A=rect(a),B=rect(b);const [x1,y1]=edge(A,B.x+B.w/2,B.y+B.h/2),[x2,y2]=edge(B,A.x+A.w/2,A.y+A.h/2);
+ const p=document.createElementNS('http://www.w3.org/2000/svg','line');
+ p.setAttribute('x1',x1);p.setAttribute('y1',y1);p.setAttribute('x2',x2);p.setAttribute('y2',y2);
+ p.setAttribute('stroke','#1d3a8a');p.setAttribute('stroke-width',2.2);svg.appendChild(p);
+ const L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,o=22;
+ if(l==='1 : 1'){lab(x1+ux*o,y1+uy*o,'1');lab(x2-ux*o,y2-uy*o,'1')}
+ else{lab(x1+ux*o,y1+uy*o,'1');lab(x2-ux*o,y2-uy*o,'N'); if(l) lab((x1+x2)/2+14,(y1+y2)/2,l)}
+}
+</script></body></html>

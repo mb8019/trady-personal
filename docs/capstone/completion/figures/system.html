@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><script src="wires.js"></script></head>
+<body><div id="canvas" style="width:1700px;height:770px">
+<div class="box fill" style="left:30px;top:205px;width:330px;height:230px"><h3>사용자 브라우저</h3>
+<p>PC · 휴대폰 (앱 설치 없음)<br>Thymeleaf 화면 + JavaScript<br>REST API(/api/**) 호출<br>채팅 4초 · 목록 6초 · 알림 20초 갱신</p></div>
+<div class="box gray" style="left:30px;top:565px;width:330px;height:150px"><h3 style="color:#3b4660">외부 스크립트 (CDN)</h3>
+<p>Daum 우편번호 · Chart.js<br>Font Awesome · Pretendard 글꼴</p></div>
+
+<div class="box dark" style="left:470px;top:25px;width:770px;height:730px;padding-top:-77px"><h3 style="font-size:26px">AWS EC2 서버</h3>
+<p>Ubuntu 24.04 · t3.small (메모리 2GB) · 스왑 2GB</p></div>
+<div class="box" style="left:510px;top:130px;width:690px;height:330px;font-size:19px"><h3>Spring Boot 애플리케이션 (내장 Tomcat :8081)</h3>
+<p style="font-size:19px;line-height:1.65">Spring Security : 로그인 · 권한 확인 · CSRF · BCrypt 암호화<br>Controller → Service → DAO (MyBatis Mapper XML)<br>Thymeleaf 공통 화면 + REST API (/api/**)<br>AI 추천 (거래 데이터 기반 규칙형, 외부 AI 미사용)<br>스케줄러 : 매일 01:00 정지 기간 끝난 회원 자동 해제</p></div>
+<div class="box amber" style="left:510px;top:555px;width:420px;height:165px"><h3 style="color:#8a5a00">Oracle Database Free 23ai</h3>
+<p>Docker 컨테이너 · 테이블 22개<br>127.0.0.1:1521 (외부 접속 차단)</p></div>
+<div class="box gray" style="left:965px;top:555px;width:235px;height:165px"><h3 style="color:#3b4660">업로드 폴더</h3>
+<p>jar 밖 고정 폴더<br>게시글 사진 저장<br>(재배포해도 유지)</p></div>
+
+<div class="box fill" style="left:1340px;top:25px;width:330px;height:150px"><h3>GitHub 저장소</h3><p>소스 코드 · DB 스키마<br>main 브랜치 push</p></div>
+<div class="box amber" style="left:1340px;top:300px;width:330px;height:330px"><h3 style="color:#8a5a00">GitHub Actions</h3>
+<p>자동 배포<br>(빌드 → jar 업로드 →<br>재시작 → 헬스체크)<br>DB 설치 · 배포 후 점검<br>예시 데이터 채우기<br>GitHub Secrets<br>(서버 주소 · SSH 키)</p></div>
+
+<div class="lbl" style="left:366px;top:278px;width:100px">HTTP :8081</div>
+<div class="lbl" style="left:366px;top:330px;width:100px">gzip 압축</div>
+<div class="lbl" style="left:205px;top:485px">스크립트 · 글꼴</div>
+<div class="lbl" style="left:730px;top:497px">JDBC (HikariCP)</div>
+<div class="lbl" style="left:1090px;top:497px">파일 저장 · 제공</div>
+<div class="lbl" style="left:1515px;top:221px">push 시 실행</div>
+<div class="lbl" style="left:1246px;top:420px;width:90px">SSH · SCP</div>
+</div>
+<script>wires([
+ {pts:[[362,320],[506,320]], both:true, blue:true},
+ {pts:[[195,437],[195,561]], both:true},
+ {pts:[[710,462],[710,551]], both:true},
+ {pts:[[1080,462],[1080,551]], both:true},
+ {pts:[[1505,177],[1505,296]]},
+ {pts:[[1338,465],[1244,465]]},
+]);</script></body></html>

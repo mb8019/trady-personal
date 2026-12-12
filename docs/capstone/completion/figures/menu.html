@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+#canvas{padding:24px 24px 30px;width:max-content}
+.root{margin:0 auto;width:300px;border:3px solid #1d3a8a;border-radius:14px;background:#1d3a8a;color:#fff;text-align:center;font-size:26px;font-weight:700;padding:10px}
+.vline{width:3px;height:26px;background:#55627d;margin:0 auto}
+.secs{display:flex;gap:30px;align-items:flex-start}
+.sec{border:2.5px dashed #8a93a6;border-radius:16px;padding:16px 14px 18px;position:relative}
+.sec>.h{margin:0 auto 18px;width:max-content;border:2.5px solid #2f5fd0;background:#eef3fd;border-radius:12px;font-size:22px;font-weight:700;color:#1d3a8a;padding:6px 26px}
+.sec.adm>.h{border-color:#e0a526;background:#fffaf0;color:#8a5a00}
+.cols{display:flex;gap:12px;align-items:flex-start}
+.c{width:150px;border:2.2px solid #2f5fd0;border-radius:10px;background:#fff;overflow:hidden}
+.adm .c{border-color:#e0a526}
+.c .t{background:#2f5fd0;color:#fff;font-weight:700;font-size:18px;text-align:center;padding:6px 2px}
+.adm .c .t{background:#e0a526}
+.c ul{list-style:none;padding:6px 8px 8px}
+.c li{font-size:15.5px;line-height:1.5;padding:2px 0;border-bottom:1px solid #e4e8f2;text-align:center}
+.c li:last-child{border-bottom:none}
+</style></head><body><div id="canvas">
+<div class="root">Trady</div><div class="vline"></div>
+<div class="secs">
+<div class="sec"><div class="h">사용자 화면</div><div class="cols">
+ <div class="c"><div class="t">홈</div><ul><li>실시간 인기 상품</li><li>동네 선택</li><li>상품 검색</li><li>카테고리 메뉴</li><li>베스트</li><li>이벤트 (출석 체크)</li></ul></div>
+ <div class="c"><div class="t">중고거래</div><ul><li>상품 목록<br>(카테고리 · 가격<br>· 정렬)</li><li>상품 상세<br>(AI 추천 · 찜<br>· 신고)</li><li>상품 등록 · 수정</li><li>판매자 페이지</li></ul></div>
+ <div class="c"><div class="t">채팅 · 알림</div><ul><li>채팅 목록<br>(전체 · 안 읽음 ·<br>판매 · 구매)</li><li>채팅방<br>(판매완료 · 후기)</li><li>알림</li></ul></div>
+ <div class="c"><div class="t">커뮤니티</div><ul><li>인기글</li><li>자유게시판</li><li>정보공유</li><li>거래후기</li><li>동네질문</li><li>나눔</li><li>내 활동 · 글쓰기</li></ul></div>
+ <div class="c"><div class="t">마이페이지</div><ul><li>프로필<br>(내 거래 분석)</li><li>판매 상품</li><li>거래 내역</li><li>찜한 상품</li><li>거래 후기</li><li>계정 설정</li></ul></div>
+ <div class="c"><div class="t">고객센터</div><ul><li>공지사항</li><li>자주 묻는 질문</li><li>1:1 문의</li></ul></div>
+ <div class="c"><div class="t">회원</div><ul><li>로그인</li><li>회원가입</li><li>로그아웃</li></ul></div>
+</div></div>
+<div class="sec adm"><div class="h">관리자 화면</div><div class="cols">
+ <div class="c"><div class="t">대시보드</div><ul><li>통합 대시보드</li><li>회원 관리</li><li>상품 관리</li><li>게시글 관리</li><li>카테고리 관리</li></ul></div>
+ <div class="c"><div class="t">신고 / 제재</div><ul><li>신고 관리</li><li>제재 회원</li><li>이의 제기</li><li>금칙어 관리</li></ul></div>
+ <div class="c"><div class="t">고객센터 관리</div><ul><li>공지사항 관리</li><li>FAQ 관리</li><li>1:1 문의 관리</li></ul></div>
+</div></div>
+</div></div></body></html>

@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><script src="wires.js"></script>
+<style>.n{position:absolute;left:12px;top:8px;width:34px;height:34px;border-radius:50%;background:#2f5fd0;color:#fff;font-weight:700;font-size:19px;display:flex;align-items:center;justify-content:center}
+.box h3{font-size:22px}.box p{font-size:16.5px}</style></head>
+<body><div id="canvas" style="width:1780px;height:560px">
+<div class="box fill" style="left:20px;top:40px;width:250px;height:190px"><span class="n">1</span><h3>상품 등록</h3><p>판매자<br>사진 · 가격 · 지역 입력<br>금칙어 검사</p></div>
+<div class="box fill" style="left:320px;top:40px;width:250px;height:190px"><span class="n">2</span><h3>검색 · 찜</h3><p>구매자<br>카테고리 · 가격 · 지역<br>· 검색어 필터</p></div>
+<div class="box fill" style="left:620px;top:40px;width:250px;height:190px"><span class="n">3</span><h3>1:1 채팅</h3><p>상품 · 구매자별 채팅방 1개<br>4초마다 새 메시지 조회<br>안 읽은 메시지 표시</p></div>
+<div class="box" style="left:920px;top:40px;width:250px;height:190px;border-width:3.5px"><span class="n">4</span><h3>판매완료</h3><p>판매자만 가능<br>상품 상태 → 거래완료<br>구매자 확정</p></div>
+<div class="box fill" style="left:1220px;top:40px;width:250px;height:190px"><span class="n">5</span><h3>거래 후기</h3><p>거래 당사자 양쪽<br>별점 1~5점 · 1회 작성</p></div>
+<div class="box fill" style="left:1520px;top:40px;width:240px;height:190px"><span class="n">6</span><h3>판매자 평점</h3><p>받은 후기 점수 평균<br>판매자 페이지 표시</p></div>
+<div class="box amber" style="left:280px;top:330px;width:330px;height:170px"><h3 style="color:#8a5a00">AI 추천 (상품 상세)</h3><p>판매자 신뢰도 안내<br>평균가 대비 가격 (±15%)<br>판매자 본인에게는 가격 조언</p></div>
+<div class="box gray" style="left:860px;top:330px;width:320px;height:170px"><h3 style="color:#3b4660">거래 내역 (TRADE)</h3><p>상품 · 판매자 · 구매자 자동 기록<br>마이페이지 거래 내역에 표시</p></div>
+<div class="box gray" style="left:1300px;top:330px;width:420px;height:170px"><h3 style="color:#3b4660">알림 (20초마다 갱신)</h3><p>새 채팅 메시지 → 상대방에게 알림<br>새 거래 후기 → 후기 받은 회원에게 알림</p></div>
+</div>
+<script>wires([
+ {pts:[[272,135],[316,135]],blue:true},{pts:[[572,135],[616,135]],blue:true},{pts:[[872,135],[916,135]],blue:true},
+ {pts:[[1172,135],[1216,135]],blue:true},{pts:[[1472,135],[1516,135]],blue:true},
+ {pts:[[445,232],[445,326]],dash:true},{pts:[[1045,232],[1045,326]],dash:true},
+ {pts:[[745,232],[745,280],[1400,280],[1400,326]],dash:true},{pts:[[1345,232],[1345,260],[1600,260],[1600,326]],dash:true},
+]);</script></body></html>

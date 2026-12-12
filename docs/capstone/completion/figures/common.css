@@ -1,0 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=block');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #fff; font-family: 'Noto Sans KR', sans-serif; color: #1f2a44; }
+#canvas { position: relative; background: #fff; }
+.box { position: absolute; border: 2.5px solid #2f5fd0; border-radius: 14px; background: #fff; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 10px 14px; }
+.box.fill { background: #eef3fd; }
+.box.dark { border-color: #1d3a8a; border-width: 3.5px; background: #f7f9fe; justify-content: flex-start; }
+.box.amber { border-color: #e0a526; background: #fffaf0; }
+.box.gray { border-color: #8a93a6; background: #f4f5f7; }
+.box h3 { font-size: 23px; font-weight: 700; color: #1d3a8a; margin-bottom: 6px; }
+.box p { font-size: 17px; line-height: 1.5; color: #2b3550; }
+.lbl { position: absolute; font-size: 16px; color: #3b4660; background: #fff; padding: 0 4px; line-height: 1.35; text-align: center; }
+svg.wires { position: absolute; left: 0; top: 0; overflow: visible; }

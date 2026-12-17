@@ -694,7 +694,7 @@ function tradyHeaderHTML(active) {
 
 		'<form class="search-box" id="searchForm" action="item-list.html" method="get">' +
 
-		'<input name="q" placeholder="찾고 싶은 상품을 검색해 보세요">' +
+		'<input name="q" placeholder="어떤 상품을 찾으세요?">' +
 
 		'<button type="submit" aria-label="검색">' +
 
@@ -862,9 +862,9 @@ function tradyHeaderHTML(active) {
 
 		'<div class="hd-sep"></div>' +
 
-		'<a class="quick" href="item-list.html?sort=best">🏷️ 베스트</a>' +
+		'<a class="quick" href="item-list.html?sort=best"><span class="qi">🏷️</span> 베스트</a>' +
 
-		'<a class="quick" href="event.html">🎫 이벤트</a>' +
+		'<a class="quick" href="event.html"><span class="qi">🎫</span> 이벤트</a>' +
 
 		'<div class="hot-wrap">' +
 

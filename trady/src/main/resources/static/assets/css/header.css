@@ -57,14 +57,19 @@
   .hd-logo{grid-area:logo;}
   .hd-logo .name{font-size:21px;}
   .hd-region{grid-area:region;}
-  .region-btn{height:100%;padding:0 10px;font-size:13px;gap:4px;}
-  .search-box{grid-area:search;max-width:none;min-width:0;padding-left:14px;}
-  .search-box input{min-width:0;font-size:16px;padding:10px 0;}
+  .region-btn{height:44px;padding:0 10px;font-size:13px;gap:4px;}
+  .search-box{grid-area:search;max-width:none;min-width:0;height:44px;padding-left:14px;box-sizing:border-box;}
+  .search-box input{min-width:0;font-size:16px;padding:0;height:100%;text-overflow:ellipsis;}
+  .search-box input::placeholder{color:#a69a9e;font-size:14px;}
   .search-box button{width:44px;}
   .hd-right{grid-area:right;justify-self:end;margin-left:0;gap:6px;min-width:0;}
   .hd-sep,.hd-user .uname,.hd-user > svg{display:none;}
   .hd-tab{padding:8px 9px;}
-  .hd-row2{gap:18px;padding:0 16px;overflow-x:auto;scrollbar-width:none;}
+  /* 메뉴 줄: 화면 폭 안에 다 보이도록 (홈은 로고로 대신, 인기 검색어 · 구분선 · 이모지는 숨김) */
+  .hd-row2{gap:8px;padding:0 14px;justify-content:space-between;overflow-x:auto;scrollbar-width:none;}
+  .hd-row2 > .hd-sep,.hd-row2 .hot-wrap,.hd-row2 .nav-tab[data-tab=home],.hd-row2 .qi{display:none;}
+  .cat-btn{gap:6px;}
+  .quick{height:42px;font-size:14px;font-weight:500;color:#4a4244;}
   .hd-row2::-webkit-scrollbar{display:none;}
   .cat-btn,.nav-tab{height:42px;font-size:14px;}
   .hot-wrap{margin-left:0;}

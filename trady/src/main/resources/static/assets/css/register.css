@@ -325,3 +325,9 @@ button {
 	grid-template-columns: 1fr 1fr;
 	gap: 10px;
 }
+
+/* 아이폰 Safari 입력칸 자동 확대 방지 (common.css와 같은 규칙) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (max-width: 768px) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea { font-size: 16px !important; }
+}

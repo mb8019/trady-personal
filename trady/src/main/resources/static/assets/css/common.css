@@ -148,7 +148,7 @@ textarea.input{resize:vertical;line-height:1.6;}
 .report-btn:hover{color:#D62F54;background:#fdf2f5;}
 
 /* 토스트 */
-.rpt-toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:#2a2122;color:#fff;font-size:14px;font-weight:600;padding:14px 22px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:300;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;}
+.rpt-toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:#2a2122;color:#fff;font-size:14px;font-weight:600;padding:14px 22px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:300;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;}
 .rpt-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
 /* ===== AI 추천 카드 (상품 상세 · 마이페이지) =====
@@ -186,4 +186,10 @@ textarea.input{resize:vertical;line-height:1.6;}
   .empty{padding:48px 16px;}
   /* iOS는 글자가 16px보다 작은 입력칸을 누르면 화면을 확대하므로 입력 글자를 16px로 */
   input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px !important;}
+}
+
+/* 아이폰 Safari: 글자 크기가 16px보다 작은 입력칸을 누르면 화면이 자동 확대되어 레이아웃이 어긋나 보임 → 휴대폰 폭에서는 입력칸 글자를 16px로 */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (max-width: 768px) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea { font-size: 16px !important; }
 }

@@ -53,7 +53,7 @@ tradyInitHeader('market');
       : '😊';
     document.getElementById('sellerHead').innerHTML =
       '<div class="seller-card"><div class="savatar th-default" style="overflow:hidden">'+avatarInner+'</div>'+
-      '<div style="flex:1"><div class="sname">'+esc(name)+'</div><div class="sregion">'+esc(region)+'</div></div>'+
+      '<div style="flex:1;min-width:0"><div class="sname">'+esc(name)+'</div><div class="sregion">'+esc(region)+'</div></div>'+
       '<div class="srate"><div class="v"><span style="color:#F0A500">★</span> '+ratingText+'</div><div class="l">평점</div></div>'+
       '<button class="report-btn" id="sReport" style="align-self:flex-start">🚨 신고</button></div>';
     document.getElementById('sReport').onclick = function(){ tradyReport('USERS', null, name); };

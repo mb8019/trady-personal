@@ -73,7 +73,7 @@
     <select id="findMessages" parameterType="long" resultType="kr.spring.chat.vo.ChatMessageVO">
         SELECT MSG_NUM AS msgNum, ROOM_NUM AS roomNum, SENDER_NUM AS senderNum,
                CONTENT AS content, IS_READ AS isRead, CREATED_AT AS createdAt
-          FROM CHAT_MESSAGES WHERE ROOM_NUM = #{roomNum} ORDER BY CREATED_AT
+          FROM CHAT_MESSAGES WHERE ROOM_NUM = #{roomNum} ORDER BY CREATED_AT, MSG_NUM
     </select>
 
     <insert id="insertMessage" parameterType="kr.spring.chat.vo.ChatMessageVO">

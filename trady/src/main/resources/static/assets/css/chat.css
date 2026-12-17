@@ -50,8 +50,8 @@
 .qchip{padding:8px 15px;border:1.5px solid #ecdee2;border-radius:999px;background:#fff;color:#6b5f62;font-size:13px;font-weight:600;cursor:pointer;}
 .qchip:hover{border-color:#D62F54;color:#D62F54;}
 .cr-input{flex-shrink:0;padding:13px 26px 18px;display:flex;align-items:center;gap:11px;}
-.cr-input .box{flex:1;display:flex;align-items:center;background:#fff;border:1.5px solid #ecdee2;border-radius:14px;padding:0 18px;}
-.cr-input input{flex:1;border:none;outline:none;font-size:15px;padding:13px 0;background:transparent;}
+.cr-input .box{flex:1;min-width:0;display:flex;align-items:center;background:#fff;border:1.5px solid #ecdee2;border-radius:14px;padding:0 18px;}
+.cr-input input{flex:1;min-width:0;width:100%;border:none;outline:none;font-size:15px;padding:13px 0;background:transparent;}
 .cr-input .send{height:46px;padding:0 24px;border:none;border-radius:12px;background:#D62F54;color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;}
 
 /* ===== 모바일: 목록과 대화방을 한 화면씩 (대화방을 열면 목록을 숨기고 ← 버튼으로 돌아감) ===== */
